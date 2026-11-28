@@ -49,14 +49,19 @@ import {
   ReceiptText,
   Warehouse,
 } from "lucide-react";
-import "@fontsource/ibm-plex-sans-arabic/400.css";
-import "@fontsource/ibm-plex-sans-arabic/500.css";
-import "@fontsource/ibm-plex-sans-arabic/600.css";
-import "@fontsource/ibm-plex-sans-arabic/700.css";
+import "@fontsource/noto-sans-arabic/arabic-400.css";
+import "@fontsource/noto-sans-arabic/latin-400.css";
+import "@fontsource/noto-sans-arabic/arabic-500.css";
+import "@fontsource/noto-sans-arabic/latin-500.css";
+import "@fontsource/noto-sans-arabic/arabic-600.css";
+import "@fontsource/noto-sans-arabic/latin-600.css";
+import "@fontsource/noto-sans-arabic/arabic-700.css";
+import "@fontsource/noto-sans-arabic/latin-700.css";
 import "./styles.css";
 import { toCSV } from "./csv.js";
 import { SalesPage, InventoryPage } from "./Commerce.jsx";
 import "./commerce.css";
+import "./typography.css";
 
 const nav = [
   { id: "dashboard", label: "لوحة التحكم", icon: LayoutDashboard },

@@ -177,7 +177,7 @@ body {
   color: var(--navy);
 }
 .commerce-intro p {
-  font-size: 11px;
+  font-size: 14px;
   color: #8595a5;
   line-height: 1.9;
   margin-top: 5px;
@@ -215,7 +215,7 @@ body {
   flex-shrink: 0;
 }
 .commerce-metric p {
-  font-size: 11px;
+  font-size: 14px;
   color: #8294a3;
   margin-bottom: 8px;
   white-space: nowrap;
@@ -227,7 +227,7 @@ body {
   letter-spacing: -0.5px;
 }
 .commerce-metric small {
-  font-size: 10px;
+  font-size: 13px;
   color: #94a3af;
   margin-right: 6px;
 }
@@ -249,7 +249,7 @@ body {
   color: #a9c3de;
 }
 .commerce-subtitle {
-  font-size: 10px;
+  font-size: 13px;
   color: #8e9fac;
   margin-top: 5px;
 }
@@ -276,7 +276,7 @@ body {
   border: 1px solid transparent;
   padding: 7px 13px;
   color: #8b9baa;
-  font-size: 11px;
+  font-size: 14px;
   border-radius: 6px;
   white-space: nowrap;
 }
@@ -291,7 +291,7 @@ body {
 }
 .invoice-number {
   font-family: Arial, sans-serif;
-  font-size: 11px;
+  font-size: 14px;
   letter-spacing: 0.4px;
   color: #305a83;
   font-weight: 500;
@@ -327,11 +327,11 @@ body {
 }
 .commerce-empty h3 {
   color: #315675;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 500;
 }
 .commerce-empty p {
-  font-size: 11px;
+  font-size: 14px;
   color: #91a1ac;
   max-width: 400px;
   line-height: 2;
@@ -341,7 +341,7 @@ body {
   gap: 11px;
   padding: 18px 3px;
   color: #8398aa;
-  font-size: 10px;
+  font-size: 13px;
   line-height: 2;
 }
 .commerce-note svg {
@@ -366,7 +366,7 @@ body {
   margin-bottom: 0;
 }
 .commerce-modal .modal-footer > span {
-  font-size: 9px;
+  font-size: 12px;
 }
 .invoice-form-brand {
   display: flex;
@@ -382,12 +382,12 @@ body {
   object-fit: contain;
 }
 .invoice-form-brand span {
-  font-size: 13px;
+  font-size: 15px;
   color: #315b7c;
   display: block;
 }
 .invoice-form-brand small {
-  font-size: 10px;
+  font-size: 13px;
   color: #8b9eac;
   display: block;
   margin-top: 7px;
@@ -401,11 +401,11 @@ body {
   gap: 10px;
 }
 .invoice-lines-title h3 {
-  font-size: 13px;
+  font-size: 15px;
   color: #365978;
 }
 .invoice-lines-title small {
-  font-size: 9px;
+  font-size: 12px;
   color: #91a1ad;
 }
 .invoice-lines {
@@ -415,10 +415,9 @@ body {
 }
 .invoice-line {
   display: grid;
-  grid-template-columns: 22px minmax(150px, 2.3fr) minmax(55px, 0.7fr) minmax(
-      70px,
-      1fr
-    ) minmax(70px, 0.9fr) 25px;
+  grid-template-columns:
+    22px minmax(150px, 2.3fr) minmax(55px, 0.7fr) minmax(70px, 1fr)
+    minmax(70px, 0.9fr) 25px;
   gap: 12px;
   align-items: start;
   padding: 17px 14px;
@@ -429,7 +428,7 @@ body {
   border-bottom: 0;
 }
 .invoice-line label {
-  font-size: 10px;
+  font-size: 13px;
   min-width: 0;
   color: #718b9e;
 }
@@ -437,7 +436,7 @@ body {
 .invoice-line select {
   min-height: 38px;
   padding: 8px 9px;
-  font-size: 11px;
+  font-size: 14px;
   margin-top: 6px;
   border-color: #dce6ed;
 }
@@ -449,12 +448,12 @@ body {
   width: 20px;
   height: 20px;
   border-radius: 5px;
-  font-size: 10px;
+  font-size: 13px;
   margin-top: 29px;
 }
 .line-stock {
   display: block;
-  font-size: 9px;
+  font-size: 12px;
   margin-top: 5px;
   color: #7498a6;
 }
@@ -466,11 +465,11 @@ body {
   flex-direction: column;
   align-items: flex-start;
   gap: 15px;
-  font-size: 12px;
+  font-size: 14px;
   color: #315b7d;
 }
 .line-total small {
-  font-size: 10px;
+  font-size: 13px;
   color: #8da0ad;
 }
 .line-total strong {
@@ -488,7 +487,7 @@ body {
 }
 .add-line {
   margin: 13px 3px 22px;
-  font-size: 11px;
+  font-size: 14px;
 }
 .invoice-form-bottom {
   display: grid;
@@ -502,7 +501,7 @@ body {
 .invoice-form-warning {
   display: flex;
   gap: 8px;
-  font-size: 9px;
+  font-size: 12px;
   color: #92a2ad;
   line-height: 2;
   margin-top: 15px;
@@ -524,22 +523,22 @@ body {
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-  font-size: 11px;
+  font-size: 14px;
   color: #77909f;
   margin-bottom: 14px;
 }
 .invoice-calculation strong {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
   color: #2d5677;
 }
 .invoice-calculation label {
-  font-size: 10px;
+  font-size: 13px;
   margin-bottom: 15px;
   color: #7d95a3;
 }
 .invoice-calculation label input {
-  font-size: 12px;
+  font-size: 14px;
   min-height: 37px;
   padding: 7px 10px;
 }
@@ -554,7 +553,7 @@ body {
   color: #00878e;
 }
 .calculation-total small {
-  font-size: 10px;
+  font-size: 13px;
 }
 .invoice-calculation > div:last-child {
   margin-bottom: 0;
@@ -583,11 +582,11 @@ body {
   gap: 4px;
 }
 .invoice-toolbar > div > span {
-  font-size: 10px;
+  font-size: 13px;
   color: #91a0ad;
 }
 .invoice-toolbar > div > strong {
-  font-size: 12px;
+  font-size: 14px;
   color: #365b80;
   font-family: Arial, sans-serif;
   letter-spacing: 0.8px;
@@ -600,7 +599,7 @@ body {
 .invoice-toolbar .outline {
   background: #ffffffb0;
   border-color: #d8e3eb;
-  font-size: 10px;
+  font-size: 13px;
 }
 .invoice-paper {
   width: 794px;
@@ -613,7 +612,7 @@ body {
   min-height: 1040px;
   color: #344c64;
   position: relative;
-  font-size: 12px;
+  font-size: 14px;
 }
 .invoice-brand-bar {
   height: 7px;
@@ -652,7 +651,7 @@ body {
   margin-bottom: 8px;
 }
 .invoice-letterhead p {
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.9;
   color: #6d7d8d;
   white-space: pre-wrap;
@@ -671,7 +670,7 @@ body {
 }
 .invoice-document-title > div:first-child > span {
   font-family: Arial, sans-serif;
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 2px;
   color: #008d92;
   font-weight: 600;
@@ -691,17 +690,17 @@ body {
   gap: 7px;
 }
 .invoice-document-title strong {
-  font-size: 13px;
+  font-size: 15px;
   letter-spacing: 0.7px;
   font-family: Arial, sans-serif;
   color: #385e83;
 }
 .invoice-document-title p {
-  font-size: 10px;
+  font-size: 13px;
   color: #8295a6;
 }
 .invoice-document-title .badge {
-  font-size: 9px;
+  font-size: 12px;
 }
 .invoice-bill-to {
   display: flex;
@@ -717,7 +716,7 @@ body {
   overflow-wrap: anywhere;
 }
 .invoice-bill-to small {
-  font-size: 10px;
+  font-size: 13px;
   color: #8a9eac;
   display: block;
   margin-bottom: 8px;
@@ -728,7 +727,7 @@ body {
   margin-bottom: 6px;
 }
 .invoice-bill-to p {
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.9;
   color: #738c9e;
 }
@@ -744,12 +743,12 @@ body {
   justify-content: center;
 }
 .invoice-bill-to strong {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
   color: #486d8b;
 }
 .invoice-bill-to span {
-  font-size: 10px;
+  font-size: 13px;
   color: #8ca6b7;
   letter-spacing: 1px;
   margin-top: 5px;
@@ -759,14 +758,14 @@ body {
   table-layout: fixed;
   white-space: normal;
   border-collapse: collapse;
-  font-size: 11px;
+  font-size: 14px;
 }
 .invoice-items-table thead th {
   background: #063574 !important;
   color: white !important;
   font-weight: 400;
   padding: 12px 9px;
-  font-size: 10px;
+  font-size: 13px;
   border: 0;
 }
 .invoice-items-table th:first-child {
@@ -786,7 +785,7 @@ body {
 .invoice-items-table td {
   color: #59768d;
   border-bottom: 1px solid #e7eef2;
-  font-size: 11px;
+  font-size: 14px;
   height: 48px;
   padding: 13px 9px;
   overflow-wrap: anywhere;
@@ -795,7 +794,7 @@ body {
 .invoice-items-table td:first-child {
   color: #94a6b5;
   padding-right: 10px;
-  font-size: 10px;
+  font-size: 13px;
 }
 .invoice-items-table td:nth-child(2) {
   font-weight: 500;
@@ -816,20 +815,20 @@ body {
   padding-top: 22px;
 }
 .invoice-notes h4 {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 500;
   color: #4c728e;
   margin: 0 0 8px;
 }
 .invoice-notes p {
-  font-size: 10px;
+  font-size: 13px;
   color: #8b9eac;
   line-height: 2;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 .invoice-notes .invoice-currency-note {
-  font-size: 9px;
+  font-size: 12px;
   color: #a2afba;
   margin-top: 20px;
 }
@@ -839,12 +838,12 @@ body {
   align-items: center;
   gap: 15px;
   padding: 9px 12px;
-  font-size: 11px;
+  font-size: 14px;
   color: #8398a9;
 }
 .invoice-totals strong {
   font-weight: 500;
-  font-size: 12px;
+  font-size: 14px;
   color: #456985;
   direction: ltr;
   unicode-bidi: isolate;
@@ -862,7 +861,7 @@ body {
   color: #00858b;
 }
 .grand-total small {
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 400;
 }
 .invoice-signatures {
@@ -870,7 +869,7 @@ body {
   justify-content: space-between;
   margin-top: 52px;
   margin-bottom: 45px;
-  font-size: 11px;
+  font-size: 14px;
   color: #98a8b4;
   padding: 0 7px;
 }
@@ -892,7 +891,7 @@ body {
   align-items: center;
 }
 .invoice-paper-footer > strong {
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 400;
   color: #7c96a8;
   max-width: 70%;
@@ -908,7 +907,7 @@ body {
   flex-shrink: 0;
 }
 .invoice-paper-footer > div > span {
-  font-size: 13px;
+  font-size: 15px;
   font-family: Arial, sans-serif;
   letter-spacing: 1.5px;
   color: #063574;
@@ -918,7 +917,7 @@ body {
   color: #008d92;
 }
 .invoice-paper-footer small {
-  font-size: 8px;
+  font-size: 12px;
   color: #a1b1bd;
 }
 .invoice-void-stamp {
@@ -926,7 +925,7 @@ body {
   background: #fff4f0;
   padding: 11px 15px;
   color: #ac796c;
-  font-size: 12px;
+  font-size: 14px;
   margin-bottom: 18px;
   overflow-wrap: anywhere;
 }
@@ -935,7 +934,7 @@ body {
   justify-content: center;
   align-items: center;
   gap: 8px;
-  font-size: 10px;
+  font-size: 13px;
   color: #94a5b2;
   padding: 22px 0 0;
   line-height: 2;
@@ -961,12 +960,12 @@ body {
 .invoice-action-panel label {
   flex: 1;
   min-width: 230px;
-  font-size: 11px;
+  font-size: 14px;
   color: #66859c;
 }
 .invoice-action-panel p {
   width: 100%;
-  font-size: 10px;
+  font-size: 13px;
   color: #96a5b2;
   order: 3;
 }
@@ -986,14 +985,14 @@ body {
   border-top: 1px solid #edf2f6;
   border-bottom: 1px solid #e5ecf1;
   color: #93a3b0;
-  font-size: 10px;
+  font-size: 13px;
   gap: 12px;
 }
 .inventory-filter-line label {
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 10px;
+  font-size: 13px;
   color: #728da0;
   cursor: pointer;
 }
@@ -1019,13 +1018,13 @@ body {
   flex-shrink: 0;
 }
 .stock-product strong {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
   color: #3b617f;
   display: block;
 }
 .stock-product small {
-  font-size: 9px;
+  font-size: 12px;
   color: #9aabb8;
   display: block;
   margin-top: 4px;
@@ -1050,7 +1049,7 @@ body {
   display: block;
   max-width: 290px;
   white-space: normal;
-  font-size: 10px;
+  font-size: 13px;
   line-height: 1.9;
 }
 .form-mode {
@@ -1073,10 +1072,10 @@ body {
 }
 .sales-dues h3 {
   color: #345a7b;
-  font-size: 13px;
+  font-size: 15px;
 }
 .sales-dues p {
-  font-size: 10px;
+  font-size: 13px;
   color: #92a4b2;
   margin-top: 6px;
 }
@@ -1088,7 +1087,7 @@ body {
   direction: ltr;
 }
 .sales-dues > strong small {
-  font-size: 10px;
+  font-size: 13px;
   color: #91a4b3;
 }
 @media (min-width: 651px) and (max-height: 1050px) {
@@ -1125,17 +1124,17 @@ body {
     height: 32px;
   }
   .commerce-metric p {
-    font-size: 10px;
+    font-size: 13px;
   }
   .commerce-intro {
     padding: 20px;
     gap: 12px;
   }
   .commerce-intro h3 {
-    font-size: 14px;
+    font-size: 16px;
   }
   .commerce-intro p {
-    font-size: 10px;
+    font-size: 13px;
   }
   .inventory-intro {
     flex-wrap: wrap;
@@ -1147,7 +1146,7 @@ body {
     margin-right: 0;
   }
   .commerce-subtitle {
-    font-size: 9px;
+    font-size: 12px;
   }
 }
 @media (max-width: 1050px) {
@@ -1161,7 +1160,7 @@ body {
     font-size: 25px;
   }
   .commerce-metric p {
-    font-size: 11px;
+    font-size: 14px;
   }
   .commerce-intro {
     flex-wrap: wrap;
@@ -1242,7 +1241,7 @@ body {
     min-width: 180px;
   }
   .commerce-intro h3 {
-    font-size: 14px;
+    font-size: 16px;
   }
   .commerce-metrics {
     gap: 13px;
@@ -1258,7 +1257,7 @@ body {
     font-size: 24px;
   }
   .commerce-metric p {
-    font-size: 10px;
+    font-size: 13px;
   }
   .commerce-subtitle {
     line-height: 1.9;
@@ -1283,14 +1282,14 @@ body {
     font-size: 17px;
   }
   .invoice-letterhead p {
-    font-size: 10px;
+    font-size: 13px;
   }
   .invoice-paper-bottom {
     grid-template-columns: 1fr 230px;
     gap: 20px;
   }
   .invoice-toolbar .outline {
-    font-size: 9px;
+    font-size: 12px;
   }
   .invoice-form-bottom {
     grid-template-columns: minmax(0, 1fr) 260px;
@@ -1298,10 +1297,9 @@ body {
   }
   .invoice-line {
     gap: 9px;
-    grid-template-columns: 18px minmax(125px, 2fr) minmax(50px, 0.65fr) minmax(
-        65px,
-        0.9fr
-      ) minmax(60px, 0.8fr) 20px;
+    grid-template-columns:
+      18px minmax(125px, 2fr) minmax(50px, 0.65fr) minmax(65px, 0.9fr)
+      minmax(60px, 0.8fr) 20px;
     padding: 14px 11px;
   }
   .invoice-line .line-number {
@@ -1315,7 +1313,7 @@ body {
     padding: 12px 17px;
   }
   .stock-product strong {
-    font-size: 11px;
+    font-size: 14px;
   }
   .settings-grid .settings-card:first-child {
     grid-row: auto;
@@ -1343,11 +1341,11 @@ body {
     gap: 10px;
   }
   .commerce-intro h3 {
-    font-size: 13px;
+    font-size: 15px;
     line-height: 1.8;
   }
   .commerce-intro p {
-    font-size: 9px;
+    font-size: 12px;
     margin-top: 3px;
   }
   .commerce-intro > div:nth-child(2) {
@@ -1355,7 +1353,7 @@ body {
   }
   .commerce-intro > .primary,
   .commerce-intro > .outline {
-    font-size: 10px;
+    font-size: 13px;
   }
   .commerce-metrics {
     gap: 11px;
@@ -1377,10 +1375,10 @@ body {
     font-size: 22px;
   }
   .commerce-metric p {
-    font-size: 9px;
+    font-size: 12px;
   }
   .commerce-metric small {
-    font-size: 8px;
+    font-size: 12px;
     margin-right: 4px;
   }
   .commerce-filters {
@@ -1388,38 +1386,38 @@ body {
     gap: 3px;
   }
   .commerce-filters button {
-    font-size: 10px;
+    font-size: 13px;
     padding: 6px 10px;
   }
   .commerce-empty {
     padding: 40px 20px 45px;
   }
   .commerce-empty h3 {
-    font-size: 14px;
+    font-size: 16px;
   }
   .commerce-empty p {
-    font-size: 10px;
+    font-size: 13px;
   }
   .commerce-note {
-    font-size: 9px;
+    font-size: 12px;
     padding-top: 14px;
   }
   .commerce-subtitle {
-    font-size: 9px;
+    font-size: 12px;
   }
   .inventory-tabs {
     padding: 0;
   }
   .inventory-tabs button {
-    font-size: 10px;
+    font-size: 13px;
   }
   .inventory-filter-line {
-    font-size: 8px;
+    font-size: 12px;
     padding: 11px 13px;
     gap: 8px;
   }
   .inventory-filter-line label {
-    font-size: 9px;
+    font-size: 12px;
     gap: 4px;
   }
   .stock-product > span {
@@ -1430,10 +1428,10 @@ body {
     font-size: 16px;
   }
   .stock-product strong {
-    font-size: 11px;
+    font-size: 14px;
   }
   .stock-product small {
-    font-size: 9px;
+    font-size: 12px;
   }
   .commerce-modal .modal-body {
     padding: 18px 16px;
@@ -1450,7 +1448,7 @@ body {
     gap: 8px;
   }
   .commerce-modal .modal-footer > span {
-    font-size: 8px;
+    font-size: 12px;
   }
   .invoice-form-brand {
     gap: 13px;
@@ -1462,10 +1460,10 @@ body {
     height: 71px;
   }
   .invoice-form-brand span {
-    font-size: 11px;
+    font-size: 14px;
   }
   .invoice-form-brand small {
-    font-size: 9px;
+    font-size: 12px;
     line-height: 1.9;
     margin-top: 4px;
   }
@@ -1476,7 +1474,7 @@ body {
     gap: 5px;
   }
   .invoice-lines-title small {
-    font-size: 9px;
+    font-size: 12px;
   }
   .invoice-line {
     grid-template-columns: 16px 1fr 1fr 24px;
@@ -1489,7 +1487,7 @@ body {
     margin-top: 31px;
     width: 16px;
     height: 17px;
-    font-size: 9px;
+    font-size: 12px;
   }
   .invoice-line .line-product {
     grid-column: 2 / 5;
@@ -1518,10 +1516,10 @@ body {
     gap: 8px;
   }
   .line-total strong {
-    font-size: 13px;
+    font-size: 15px;
   }
   .line-stock {
-    font-size: 9px;
+    font-size: 12px;
   }
   .invoice-form-bottom {
     grid-template-columns: 1fr;
@@ -1531,13 +1529,13 @@ body {
     padding: 17px;
   }
   .invoice-form-warning {
-    font-size: 9px;
+    font-size: 12px;
   }
   .invoice-form-bottom textarea {
     min-height: 80px;
   }
   .invoice-calculation strong {
-    font-size: 13px;
+    font-size: 15px;
   }
   .invoice-calculation > .calculation-total strong {
     font-size: 23px;
@@ -1550,7 +1548,7 @@ body {
     gap: 9px;
   }
   .invoice-toolbar > div > strong {
-    font-size: 10px;
+    font-size: 13px;
   }
   .invoice-toolbar-actions {
     gap: 6px;
@@ -1559,18 +1557,18 @@ body {
   .invoice-toolbar-actions > .outline {
     flex: 1;
     padding: 8px 9px;
-    font-size: 9px;
+    font-size: 12px;
   }
   .invoice-toolbar-actions > .primary {
     width: 100%;
-    font-size: 11px;
+    font-size: 14px;
     padding: 10px;
   }
   .invoice-toolbar > div > span {
-    font-size: 9px;
+    font-size: 12px;
   }
   .invoice-toolbar > .outline {
-    font-size: 9px;
+    font-size: 12px;
     padding: 8px 10px;
   }
   .invoice-paper {
@@ -1595,11 +1593,11 @@ body {
     max-width: 49%;
   }
   .invoice-letterhead strong {
-    font-size: 13px;
+    font-size: 15px;
     margin-bottom: 5px;
   }
   .invoice-letterhead p {
-    font-size: 8px;
+    font-size: 12px;
     line-height: 1.8;
   }
   .invoice-document-title {
@@ -1610,18 +1608,18 @@ body {
     font-size: 23px;
   }
   .invoice-document-title > div:first-child > span {
-    font-size: 7px;
+    font-size: 12px;
     letter-spacing: 1px;
   }
   .invoice-document-title strong {
-    font-size: 10px;
+    font-size: 13px;
     letter-spacing: 0.3px;
   }
   .invoice-document-title p {
-    font-size: 8px;
+    font-size: 12px;
   }
   .invoice-document-title .badge {
-    font-size: 8px;
+    font-size: 12px;
   }
   .invoice-bill-to {
     padding: 13px 12px;
@@ -1629,23 +1627,23 @@ body {
     gap: 15px;
   }
   .invoice-bill-to small {
-    font-size: 8px;
+    font-size: 12px;
     margin-bottom: 6px;
   }
   .invoice-bill-to h3 {
-    font-size: 13px;
+    font-size: 15px;
   }
   .invoice-bill-to p {
-    font-size: 9px;
+    font-size: 12px;
   }
   .invoice-bill-to strong {
-    font-size: 10px;
+    font-size: 13px;
   }
   .invoice-bill-to span {
-    font-size: 8px;
+    font-size: 12px;
   }
   .invoice-items-table thead th {
-    font-size: 8px;
+    font-size: 12px;
     padding: 10px 4px !important;
   }
   .invoice-items-table th:first-child {
@@ -1659,13 +1657,13 @@ body {
     width: 11%;
   }
   .invoice-items-table td {
-    font-size: 9px;
+    font-size: 12px;
     padding: 11px 4px !important;
     height: auto;
     line-height: 1.8;
   }
   .invoice-items-table td:first-child {
-    font-size: 8px;
+    font-size: 12px;
   }
   .invoice-paper-bottom {
     grid-template-columns: 1fr;
@@ -1678,29 +1676,29 @@ body {
     width: 220px;
   }
   .invoice-totals > div {
-    font-size: 10px;
+    font-size: 13px;
     padding: 7px 10px;
   }
   .invoice-totals strong {
-    font-size: 11px;
+    font-size: 14px;
   }
   .invoice-totals .grand-total strong {
     font-size: 20px;
   }
   .invoice-notes h4 {
-    font-size: 10px;
+    font-size: 13px;
   }
   .invoice-notes p {
-    font-size: 9px;
+    font-size: 12px;
   }
   .invoice-notes .invoice-currency-note {
-    font-size: 8px;
+    font-size: 12px;
     margin-top: 9px;
   }
   .invoice-signatures {
     margin-top: 33px;
     margin-bottom: 31px;
-    font-size: 9px;
+    font-size: 12px;
   }
   .invoice-signatures span {
     gap: 18px;
@@ -1713,17 +1711,17 @@ body {
     gap: 15px;
   }
   .invoice-paper-footer > strong {
-    font-size: 9px;
+    font-size: 12px;
   }
   .invoice-paper-footer > div > span {
-    font-size: 10px;
+    font-size: 13px;
     letter-spacing: 1px;
   }
   .invoice-paper-footer small {
-    font-size: 7px;
+    font-size: 12px;
   }
   .print-hint {
-    font-size: 9px;
+    font-size: 12px;
     padding: 17px 8px 0;
     align-items: flex-start;
   }
@@ -1737,13 +1735,13 @@ body {
   }
   .invoice-action-panel > label {
     min-width: 100%;
-    font-size: 10px;
+    font-size: 13px;
   }
   .invoice-action-panel p {
-    font-size: 9px;
+    font-size: 12px;
   }
   .invoice-void-stamp {
-    font-size: 10px;
+    font-size: 13px;
     padding: 10px 12px;
   }
   .sales-dues {
@@ -1755,21 +1753,21 @@ body {
     gap: 11px;
   }
   .sales-dues h3 {
-    font-size: 12px;
+    font-size: 14px;
   }
   .sales-dues p {
-    font-size: 9px;
+    font-size: 12px;
   }
   .sales-dues > strong {
     font-size: 22px;
     margin-right: 0;
   }
   .sales-dues > .outline {
-    font-size: 9px;
+    font-size: 12px;
   }
   .sales-register .table-footer,
   .inventory-register .table-footer {
-    font-size: 8px;
+    font-size: 12px;
     gap: 10px;
   }
 }
@@ -1782,20 +1780,20 @@ body {
     font-size: 19px;
   }
   .commerce-metric p {
-    font-size: 8px;
+    font-size: 12px;
   }
   .commerce-metric-icon {
     width: 26px;
     height: 26px;
   }
   .commerce-metric small {
-    font-size: 7px;
-  }
-  .commerce-intro h3 {
     font-size: 12px;
   }
+  .commerce-intro h3 {
+    font-size: 14px;
+  }
   .inventory-filter-line label {
-    font-size: 8px;
+    font-size: 12px;
   }
   .commerce-modal .modal-footer > span {
     display: none;
@@ -1805,7 +1803,7 @@ body {
     height: 86px;
   }
   .invoice-letterhead strong {
-    font-size: 12px;
+    font-size: 14px;
   }
 }
 @page {
