@@ -1,0 +1,44 @@
+appId: sd.promedia.office
+productName: PRO MEDIA
+copyright: Copyright © 2026 PRO MEDIA
+asar: true
+npmRebuild: false
+forceCodeSigning: false
+directories:
+  output: release
+  buildResources: desktop/assets
+files:
+  - dist/**/*
+  - desktop/**/*
+  - server.js
+  - commerce.js
+  - package.json
+  - "!desktop/**/*.test.*"
+win:
+  icon: desktop/assets/icon.ico
+  target:
+    - target: nsis
+      arch: [x64]
+nsis:
+  artifactName: PRO-MEDIA-Setup-${version}-${arch}.${ext}
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  deleteAppDataOnUninstall: false
+portable:
+  artifactName: PRO-MEDIA-Portable-${version}-${arch}.${ext}
+  requestExecutionLevel: user
+linux:
+  icon: desktop/assets/icon.png
+  category: Office
+  target:
+    - target: AppImage
+      arch: [x64]
+  artifactName: PRO-MEDIA-${version}-${os}-${arch}.${ext}
+mac:
+  icon: desktop/assets/icon.icns
+  category: public.app-category.business
+  target: [dmg]
+  artifactName: PRO-MEDIA-${version}-${os}-${arch}.${ext}

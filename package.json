@@ -1,0 +1,45 @@
+{
+  "name": "bro-media",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js --dev",
+    "build": "vite build",
+    "start": "node server.js",
+    "test": "npm run build && node --test tests/*.test.js",
+    "test:e2e": "npm run build && playwright test",
+    "format": "prettier --write src desktop/*.cjs scripts server.js commerce.js tests playwright.config.js vite.config.js index.html package.json electron-builder.yml README.md ELECTRON-SETUP.md",
+    "desktop": "npm run build && electron .",
+    "desktop:unpacked": "npm run build && electron-builder --dir --publish never",
+    "desktop:win": "npm run build && electron-builder --win nsis --x64 --publish never",
+    "desktop:portable": "npm run build && electron-builder --win portable --x64 --publish never",
+    "desktop:linux": "npm run build && electron-builder --linux AppImage --x64 --publish never",
+    "desktop:mac": "npm run build && electron-builder --mac dmg --publish never",
+    "archive": "npm run build && node scripts/make-zip.mjs",
+    "archive:verify": "node scripts/verify-archive.mjs"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-sans-arabic": "^5.2.5",
+    "express": "^4.21.2",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0",
+    "fflate": "0.8.3",
+    "prettier": "^3.10.1",
+    "vite": "^6.1.0"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "description": "PRO MEDIA local sales, inventory and workflow management",
+  "author": "PRO MEDIA",
+  "license": "UNLICENSED",
+  "main": "desktop/main.cjs"
+}

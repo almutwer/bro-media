@@ -1,0 +1,60 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { unzipSync, zipSync, strToU8 } from "fflate";
+import {
+  createSourceArchive,
+  verifySourceArchive,
+} from "../scripts/archive-lib.mjs";
+
+test("source ZIP contains the complete desktop project and verifies every file without leaking data", async () => {
+  const outputDir = await mkdtemp(path.join(tmpdir(), "promedia-zip-"));
+  try {
+    const result = await createSourceArchive(process.cwd(), outputDir);
+    const bytes = await readFile(result.output);
+    const manifest = verifySourceArchive(bytes);
+    const entries = unzipSync(bytes);
+    for (const file of [
+      "desktop/main.cjs",
+      "desktop/config.cjs",
+      "desktop/assets/icon.ico",
+      "electron-builder.yml",
+      "dist/index.html",
+      "server.js",
+      "package-lock.json",
+      "ELECTRON-SETUP.md",
+      "BUILD-WINDOWS.cmd",
+    ]) {
+      assert.ok(manifest.files[file], file);
+    }
+    assert.ok(
+      Object.keys(manifest.files).some((file) =>
+        file.startsWith("dist/assets/"),
+      ),
+    );
+    assert.equal(result.files, Object.keys(manifest.files).length + 1);
+    assert.ok(bytes.length > 100000);
+    assert.ok(
+      Object.keys(entries).every((name) =>
+        name.startsWith(manifest.name + "/"),
+      ),
+    );
+    assert.ok(
+      Object.keys(entries).every(
+        (name) =>
+          !/(^|\/)(node_modules|data|data-company|\.git|\.arena|release|artifacts)(\/|$)|\.sqlite|(^|\/)\.env(?:\.|$)/.test(
+            name,
+          ),
+      ),
+    );
+    entries[`${manifest.name}/server.js`] = strToU8("tampered");
+    assert.throws(
+      () => verifySourceArchive(zipSync(entries)),
+      /verification failed/,
+    );
+  } finally {
+    await rm(outputDir, { recursive: true, force: true });
+  }
+});
