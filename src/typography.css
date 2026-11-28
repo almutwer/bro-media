@@ -1,17 +1,18 @@
 /* Shared reading system. Loaded last so desktop, phone and invoice views agree. */
 :root {
   --font-arabic: "Noto Sans Arabic", Tahoma, Arial, sans-serif;
-  --text-primary: #263c53;
-  --text-secondary: #53687d;
-  --text-muted: #617287;
+  --text-primary: #172c41;
+  --text-secondary: #30465d;
+  --text-muted: #40536a;
   font-family: var(--font-arabic);
-  font-size: 15px;
+  font-size: 18px;
   color: var(--text-primary);
   --muted: var(--text-muted);
 }
 body {
   font-family: var(--font-arabic);
-  font-size: 15px;
+  font-size: 18px;
+  font-weight: 500;
   line-height: 1.85;
   color: var(--text-primary);
   -webkit-text-size-adjust: 100%;
@@ -63,40 +64,40 @@ label textarea {
 .primary,
 .outline {
   min-height: 44px;
-  font-size: 14px;
+  font-size: 16px;
   padding: 10px 16px;
 }
 .small-outline {
   min-height: 36px;
-  font-size: 12px;
-  color: #425e75;
+  font-size: 14px;
+  color: #30465d;
 }
 .outline {
-  color: #425e75;
+  color: #30465d;
 }
 .text-button {
   color: #006a71;
-  font-weight: 500;
+  font-weight: 600;
 }
 input::placeholder,
 textarea::placeholder,
 .inline-search input::placeholder,
 .global-search input::placeholder {
-  color: #64758a;
+  color: #4b5d70;
   opacity: 1;
 }
 label {
-  font-weight: 500;
-  color: #425b73;
+  font-weight: 600;
+  color: #263d54;
 }
 label input,
 label select,
 label textarea {
-  font-size: 15px;
-  font-weight: 400;
+  font-size: 17px;
+  font-weight: 500;
   line-height: 1.8;
   min-height: 46px;
-  color: #233f58;
+  color: #172c41;
 }
 label input:disabled {
   color: #566b80;
@@ -188,10 +189,10 @@ textarea:focus-visible {
   color: #006a71;
 }
 .badge {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.8;
   padding: 4px 9px;
-  font-weight: 500;
+  font-weight: 600;
 }
 .badge.green,
 .badge.teal {
@@ -210,7 +211,7 @@ textarea:focus-visible {
   color: #56616d;
 }
 .sidebar .nav-item {
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.8;
   padding: 9px 11px;
   margin-bottom: 3px;
@@ -219,17 +220,17 @@ textarea:focus-visible {
   min-width: 0;
 }
 .nav-label {
-  font-size: 12px;
+  font-size: 14px;
 }
 .workspace strong,
 .sidebar-profile strong {
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 16px;
+  font-weight: 600;
 }
 .workspace small,
 .sidebar-profile small,
 .sidebar-footer {
-  font-size: 12px;
+  font-size: 14px;
 }
 .workspace {
   min-width: 0;
@@ -238,10 +239,10 @@ textarea:focus-visible {
   min-width: 0;
 }
 .breadcrumb {
-  font-size: 13px;
+  font-size: 15px;
 }
 .global-search input {
-  font-size: 13px;
+  font-size: 15px;
 }
 .header-actions {
   min-width: 0;
@@ -254,13 +255,13 @@ textarea:focus-visible {
   line-height: 1.65;
 }
 .page-heading p {
-  font-size: 14px;
+  font-size: 16px;
 }
 .page-heading > div:first-child {
   min-width: 0;
 }
 .stat-top {
-  font-size: 14px;
+  font-size: 16px;
 }
 .stat-value {
   gap: 8px;
@@ -274,13 +275,13 @@ textarea:focus-visible {
   letter-spacing: 0;
 }
 .stat-value > span:not(.stat-mini-chart) {
-  font-size: 13px;
+  font-size: 15px;
 }
 .stat-mini-chart {
   display: none;
 }
 .stat-note {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.9;
   align-items: flex-start;
 }
@@ -294,10 +295,10 @@ textarea:focus-visible {
   color: #cfdfef;
 }
 .section-heading h3 {
-  font-size: 16px;
+  font-size: 18px;
 }
 .section-heading p {
-  font-size: 13px;
+  font-size: 15px;
 }
 .section-heading {
   align-items: flex-start;
@@ -305,20 +306,20 @@ textarea:focus-visible {
 .chart-legend {
   flex-wrap: wrap;
   gap: 8px 16px;
-  font-size: 13px;
+  font-size: 15px;
 }
 .chart-legend strong {
-  font-size: 13px;
+  font-size: 15px;
 }
 .chart-legend > small {
-  font-size: 12px;
+  font-size: 14px;
 }
 .chart-y {
   min-width: 45px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .chart-x {
-  font-size: 12px;
+  font-size: 14px;
   gap: 8px;
 }
 .chart-x > span {
@@ -328,13 +329,13 @@ textarea:focus-visible {
   grid-template-columns: 1fr;
 }
 .donut-legend > div {
-  font-size: 13px;
+  font-size: 15px;
 }
 .donut-legend strong {
-  font-size: 14px;
+  font-size: 16px;
 }
 .donut span {
-  font-size: 12px;
+  font-size: 14px;
 }
 .table-tools,
 .table-actions,
@@ -347,64 +348,64 @@ textarea:focus-visible {
   height: 38px;
 }
 .inline-search input {
-  font-size: 13px;
+  font-size: 15px;
 }
 th {
-  font-size: 13px;
-  font-weight: 500;
-  color: #4c637b;
+  font-size: 15px;
+  font-weight: 600;
+  color: #30465d;
   line-height: 1.9;
 }
 td {
-  font-size: 14px;
+  font-size: 17px;
   line-height: 1.9;
   height: 72px;
-  color: #425b73;
+  color: #263d54;
 }
 td > small {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-muted);
 }
 .customer-cell strong,
 .service-name,
 .stock-product strong {
-  font-size: 14px;
-  color: #2f4b66;
-  font-weight: 500;
+  font-size: 16px;
+  color: #263d54;
+  font-weight: 600;
 }
 .customer-cell small,
 .table-category {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.9;
 }
 .order-id,
 .date-cell,
 .invoice-number {
-  font-size: 13px;
+  font-size: 15px;
 }
 .amount {
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 600;
 }
 .table-footer {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.9;
   gap: 12px;
   flex-wrap: wrap;
 }
 .activity-list strong {
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 16px;
+  font-weight: 600;
 }
 .activity-list p {
-  font-size: 13px;
+  font-size: 15px;
 }
 .activity-list time {
-  font-size: 12px;
+  font-size: 14px;
 }
 .growth-card p {
-  font-size: 14px;
-  color: #536e83;
+  font-size: 16px;
+  color: #30465d;
 }
 .growth-card {
   min-height: 260px;
@@ -430,7 +431,7 @@ td > small {
 }
 .commerce-metric p {
   white-space: normal;
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.9;
 }
 .commerce-metric strong {
@@ -439,7 +440,7 @@ td > small {
   overflow-wrap: anywhere;
 }
 .commerce-metric small {
-  font-size: 12px;
+  font-size: 14px;
 }
 .commerce-metric.accent p,
 .commerce-metric.accent small {
@@ -449,49 +450,49 @@ td > small {
   min-width: 0;
 }
 .commerce-intro h3 {
-  font-size: 18px;
+  font-size: 20px;
 }
 .commerce-intro p {
-  font-size: 14px;
+  font-size: 16px;
 }
 .commerce-subtitle {
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.95;
 }
 .commerce-empty p,
 .commerce-note {
-  font-size: 13px;
+  font-size: 15px;
 }
 .inventory-filter-line {
   flex-wrap: wrap;
 }
 .inventory-filter-line label {
-  font-size: 13px;
+  font-size: 15px;
 }
 .stock-product small {
-  font-size: 12px;
+  font-size: 14px;
 }
 .invoice-line input,
 .invoice-line select {
   min-height: 44px;
-  font-size: 14px;
+  font-size: 16px;
 }
 .line-stock,
 .invoice-form-warning,
 .field-hint {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.95;
 }
 .invoice-line label,
 .invoice-calculation label {
-  font-size: 13px;
+  font-size: 15px;
 }
 .invoice-calculation label input {
   min-height: 44px;
-  font-size: 15px;
+  font-size: 17px;
 }
 .invoice-calculation strong {
-  font-size: 15px;
+  font-size: 17px;
 }
 .invoice-line {
   grid-template-columns:
@@ -506,7 +507,7 @@ td > small {
 .invoice-bill-to p,
 .invoice-notes p,
 .invoice-totals > div {
-  color: #4e657b;
+  color: #30465d;
 }
 .invoice-bill-to small,
 .invoice-bill-to span,
@@ -514,10 +515,10 @@ td > small {
 .invoice-signatures,
 .invoice-paper-footer > strong,
 .invoice-paper-footer small {
-  color: #60758a;
+  color: #40536a;
 }
 .invoice-items-table td {
-  color: #344e65;
+  color: #263d54;
 }
 .invoice-document-title strong,
 .invoice-letterhead .invoice-phone {
@@ -525,37 +526,37 @@ td > small {
   letter-spacing: 0;
 }
 .invoice-document-title .badge {
-  font-size: 12px;
+  font-size: 14px;
 }
 .invoice-paper-bottom {
   grid-template-columns: 1fr 270px;
 }
 .invoice-totals > div {
-  font-size: 14px;
+  font-size: 16px;
 }
 .invoice-totals strong {
-  font-size: 15px;
+  font-size: 17px;
 }
 .invoice-notes p {
-  font-size: 13px;
+  font-size: 15px;
 }
 .invoice-paper-footer > strong {
-  font-size: 12px;
-}
-.invoice-paper-footer small {
-  font-size: 12px;
-}
-.invoice-signatures {
-  font-size: 13px;
-}
-.invoice-items-table th {
-  font-size: 13px;
-}
-.invoice-items-table td {
   font-size: 14px;
 }
+.invoice-paper-footer small {
+  font-size: 14px;
+}
+.invoice-signatures {
+  font-size: 15px;
+}
+.invoice-items-table th {
+  font-size: 15px;
+}
+.invoice-items-table td {
+  font-size: 17px;
+}
 .invoice-toolbar .outline {
-  font-size: 13px;
+  font-size: 15px;
 }
 .invoice-toolbar {
   flex-wrap: wrap;
@@ -596,29 +597,29 @@ td > small {
     font-size: 24px;
   }
   .page-heading p {
-    font-size: 14px;
+    font-size: 16px;
     max-width: none;
   }
   .heading-actions {
     padding-top: 3px;
   }
   .today-date {
-    font-size: 12px;
+    font-size: 14px;
   }
   .heading-actions .primary {
-    font-size: 14px;
+    font-size: 16px;
     min-height: 44px;
     padding: 10px 14px;
   }
   .page-heading .eyebrow {
-    font-size: 12px;
+    font-size: 14px;
   }
   .breadcrumb {
-    font-size: 12px;
+    font-size: 14px;
   }
   .global-search input {
     width: 108px;
-    font-size: 12px;
+    font-size: 14px;
   }
   .header-actions {
     gap: 7px;
@@ -629,37 +630,37 @@ td > small {
   .invoice-line input,
   .invoice-line select,
   .invoice-calculation label input {
-    font-size: 16px;
+    font-size: 18px;
   }
   .stat-card {
     padding: 16px 14px;
   }
   .stat-top {
-    font-size: 13px;
+    font-size: 15px;
     gap: 7px;
   }
   .stat-value > strong {
     font-size: 26px;
   }
   .stat-note {
-    font-size: 12px;
+    font-size: 14px;
   }
   .stat-icon {
     width: 27px;
     height: 27px;
   }
   .stat-value > span:not(.stat-mini-chart) {
-    font-size: 12px;
+    font-size: 14px;
   }
   .section-heading {
     flex-wrap: wrap;
     gap: 10px;
   }
   .section-heading h3 {
-    font-size: 16px;
+    font-size: 18px;
   }
   .chart-legend {
-    font-size: 12px;
+    font-size: 14px;
     gap: 8px 12px;
   }
   .chart-legend > small {
@@ -669,36 +670,36 @@ td > small {
     min-width: 43px;
   }
   .chart-x {
-    font-size: 12px;
+    font-size: 14px;
   }
   .chart-x > span:not(:first-child):not(:last-child) {
     display: none;
   }
   .donut-legend > div {
-    font-size: 13px;
+    font-size: 15px;
   }
   .table-tabs {
     flex-wrap: wrap;
   }
   .table-tabs button {
-    font-size: 13px;
+    font-size: 15px;
     padding: 7px 10px;
   }
   .table-actions {
     min-width: 0;
   }
   .table-footer {
-    font-size: 12px;
+    font-size: 14px;
   }
   .commerce-intro h3 {
-    font-size: 16px;
+    font-size: 18px;
   }
   .commerce-intro p {
-    font-size: 13px;
+    font-size: 15px;
   }
   .commerce-intro > .primary,
   .commerce-intro > .outline {
-    font-size: 13px;
+    font-size: 15px;
   }
   .commerce-metric {
     flex-direction: column;
@@ -709,18 +710,18 @@ td > small {
     font-size: 25px;
   }
   .commerce-metric p {
-    font-size: 13px;
+    font-size: 15px;
   }
   .commerce-metric small {
-    font-size: 12px;
+    font-size: 14px;
   }
   .commerce-filters button {
-    font-size: 13px;
+    font-size: 15px;
   }
   .commerce-empty p,
   .commerce-note,
   .commerce-subtitle {
-    font-size: 13px;
+    font-size: 15px;
   }
   .invoice-line {
     grid-template-columns: 16px minmax(0, 1fr) minmax(0, 1fr) 24px;
@@ -729,45 +730,45 @@ td > small {
     white-space: normal;
   }
   .invoice-line .line-total {
-    font-size: 14px;
+    font-size: 16px;
   }
   .invoice-paper-bottom {
     grid-template-columns: 1fr;
   }
   .invoice-toolbar-actions > .outline,
   .invoice-toolbar > .outline {
-    font-size: 13px;
-  }
-  .invoice-toolbar-actions > .primary {
-    font-size: 14px;
-  }
-  .invoice-letterhead strong {
     font-size: 15px;
   }
+  .invoice-toolbar-actions > .primary {
+    font-size: 16px;
+  }
+  .invoice-letterhead strong {
+    font-size: 17px;
+  }
   .invoice-letterhead p {
-    font-size: 12px;
+    font-size: 14px;
   }
   .invoice-document-title strong {
-    font-size: 12px;
+    font-size: 14px;
   }
   .invoice-document-title p {
-    font-size: 12px;
+    font-size: 14px;
   }
   .invoice-bill-to small,
   .invoice-bill-to p {
-    font-size: 12px;
+    font-size: 14px;
   }
   .invoice-bill-to h3 {
-    font-size: 15px;
+    font-size: 17px;
   }
   .invoice-items-table thead th {
-    font-size: 11px;
+    font-size: 13px;
   }
   .invoice-items-table td {
-    font-size: 12px;
+    font-size: 14px;
   }
   .invoice-signatures {
-    font-size: 12px;
+    font-size: 14px;
   }
   .activity-list button {
     flex-wrap: wrap;
@@ -803,8 +804,84 @@ td > small {
     width: 92px;
   }
 }
+/* Keep full-sized text on small screens rather than squeezing the cards. */
+@media screen and (max-width: 480px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+  .stat-top {
+    font-size: 16px;
+  }
+  .stat-note {
+    font-size: 15px;
+  }
+  .stat-value > strong {
+    font-size: 30px;
+  }
+  .stat-value > span:not(.stat-mini-chart) {
+    font-size: 15px;
+  }
+  .page-heading p {
+    font-size: 16px;
+  }
+  .table-tabs button {
+    font-size: 16px;
+  }
+  .commerce-intro > .primary,
+  .commerce-intro > .outline {
+    white-space: normal;
+  }
+}
+/* Layout grows with the letters; tables keep their own horizontal scroll. */
+.settings-grid > *,
+.report-charts > *,
+.service-ranking,
+.section-heading > div {
+  min-width: 0;
+}
+.service-ranking strong {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.settings-card label {
+  min-width: 0;
+}
+.network-addresses code {
+  overflow-wrap: anywhere;
+}
+.service-ranking small {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+.finance-notice,
+.about-row strong {
+  color: var(--text-secondary);
+}
+@media screen and (min-width: 1251px) {
+  .sidebar {
+    width: 270px;
+  }
+  .main-shell {
+    width: calc(100% - 270px);
+    margin-right: 270px;
+  }
+}
+@media screen and (max-width: 1100px) {
+  .report-charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .service-ranking {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media screen and (max-width: 650px) {
+  .service-ranking {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 @media print {
   .invoice-paper {
+    font-weight: 400;
     font-family: var(--font-arabic);
     font-size: 14px !important;
   }

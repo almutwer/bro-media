@@ -93,15 +93,31 @@ test("Arabic text uses local Noto fonts with readable sizes and sufficient contr
         })),
     );
   expect(
-    sizes.every((el) => el.size >= 12),
-    JSON.stringify(sizes.filter((el) => el.size < 12)),
+    sizes.every((el) => el.size >= 14),
+    JSON.stringify(sizes.filter((el) => el.size < 14)),
   ).toBe(true);
   expect(
     await page
       .locator("td")
       .first()
       .evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
-  ).toBeGreaterThanOrEqual(14);
+  ).toBeGreaterThanOrEqual(17);
+  expect(
+    await page
+      .locator("body")
+      .evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
+  ).toBe(18);
+  expect(
+    await page
+      .locator("body")
+      .evaluate((el) => Number(getComputedStyle(el).fontWeight)),
+  ).toBeGreaterThanOrEqual(500);
+  expect(
+    await page
+      .locator(".nav-item")
+      .first()
+      .evaluate((el) => Number(getComputedStyle(el).fontWeight)),
+  ).toBeGreaterThanOrEqual(600);
   const ratios = await page.evaluate(() => {
     const luminance = (color) => {
       const rgb = color
@@ -131,7 +147,9 @@ test("Arabic text uses local Noto fonts with readable sizes and sufficient contr
     });
   });
   for (const result of ratios)
-    expect(result.ratio, result.text).toBeGreaterThanOrEqual(4.5);
+    expect(result.ratio, result.text).toBeGreaterThanOrEqual(
+      result.text === ".primary" ? 4.5 : 7,
+    );
 });
 
 test("larger type keeps all phone pages and input forms within the viewport", async ({
