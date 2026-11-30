@@ -1,4 +1,5 @@
 import express from "express";
+import { setupEmployees } from "./employees.js";
 import { setupCommerce } from "./commerce.js";
 import { setupAuth } from "./auth.js";
 import { setupWorkflow } from "./workflow.js";
@@ -253,6 +254,7 @@ CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
     audit: auth.audit,
   });
   setupWorkflow(db, app, { required, number, date, today, ...auth });
+  setupEmployees(db, app, auth);
 
   app.post("/api/customers", (req, res, next) => {
     try {

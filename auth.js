@@ -1,3 +1,4 @@
+import { modulesForRole } from "./modules.js";
 import {
   randomBytes,
   scrypt as scryptCallback,
@@ -26,6 +27,7 @@ export function setupAuth(db, app, dataDir) {
     name: u.name,
     role: u.role,
     active: u.active,
+    modules: modulesForRole(u.role),
   });
   const audit = (req, action, entity, id, details = {}) =>
     db
@@ -198,6 +200,8 @@ export function setupAuth(db, app, dataDir) {
     const p = req.path;
     const role = req.user.role;
     if (p.startsWith("/auth/")) return next();
+    if (p === "/modules" && req.method === "GET") return next();
+    if (p === "/hr" || p.startsWith("/hr/")) return next(); // HR handlers enforce admin or the linked employee.
     if (p.startsWith("/workflow")) return next(); // Each workflow operation enforces queue and ownership below.
     if (role === "admin") return next();
     if (
@@ -244,6 +248,9 @@ export function setupAuth(db, app, dataDir) {
       cookie(req, res, "", 0);
       res.json({ ok: true });
     }),
+  );
+  app.get("/api/modules", (req, res) =>
+    res.json(modulesForRole(req.user.role)),
   );
   app.get("/api/users", (req, res) =>
     res.json(

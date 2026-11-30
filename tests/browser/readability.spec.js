@@ -69,6 +69,7 @@ test("operational screens keep local Arabic fonts and readable full-size text", 
 }) => {
   await page.goto("/");
   await expect(page.locator("h1")).toBeVisible();
+  await go(page, "الاستقبال والطلبات");
   await page.evaluate(() => document.fonts.ready);
   expect(
     await page
@@ -129,10 +130,16 @@ test("phone pages and production input forms fit a 320-pixel viewport", async ({
     page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
   for (const name of [
     "الاستقبال والطلبات",
-    "الإنتاج",
+    "لوحة التحكم",
+    "التطبيقات",
+    "الطباعة الورقية",
+    "ماكينة طباعة اللافتات",
     "المخزون",
     "المبيعات والفواتير",
-    "العملاء والخدمات",
+    "العملاء",
+    "الخدمات والمنتجات",
+    "الموظفون",
+    "الحضور والإجازات",
     "المالية والتقارير",
     "المستخدمون والصلاحيات",
     "الإعدادات والنسخ الاحتياطي",

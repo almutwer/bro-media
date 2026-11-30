@@ -46,6 +46,8 @@ const requiredCode = [
   "server.js",
   "commerce.js",
   "auth.js",
+  "employees.js",
+  "modules.js",
   "workflow.js",
   "dist/index.html",
   "node_modules/express/package.json",

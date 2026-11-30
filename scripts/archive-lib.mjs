@@ -16,6 +16,8 @@ const files = [
   "server.js",
   "commerce.js",
   "auth.js",
+  "employees.js",
+  "modules.js",
   "workflow.js",
   "README.md",
   "ELECTRON-SETUP.md",

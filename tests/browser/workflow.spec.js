@@ -10,8 +10,8 @@ test("reception and paper operator complete one shared order without double stoc
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/");
-  await expect(page.locator("h1")).toHaveText("الاستقبال والطلبات");
-  await go(page, "العملاء والخدمات");
+  await expect(page.locator("h1")).toHaveText("لوحة التحكم");
+  await go(page, "العملاء");
   await page.getByRole("button", { name: "إضافة عميل", exact: true }).click();
   let dialog = page.getByRole("dialog");
   await dialog
@@ -22,6 +22,7 @@ test("reception and paper operator complete one shared order without double stoc
     .getByRole("button", { name: "حفظ البيانات", exact: true })
     .click();
   await expect(dialog).toBeHidden();
+  await go(page, "الخدمات والمنتجات");
   await page.getByRole("button", { name: "إضافة خدمة", exact: true }).click();
   dialog = page.getByRole("dialog");
   await dialog
@@ -68,7 +69,8 @@ test("reception and paper operator complete one shared order without double stoc
     .fill("reception-browser");
   await page.getByLabel("كلمة المرور", { exact: true }).fill(password);
   await page.getByRole("button", { name: "دخول", exact: true }).click();
-  await expect(page.locator("h1")).toHaveText("الاستقبال والطلبات");
+  await expect(page.locator("h1")).toHaveText("لوحة التحكم");
+  await go(page, "الاستقبال والطلبات");
   await expect(page.locator(".sidebar")).not.toContainText(
     "المستخدمون والصلاحيات",
   );
@@ -134,7 +136,8 @@ test("reception and paper operator complete one shared order without double stoc
   await operator.getByLabel("اسم الدخول", { exact: true }).fill(username);
   await operator.getByLabel("كلمة المرور", { exact: true }).fill(password);
   await operator.getByRole("button", { name: "دخول", exact: true }).click();
-  await expect(operator.locator("h1")).toHaveText("الإنتاج");
+  await expect(operator.locator("h1")).toHaveText("لوحة التحكم");
+  await go(operator, "الطباعة الورقية");
   await expect(operator.locator(".sidebar")).not.toContainText(
     "المبيعات والفواتير",
   );
@@ -224,7 +227,7 @@ test("reception and paper operator complete one shared order without double stoc
     page.locator("tbody tr").filter({ hasText: "BROWSER-P80" }),
   ).toContainText("157 ورقة");
   await page.reload();
-  await expect(page.locator("h1")).toHaveText("الاستقبال والطلبات");
+  await expect(page.locator("h1")).toHaveText("لوحة التحكم");
   expect(errors).toEqual([]);
   await context.close();
 });

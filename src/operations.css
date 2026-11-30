@@ -309,3 +309,229 @@
     transition: none;
   }
 }
+
+/* Module launcher: distinct application spaces with role-scoped entry points. */
+.module-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  margin: 18px 0 28px;
+}
+.module-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  text-align: right;
+  background: #fff;
+  border: 1px solid #d9e2ec;
+  border-radius: 15px;
+  padding: 23px;
+  color: #193248;
+  min-width: 0;
+  cursor: pointer;
+  box-shadow: 0 3px 10px #19324805;
+  transition:
+    transform 0.15s,
+    border-color 0.15s;
+}
+.module-tile:hover {
+  transform: translateY(-3px);
+  border-color: #b52b47;
+  box-shadow: 0 6px 18px #19324812;
+}
+.module-tile strong {
+  font-size: 19px;
+  line-height: 1.7;
+}
+.module-tile small {
+  font-size: 15px;
+  line-height: 1.9;
+  color: #465c70;
+  font-weight: 400;
+}
+.module-icon {
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+}
+.module-color-0 {
+  background: #f4e6f0;
+  color: #8b316b;
+}
+.module-color-1 {
+  background: #e5eefb;
+  color: #265ca5;
+}
+.module-color-2 {
+  background: #e3f4ee;
+  color: #16684e;
+}
+.module-color-3 {
+  background: #fff0da;
+  color: #8b5209;
+}
+.module-color-4 {
+  background: #ece9fa;
+  color: #5c469a;
+}
+.module-color-5 {
+  background: #fce6e9;
+  color: #a12b41;
+}
+.module-open {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: auto;
+  color: #9b2740;
+  font-size: 14px;
+  font-weight: 600;
+}
+.dashboard-welcome {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: center;
+  padding: 26px;
+  background: linear-gradient(110deg, #fff, #fff3f4);
+  border: 1px solid #efd4da;
+  border-radius: 15px;
+}
+.dashboard-welcome h2 {
+  font-size: 26px;
+  margin: 6px 0;
+}
+.dashboard-welcome p {
+  color: #41586c;
+  max-width: 650px;
+}
+.module-eyebrow {
+  color: #a02740;
+  font-size: 15px;
+  font-weight: 700;
+}
+.module-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+.module-metric {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 21px;
+  border: 1px solid #d9e2ec;
+  border-radius: 12px;
+  background: white;
+  color: #30465c;
+  cursor: pointer;
+  font: inherit;
+  min-width: 0;
+}
+.module-metric strong {
+  font-size: 32px;
+  color: #172f45;
+  line-height: 1.4;
+}
+.module-metric span {
+  font-size: 16px;
+}
+.module-section-title h2 {
+  font-size: 24px;
+}
+.module-section-title p {
+  color: #465c70;
+  font-size: 16px;
+}
+.module-permission-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 420px;
+  min-width: 220px;
+}
+.module-permission-list .badge {
+  white-space: normal;
+}
+.attendance-self {
+  padding: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.attendance-self h2 {
+  font-size: 23px;
+}
+.hr-range > label {
+  min-width: 150px;
+}
+.module-tile:focus-visible,
+.module-metric:focus-visible {
+  outline: 3px solid #285f9d;
+  outline-offset: 3px;
+}
+@media (max-width: 1300px) {
+  .module-grid,
+  .module-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1000px) {
+  .module-grid,
+  .module-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dashboard-welcome,
+  .attendance-self {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+@media (max-width: 600px) {
+  .module-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .module-metrics {
+    gap: 10px;
+  }
+  .module-metric {
+    padding: 14px;
+  }
+  .module-metric strong {
+    font-size: 27px;
+  }
+  .dashboard-welcome {
+    padding: 18px;
+  }
+  .module-grid,
+  .module-metrics,
+  .dashboard-welcome {
+    max-width: 100%;
+  }
+  .module-tile {
+    padding: 19px;
+  }
+  .hr-range > label {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+.ops-shell .sidebar {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.ops-shell .sidebar .brand,
+.ops-shell .sidebar .ops-role,
+.ops-shell .sidebar nav,
+.ops-shell .sidebar .ops-user {
+  flex-shrink: 0;
+}

@@ -36,6 +36,8 @@ test("source ZIP contains the complete desktop project and verifies every file w
       "dist/index.html",
       "server.js",
       "auth.js",
+      "employees.js",
+      "modules.js",
       "workflow.js",
       "src/Operations.jsx",
       "package-lock.json",

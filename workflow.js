@@ -177,12 +177,24 @@ export function setupWorkflow(
       });
       res.json({
         orders,
-        materials: db.prepare("SELECT * FROM materials ORDER BY id DESC").all(),
+        materials: db
+          .prepare(
+            `SELECT * FROM materials ${production ? "WHERE kind=?" : ""} ORDER BY id DESC`,
+          )
+          .all(
+            ...(production
+              ? [req.user.role === "banner" ? "roll" : "paper"]
+              : []),
+          ),
         movements: db
           .prepare(
-            `SELECT m.*,r.code,r.name material_name,r.kind,u.name user_name FROM material_movements m JOIN materials r ON r.id=m.material_id JOIN users u ON u.id=m.user_id ${production ? "WHERE m.user_id=?" : ""} ORDER BY m.id DESC LIMIT 1000`,
+            `SELECT m.*,r.code,r.name material_name,r.kind,u.name user_name FROM material_movements m JOIN materials r ON r.id=m.material_id JOIN users u ON u.id=m.user_id ${production ? "WHERE m.user_id=? AND r.kind=?" : ""} ORDER BY m.id DESC LIMIT 1000`,
           )
-          .all(...(production ? [req.user.id] : [])),
+          .all(
+            ...(production
+              ? [req.user.id, req.user.role === "banner" ? "roll" : "paper"]
+              : []),
+          ),
         events: db
           .prepare(
             `SELECT e.*,u.name user_name FROM order_events e JOIN users u ON u.id=e.user_id ${production ? "WHERE e.action NOT IN ('تحديث المدفوع') AND e.order_id IN (SELECT id FROM orders WHERE kind=?)" : ""} ORDER BY e.id DESC LIMIT 1000`,

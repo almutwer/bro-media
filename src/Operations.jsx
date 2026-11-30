@@ -1,29 +1,15 @@
+import { api } from "./api.js";
+import { Field, Empty, Submit, FormModal } from "./WorkspaceUI.jsx";
+import { roleNames, modulesForRole } from "../modules.js";
+import { Dashboard, ModuleGrid, moduleIcons } from "./ModuleHome.jsx";
+import EmployeesModule from "./Employees.jsx";
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import {
-  Menu,
-  LogOut,
-  ClipboardList,
-  Printer,
-  Warehouse,
-  ReceiptText,
-  Users,
-  Wallet,
-  Settings,
-  RefreshCw,
-  ShieldCheck,
-  Plus,
-} from "lucide-react";
+import { Menu, LayoutGrid, LogOut, RefreshCw, Plus } from "lucide-react";
 import { Dialog, SalesPage, InventoryPage } from "./Commerce.jsx";
 import { toCSV } from "./csv.js";
 const today = () => new Date().toISOString().slice(0, 10);
 const money = (n) =>
   new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(n || 0);
-const roleNames = {
-  admin: "مدير النظام",
-  reception: "الاستقبال والمحاسبة",
-  banner: "إنتاج اللافتات",
-  paper: "الطباعة الورقية",
-};
 const eventNames = {
   send: "إرسال للإنتاج",
   start: "بدء التنفيذ",
@@ -46,37 +32,6 @@ const key = () =>
   Array.from(globalThis.crypto.getRandomValues(new Uint8Array(20)), (x) =>
     x.toString(16).padStart(2, "0"),
   ).join("");
-async function api(url, body, method = "POST") {
-  const r = await fetch(
-    "/api/" + url,
-    body === undefined
-      ? {}
-      : {
-          method,
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
-        },
-  );
-  const data = await r.json();
-  if (!r.ok)
-    throw Object.assign(new Error(data.error || "تعذرت العملية"), {
-      status: r.status,
-    });
-  return data;
-}
-const Field = ({ label, children, ...props }) => (
-  <label>
-    <span>{label}</span>
-    {children ? (
-      React.cloneElement(children, { "aria-label": label })
-    ) : (
-      <input {...props} aria-label={label} />
-    )}
-  </label>
-);
-const Empty = ({ children }) => (
-  <p className="ops-empty">{children || "لا توجد سجلات بعد"}</p>
-);
 const Status = ({ value }) => (
   <span
     className={`badge ${value === "جاهز للتسليم" || value === "مكتمل" ? "teal" : value === "متوقف" || value === "يحتاج مراجعة" ? "orange" : "blue"}`}
@@ -84,58 +39,6 @@ const Status = ({ value }) => (
     {value}
   </span>
 );
-function Submit({ busy, label = "حفظ البيانات" }) {
-  return (
-    <button className="primary" type="submit" disabled={busy}>
-      {busy ? "جارٍ الحفظ…" : label}
-    </button>
-  );
-}
-function FormModal({ title, close, save, children, wide = false }) {
-  const [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
-  return (
-    <Dialog title={title} close={close} busy={busy} wide={wide}>
-      <form
-        onSubmit={async (e) => {
-          e.preventDefault();
-          if (busy) return;
-          const body = Object.fromEntries(new FormData(e.currentTarget));
-          setBusy(true);
-          setError("");
-          try {
-            await save(body);
-            close();
-          } catch (e) {
-            setError(e.message);
-          } finally {
-            setBusy(false);
-          }
-        }}
-      >
-        <div className="modal-body ops-form">
-          {children}
-          {error && (
-            <p role="alert" className="ops-error">
-              {error}
-            </p>
-          )}
-        </div>
-        <div className="modal-footer">
-          <button
-            type="button"
-            className="outline"
-            disabled={busy}
-            onClick={close}
-          >
-            إلغاء
-          </button>
-          <Submit busy={busy} />
-        </div>
-      </form>
-    </Dialog>
-  );
-}
 export default function OperationsApp() {
   const [session, setSession] = useState(undefined),
     [error, setError] = useState("");
@@ -253,25 +156,13 @@ function Login({ setup: initialSetup, done }) {
     </main>
   );
 }
-const navigation = [
-  ["orders", "الاستقبال والطلبات", ClipboardList, ["admin", "reception"]],
-  ["production", "الإنتاج", Printer, ["admin", "banner", "paper"]],
-  [
-    "inventory",
-    "المخزون",
-    Warehouse,
-    ["admin", "reception", "banner", "paper"],
-  ],
-  ["sales", "المبيعات والفواتير", ReceiptText, ["admin", "reception"]],
-  ["catalog", "العملاء والخدمات", Users, ["admin", "reception"]],
-  ["finance", "المالية والتقارير", Wallet, ["admin", "reception"]],
-  ["users", "المستخدمون والصلاحيات", ShieldCheck, ["admin"]],
-  ["settings", "الإعدادات والنسخ الاحتياطي", Settings, ["admin"]],
-];
 function Workspace({ user, expired }) {
   const production = ["banner", "paper"].includes(user.role),
     admin = user.role === "admin";
-  const [page, setPage] = useState(production ? "production" : "orders"),
+  const modules = user.modules || modulesForRole(user.role);
+  const navigation = modules.map((m) => [m.id, m.title, moduleIcons[m.icon]]);
+  const queue = (page) => ["paper", "banner"].includes(page);
+  const [page, setPage] = useState("dashboard"),
     [drawer, setDrawer] = useState(false),
     [data, setData] = useState(null),
     [work, setWork] = useState(null),
@@ -324,6 +215,12 @@ function Workspace({ user, expired }) {
   };
   const notify = setToast;
   const navigate = (id) => {
+    if (
+      id !== "apps" &&
+      id !== "account" &&
+      !modules.some((module) => module.id === id)
+    )
+      return;
     setPage(id);
     setDrawer(false);
     setSelected(null);
@@ -345,7 +242,10 @@ function Workspace({ user, expired }) {
       setError(e.message);
     }
   };
-  const title = navigation.find((n) => n[0] === page)?.[1] || "حسابي";
+  const title =
+    page === "apps"
+      ? "التطبيقات"
+      : navigation.find((n) => n[0] === page)?.[1] || "حسابي";
   const current = work?.orders.find((o) => o.id === selected);
   return (
     <div className="app-shell ops-shell">
@@ -366,18 +266,23 @@ function Workspace({ user, expired }) {
         </div>
         <p className="ops-role">{roleNames[user.role]}</p>
         <nav>
-          {navigation
-            .filter((n) => n[3].includes(user.role))
-            .map(([id, label, Icon]) => (
-              <button
-                key={id}
-                className={`nav-item ${page === id ? "active" : ""}`}
-                onClick={() => navigate(id)}
-              >
-                <Icon size={20} />
-                <span>{label}</span>
-              </button>
-            ))}
+          <button
+            className={`nav-item ${page === "apps" ? "active" : ""}`}
+            onClick={() => navigate("apps")}
+          >
+            <LayoutGrid size={20} />
+            <span>التطبيقات</span>
+          </button>
+          {navigation.map(([id, label, Icon]) => (
+            <button
+              key={id}
+              className={`nav-item ${page === id ? "active" : ""}`}
+              onClick={() => navigate(id)}
+            >
+              <Icon size={20} />
+              <span>{label}</span>
+            </button>
+          ))}
         </nav>
         <div className="ops-user">
           <strong>{user.name}</strong>
@@ -400,6 +305,13 @@ function Workspace({ user, expired }) {
             >
               <Menu />
             </button>
+            <button
+              className="icon-button module-switcher"
+              aria-label="فتح التطبيقات"
+              onClick={() => navigate("apps")}
+            >
+              <LayoutGrid size={22} />
+            </button>
             <strong>{title}</strong>
           </div>
           <button className="outline" onClick={load}>
@@ -412,9 +324,10 @@ function Workspace({ user, expired }) {
             <div>
               <h1>{title}</h1>
               <p>
-                {production
-                  ? "استلم الطلب، نفّذه، ثم سجّل ما استهلكته بالفعل."
-                  : "طلب واحد من الاستقبال إلى الإنتاج والتسليم — والمدفوعات مستقلة عن حالة التنفيذ."}
+                {page === "apps"
+                  ? "مساحات عمل مستقلة وفق صلاحيات حسابك"
+                  : modules.find((module) => module.id === page)?.description ||
+                    "إدارة بيانات حسابك وكلمة المرور"}
               </p>
             </div>
           </div>
@@ -430,7 +343,25 @@ function Workspace({ user, expired }) {
             <Empty>جارٍ تحميل البيانات…</Empty>
           ) : (
             <>
-              {(page === "orders" || page === "production") && (
+              {page === "dashboard" && (
+                <Dashboard
+                  user={user}
+                  work={work}
+                  data={data}
+                  modules={modules}
+                  navigate={navigate}
+                />
+              )}
+              {page === "apps" && (
+                <>
+                  <p className="ops-note">
+                    اختر موديولًا لفتح مساحة العمل الخاصة به. لا تظهر الموديولات
+                    غير المسموحة لحسابك.
+                  </p>
+                  <ModuleGrid modules={modules} navigate={navigate} />
+                </>
+              )}
+              {(page === "orders" || queue(page)) && (
                 <>
                   {page === "orders" && (
                     <div className="ops-toolbar">
@@ -450,8 +381,13 @@ function Workspace({ user, expired }) {
                     </div>
                   )}
                   <OrderList
-                    orders={work.orders}
-                    production={page === "production"}
+                    key={page}
+                    orders={
+                      queue(page)
+                        ? work.orders.filter((o) => o.kind === page)
+                        : work.orders
+                    }
+                    production={queue(page)}
                     user={user}
                     select={setSelected}
                   />
@@ -484,8 +420,26 @@ function Workspace({ user, expired }) {
                   />
                 </>
               )}
-              {page === "catalog" && data && (
-                <Catalog data={data} admin={admin} open={setModal} />
+              {(page === "catalog" || page === "customers") && data && (
+                <Catalog
+                  key={page}
+                  mode={page}
+                  data={data}
+                  admin={admin}
+                  open={setModal}
+                  request={request}
+                  notify={notify}
+                  exportCSV={exportCSV}
+                />
+              )}
+              {((page === "employees" && admin) || page === "attendance") && (
+                <EmployeesModule
+                  key={page}
+                  user={user}
+                  view={page}
+                  request={request}
+                  notify={notify}
+                />
               )}
               {page === "finance" && data && (
                 <Finance data={data} open={setModal} />
@@ -1132,21 +1086,40 @@ function RawInventory({ work, admin, data, request, notify, exportCSV, open }) {
     </>
   );
 }
-function Catalog({ data, admin, open }) {
-  const [tab, setTab] = useState("customers");
+function Catalog({ data, admin, open, mode, request, notify, exportCSV }) {
+  const tab = mode === "customers" ? "customers" : "products";
+  const [goods, setGoods] = useState(false);
+  if (goods && admin)
+    return (
+      <>
+        <button className="outline" onClick={() => setGoods(false)}>
+          العودة إلى دليل الخدمات والمنتجات
+        </button>
+        <InventoryPage
+          data={data}
+          request={request}
+          notify={notify}
+          exportCSV={exportCSV}
+        />
+      </>
+    );
   return (
     <>
       <div className="ops-toolbar">
-        <button className="outline" onClick={() => setTab("customers")}>
-          العملاء
-        </button>
-        <button className="outline" onClick={() => setTab("products")}>
-          دليل الخدمات
-        </button>
-        <button className="primary" onClick={() => open({ type: "customer" })}>
-          إضافة عميل
-        </button>
-        {admin && (
+        {tab === "customers" && (
+          <button
+            className="primary"
+            onClick={() => open({ type: "customer" })}
+          >
+            إضافة عميل
+          </button>
+        )}
+        {tab === "products" && admin && (
+          <button className="outline" onClick={() => setGoods(true)}>
+            إدارة المنتجات الجاهزة
+          </button>
+        )}
+        {tab === "products" && admin && (
           <button className="primary" onClick={() => open({ type: "product" })}>
             إضافة خدمة
           </button>
@@ -1738,7 +1711,8 @@ function UsersPanel({ user, request }) {
         المدير: كل الأقسام. الاستقبال: الطلبات والعملاء والفوترة والتحصيل
         والتقارير، والمخزون للقراءة. مشغّل اللافتات أو الورق: إنتاج قسمه واستهلاك
         خاماته دون الأسعار أو بيانات العملاء. تعطيل الحساب أو تغيير صلاحيته ينهي
-        جلساته.
+        جلساته. الموديولات مرتبطة بالدور المختار؛ مسؤول الورق لا يرى موديول
+        ماكينة اللافتات والعكس. ملفات الحضور والموظفين مستقلة عن حساب الدخول.
       </p>
       <div className="ops-toolbar">
         <button className="primary" onClick={() => setModal({})}>
@@ -1754,6 +1728,7 @@ function UsersPanel({ user, request }) {
                 <th>الموظف</th>
                 <th>اسم الدخول</th>
                 <th>الصلاحية</th>
+                <th>الموديولات المسموحة</th>
                 <th>الحالة</th>
                 <th>تعديل</th>
               </tr>
@@ -1764,6 +1739,15 @@ function UsersPanel({ user, request }) {
                   <td>{u.name}</td>
                   <td>{u.username}</td>
                   <td>{roleNames[u.role]}</td>
+                  <td>
+                    <div className="module-permission-list">
+                      {modulesForRole(u.role).map((m) => (
+                        <span className="badge blue" key={m.id}>
+                          {m.title}
+                        </span>
+                      ))}
+                    </div>
+                  </td>
                   <td>{u.active ? "نشط" : "معطل"}</td>
                   <td>
                     {u.id !== user.id && (

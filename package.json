@@ -10,7 +10,7 @@
     "start": "node server.js",
     "test": "npm run build && node --test tests/*.test.js",
     "test:e2e": "npm run build && playwright test",
-    "format": "prettier --write src desktop scripts server.js commerce.js auth.js workflow.js tests playwright.config.js vite.config.js index.html package.json electron-builder.yml electron-builder.base.yml electron-builder.compat.yml electron-builder.app.yml README.md ELECTRON-SETUP.md",
+    "format": "prettier --write src desktop scripts server.js commerce.js auth.js workflow.js modules.js employees.js tests playwright.config.js vite.config.js index.html package.json electron-builder.yml electron-builder.base.yml electron-builder.compat.yml electron-builder.app.yml README.md ELECTRON-SETUP.md",
     "desktop": "npm run build && electron .",
     "desktop:unpacked": "npm run build && electron-builder --dir --publish never",
     "desktop:win": "npm run build && electron-builder --win nsis --x64 --publish never",
