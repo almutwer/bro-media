@@ -1953,6 +1953,158 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
       .attachment-hint {
         max-width: 540px;
       }
+      #catalog-stats .summary-card {
+        cursor: default;
+      }
+      #catalog-status {
+        min-width: 150px;
+      }
+      .catalog-table {
+        min-width: 820px;
+      }
+      .catalog-table td {
+        max-width: 300px;
+        overflow-wrap: anywhere;
+      }
+      .catalog-footnote {
+        margin: 16px 4px;
+      }
+      .dimension-inputs {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .dimension-inputs label {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 12px;
+      }
+      .recipe-table {
+        width: 100%;
+        min-width: 850px;
+        border-collapse: collapse;
+        margin: 15px 0;
+        font-size: 12px;
+      }
+      .recipe-table th {
+        padding: 10px;
+        text-align: right;
+        background: #f6f9fb;
+        color: #5e758c;
+      }
+      .recipe-table td {
+        padding: 10px 6px;
+        vertical-align: top;
+        border-bottom: 1px solid #e4ecf2;
+      }
+      .recipe-table th:first-child {
+        width: 28%;
+      }
+      .recipe-table th:nth-child(2) {
+        width: 18%;
+      }
+      .recipe-table small {
+        display: block;
+        margin: 5px 0;
+        color: #5e758c;
+      }
+      .recipe-table label {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .recipe-table input,
+      .recipe-table select,
+      .dimension-inputs input,
+      .dimension-inputs select {
+        width: 100%;
+        font: inherit;
+        font-size: 13px;
+        color: #25435e;
+        border: 1px solid #d8e1e8;
+        border-radius: 7px;
+        background: white;
+        padding: 8px 10px;
+        min-height: 43px;
+      }
+      .recipe-table [name="materialId"] {
+        min-width: 180px;
+      }
+      .recipe-table .remove-line {
+        color: #a33931;
+        background: none;
+        border: 0;
+        font-size: 24px;
+      }
+      .recipe-table .dimension-inputs {
+        min-width: 340px;
+      }
+      .catalog-picker-label {
+        display: block;
+        font-size: 11px;
+        color: #5e758c;
+        margin: 0 0 9px;
+      }
+      .line-editor [data-catalog-select] {
+        margin-top: 5px;
+        font-size: 11px;
+        padding: 7px 4px;
+      }
+      .catalog-line-info {
+        font-size: 11px;
+        color: #496e76;
+        overflow-wrap: anywhere;
+      }
+      .catalog-line-info:empty {
+        display: none;
+      }
+      .catalog-line-info details {
+        margin: 5px 0 10px;
+        border: 1px solid #dcebea;
+        background: #f2f9f8;
+        padding: 8px;
+        border-radius: 6px;
+      }
+      .catalog-line-info summary {
+        cursor: pointer;
+      }
+      .catalog-line-info ul {
+        padding-inline-start: 18px;
+      }
+      .catalog-line-info small {
+        display: block;
+      }
+      .catalog-line-info p {
+        margin: 7px 0;
+      }
+      .order-requirements details {
+        padding: 10px;
+        font-size: 13px;
+      }
+      .order-requirements li {
+        margin: 8px 0;
+      }
+      .order-requirements small {
+        display: block;
+        color: #647b8e;
+      }
+      #dashboard-catalog {
+        margin-top: 20px;
+      }
+      .catalog-dashboard-counts {
+        padding: 0 22px 20px;
+        color: #5e758c;
+      }
+      @media (max-width: 650px) {
+        .dimension-inputs {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        #catalog-status {
+          min-width: 0;
+          width: 100%;
+        }
+      }
     </style>
   </head>
   <body>
@@ -2011,6 +2163,19 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
               <rect x="4" y="5" width="16" height="16" rx="2" />
               <path d="M9 5V3h6v2M8 11h8M8 15h5" /></svg
             ><span>الاستقبال</span><span class="nav-active-dot"></span
+          ></a>
+          <a href="#catalog" class="nav-item"
+            ><svg
+              viewBox="0 0 24 24"
+              width="22"
+              height="22"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              aria-hidden="true"
+            >
+              <path d="m12 3 9 5-9 5-9-5 9-5ZM3 8v9l9 5 9-5V8M12 13v9" /></svg
+            ><span>الخدمات والمنتجات</span><span class="nav-active-dot"></span
           ></a>
         </nav>
         <div class="sidebar-bottom">
@@ -2170,6 +2335,12 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
                 اللوحة متاحة للعرض. فعّل JavaScript لتشغيل قائمة الهاتف والتاريخ.
               </p></noscript
             >
+            <section
+              id="dashboard-catalog"
+              class="recent-orders"
+              hidden
+              aria-label="ملخص الخدمات والمنتجات"
+            ></section>
           </section>
           <section id="reception-view" hidden aria-labelledby="reception-title">
             <div class="page-heading reception-heading">
@@ -2267,6 +2438,121 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
                 tabindex="0"
               ></div>
             </section>
+          </section>
+          <section id="catalog-view" hidden aria-labelledby="catalog-title">
+            <div class="page-heading reception-heading">
+              <div>
+                <span class="eyebrow">دليل العمل</span>
+                <h1 id="catalog-title">
+                  الخدمات والمنتجات<span class="heading-dot">.</span>
+                </h1>
+                <p>الأسعار وتركيبات الخامات المستهلكة</p>
+              </div>
+              <div class="action-group">
+                <button
+                  type="button"
+                  class="secondary-button"
+                  data-action="catalog-new-material"
+                >
+                  تعريف خامة</button
+                ><button
+                  type="button"
+                  class="primary-button"
+                  data-action="catalog-new-entry"
+                >
+                  + إضافة خدمة أو منتج
+                </button>
+              </div>
+            </div>
+            <p
+              id="catalog-warning"
+              class="storage-warning"
+              role="alert"
+              hidden
+            ></p>
+            <div
+              id="catalog-stats"
+              class="reception-stats"
+              aria-label="ملخص الدليل"
+            ></div>
+            <section class="reception-panel">
+              <div
+                class="reception-tabs"
+                role="tablist"
+                aria-label="دليل الخدمات والمنتجات"
+              >
+                <button
+                  type="button"
+                  id="catalog-tab-all"
+                  role="tab"
+                  data-catalog-tab="all"
+                  aria-selected="true"
+                  aria-controls="catalog-panel"
+                  tabindex="0"
+                >
+                  جميع الأصناف</button
+                ><button
+                  type="button"
+                  id="catalog-tab-service"
+                  role="tab"
+                  data-catalog-tab="service"
+                  aria-selected="false"
+                  aria-controls="catalog-panel"
+                  tabindex="-1"
+                >
+                  الخدمات</button
+                ><button
+                  type="button"
+                  id="catalog-tab-product"
+                  role="tab"
+                  data-catalog-tab="product"
+                  aria-selected="false"
+                  aria-controls="catalog-panel"
+                  tabindex="-1"
+                >
+                  المنتجات</button
+                ><button
+                  type="button"
+                  id="catalog-tab-materials"
+                  role="tab"
+                  data-catalog-tab="materials"
+                  aria-selected="false"
+                  aria-controls="catalog-panel"
+                  tabindex="-1"
+                >
+                  الخامات
+                </button>
+              </div>
+              <div class="reception-toolbar">
+                <label class="search-field"
+                  ><input
+                    id="catalog-search"
+                    type="search"
+                    aria-label="بحث في الدليل"
+                    placeholder="بحث بالكود أو الاسم أو الوصف…" /></label
+                ><label
+                  ><span class="sr-only">حالة الصنف أو الخامة</span
+                  ><select
+                    id="catalog-status"
+                    aria-label="حالة الصنف أو الخامة"
+                  >
+                    <option value="active">الفعالة</option>
+                    <option value="inactive">المعطلة</option>
+                    <option value="all">جميع الحالات</option>
+                  </select></label
+                ><span id="catalog-results" class="results-count"></span>
+              </div>
+              <div
+                id="catalog-panel"
+                role="tabpanel"
+                aria-labelledby="catalog-tab-all"
+                tabindex="0"
+              ></div>
+            </section>
+            <p class="form-hint catalog-footnote">
+              تعريف الخامات وتركيبات الاستهلاك لا يخصم أرصدة. حركات المخزون تُربط
+              عند بناء قسم المخزون.
+            </p>
           </section>
         </main>
         <footer class="workspace-footer">
@@ -2457,11 +2743,76 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           if (total > MAX_ORDER_FILES_SIZE)
             fail("مجموع مرفقات الطلب لا يمكن أن يتجاوز 100 ميجابايت");
         }
+        function checkedDimensions(value) {
+          if (!value || !["mm", "cm", "m"].includes(value.unit))
+            fail("أبعاد الخامة غير صحيحة");
+          for (const key of ["widthMilli", "lengthMilli", "thicknessMilli"])
+            if (
+              !Number.isSafeInteger(value[key]) ||
+              value[key] < 0 ||
+              value[key] > 100000000
+            )
+              fail("أبعاد الخامة خارج النطاق");
+          return {
+            unit: value.unit,
+            widthMilli: value.widthMilli,
+            lengthMilli: value.lengthMilli,
+            thicknessMilli: value.thicknessMilli,
+          };
+        }
+        function checkedCatalogLink(value) {
+          if (
+            !value ||
+            !Number.isSafeInteger(value.id) ||
+            value.id <= 0 ||
+            !Number.isSafeInteger(value.revision) ||
+            value.revision <= 0 ||
+            !["service", "product"].includes(value.kind) ||
+            !Number.isSafeInteger(value.priceMinor) ||
+            value.priceMinor < 0 ||
+            value.priceMinor > 100000000 ||
+            !Array.isArray(value.recipe) ||
+            value.recipe.length > 20
+          )
+            fail("بيانات الصنف المرتبط غير صحيحة");
+          const recipe = value.recipe.map((line) => {
+            if (
+              !line ||
+              !Number.isSafeInteger(line.materialId) ||
+              line.materialId <= 0 ||
+              !Number.isSafeInteger(line.qtyMilli) ||
+              line.qtyMilli <= 0 ||
+              line.qtyMilli > 100000000
+            )
+              fail("تركيبة الصنف المرتبط غير صحيحة");
+            return {
+              materialId: line.materialId,
+              code: text(line.code, "كود الخامة", 40),
+              name: text(line.name, "اسم الخامة", 120),
+              unit: text(line.unit, "وحدة الخامة", 30),
+              qtyMilli: line.qtyMilli,
+              dimensions: checkedDimensions(line.dimensions),
+            };
+          });
+          return {
+            id: value.id,
+            revision: value.revision,
+            kind: value.kind,
+            code: text(value.code, "كود الصنف", 40),
+            name: text(value.name, "اسم الصنف", 120),
+            unit: text(value.unit, "وحدة البيع", 30),
+            priceMinor: value.priceMinor,
+            recipe,
+          };
+        }
         function normalizeItems(items) {
           if (!Array.isArray(items) || items.length < 1 || items.length > 50)
             fail("أضف من بند واحد إلى 50 بندًا");
           validateItemFiles(items);
           return items.map((item) => ({
+            ...(item.catalog !== undefined
+              ? { catalog: checkedCatalogLink(item.catalog) }
+              : {}),
             ...(item.attachments?.length
               ? { attachments: normalizeAttachments(item.attachments) }
               : {}),
@@ -2713,6 +3064,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
             );
             validateItemFiles(doc.items);
             for (const item of doc.items) {
+              if (item.catalog !== undefined) checkedCatalogLink(item.catalog);
               text(item.description, "وصف البند", 300);
               text(item.unit, "وحدة القياس", 30);
               ok(
@@ -2799,6 +3151,277 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           return state;
         }
         /* Reception model end */
+        /* Catalog model start */
+        const CATALOG_KEY = "promedia.prototype.catalog.v1";
+        const newCatalog = () => ({
+          version: 1,
+          revision: 0,
+          nextEntry: 1,
+          nextMaterial: 1,
+          entries: [],
+          materials: [],
+        });
+        function catalogDimensions(body = {}) {
+          const result = { unit: body.unit || "mm" };
+          if (!["mm", "cm", "m"].includes(result.unit))
+            fail("اختر وحدة أبعاد صحيحة");
+          for (const key of ["width", "length", "thickness"])
+            result[key + "Milli"] =
+              body[key] === "" || body[key] == null
+                ? 0
+                : decimal(body[key], 3, "الأبعاد", 100000, false);
+          return result;
+        }
+        function catalogCode(value) {
+          const code = text(value, "الكود", 40);
+          if (!/^[\p{L}\p{N}_-]+$/u.test(code))
+            fail("الكود يقبل الحروف والأرقام والشرطة فقط دون مسافات");
+          return code;
+        }
+        function saveCatalogMaterial(store, body, id, now) {
+          const old = id
+            ? store.materials.find((item) => item.id === id)
+            : null;
+          if (id && !old) fail("الخامة غير موجودة");
+          const code = catalogCode(body.code);
+          if (
+            store.materials.some(
+              (item) =>
+                item.id !== id &&
+                item.code.toLocaleLowerCase() === code.toLocaleLowerCase(),
+            )
+          )
+            fail("كود الخامة مستخدم بالفعل");
+          if (
+            old &&
+            body.unit?.trim() !== old.unit &&
+            store.entries.some((entry) =>
+              entry.recipe.some((line) => line.materialId === id),
+            )
+          )
+            fail(
+              "لا يمكن تغيير وحدة خامة مرتبطة بتركيبة؛ عرّف خامة جديدة بالوحدة المطلوبة",
+            );
+          const fields = {
+            code,
+            name: text(body.name, "اسم الخامة", 120),
+            unit: text(body.unit, "وحدة استهلاك الخامة", 30),
+            dimensions: catalogDimensions(body.dimensions),
+            notes: text(body.notes || "", "ملاحظات الخامة", 1000, true),
+            updatedAt: now,
+          };
+          if (old) Object.assign(old, fields, { revision: old.revision + 1 });
+          else
+            store.materials.push({
+              id: store.nextMaterial++,
+              revision: 1,
+              active: true,
+              createdAt: now,
+              ...fields,
+            });
+          return old || store.materials.at(-1);
+        }
+        function saveCatalogEntry(store, body, id, now) {
+          const old = id ? store.entries.find((item) => item.id === id) : null;
+          if (id && !old) fail("الصنف غير موجود");
+          if (!["service", "product"].includes(body.kind))
+            fail("اختر خدمة أو منتجًا");
+          const code = catalogCode(body.code);
+          if (
+            store.entries.some(
+              (item) =>
+                item.id !== id &&
+                item.code.toLocaleLowerCase() === code.toLocaleLowerCase(),
+            )
+          )
+            fail("كود الصنف مستخدم بالفعل");
+          if (!Array.isArray(body.recipe) || body.recipe.length > 20)
+            fail("الحد الأقصى 20 خامة للتركيبة");
+          const recipe = body.recipe.map((line) => {
+            const material = store.materials.find(
+              (item) => item.id === Number(line.materialId),
+            );
+            if (!material || ((old?.active ?? true) && !material.active))
+              fail("اختر خامة فعالة لكل سطر في التركيبة");
+            return {
+              materialId: material.id,
+              qtyMilli: decimal(
+                line.quantity,
+                3,
+                "الكمية المستهلكة",
+                100000,
+                false,
+              ),
+              dimensions: catalogDimensions(line.dimensions),
+            };
+          });
+          const fields = {
+            kind: body.kind,
+            code,
+            name: text(body.name, "اسم الصنف", 120),
+            unit: text(body.unit, "وحدة البيع", 30),
+            priceMinor: decimal(body.price, 2, "سعر البيع", 1000000),
+            description: text(body.description || "", "وصف الصنف", 2000, true),
+            recipe,
+            updatedAt: now,
+          };
+          if (old) Object.assign(old, fields, { revision: old.revision + 1 });
+          else
+            store.entries.push({
+              id: store.nextEntry++,
+              revision: 1,
+              active: true,
+              createdAt: now,
+              ...fields,
+            });
+          return old || store.entries.at(-1);
+        }
+        function toggleCatalogRecord(store, type, id, now) {
+          const records = type === "material" ? store.materials : store.entries;
+          const record = records.find((item) => item.id === id);
+          if (!record) fail("السجل غير موجود");
+          if (
+            type === "material" &&
+            record.active &&
+            store.entries.some(
+              (item) =>
+                item.active &&
+                item.recipe.some((line) => line.materialId === id),
+            )
+          )
+            fail(
+              "الخامة مرتبطة بأصناف فعالة؛ عدّل تركيبتها أو عطّلها قبل تعطيل الخامة",
+            );
+          if (
+            type !== "material" &&
+            !record.active &&
+            record.recipe.some(
+              (line) =>
+                !store.materials.find((item) => item.id === line.materialId)
+                  ?.active,
+            )
+          )
+            fail("فعّل الخامات المرتبطة أولًا قبل تفعيل الصنف");
+          record.active = !record.active;
+          record.revision++;
+          record.updatedAt = now;
+        }
+        function catalogSnapshot(store, id) {
+          const entry = store.entries.find(
+            (item) => item.id === id && item.active,
+          );
+          if (!entry) fail("الصنف غير متاح للاختيار؛ ربما تم تعطيله");
+          return checkedCatalogLink({
+            id: entry.id,
+            revision: entry.revision,
+            kind: entry.kind,
+            code: entry.code,
+            name: entry.name,
+            unit: entry.unit,
+            priceMinor: entry.priceMinor,
+            recipe: entry.recipe.map((line) => {
+              const material = store.materials.find(
+                (item) => item.id === line.materialId && item.active,
+              );
+              if (!material) fail("إحدى خامات الصنف غير متاحة");
+              return {
+                materialId: material.id,
+                code: material.code,
+                name: material.name,
+                unit: material.unit,
+                qtyMilli: line.qtyMilli,
+                dimensions: clone(line.dimensions),
+              };
+            }),
+          });
+        }
+        function assertCatalog(store) {
+          const ok = (condition) => {
+            if (!condition) fail("صيغة دليل الخدمات والمنتجات غير صحيحة");
+          };
+          ok(
+            store &&
+              store.version === 1 &&
+              Number.isSafeInteger(store.revision) &&
+              store.revision >= 0,
+          );
+          ok(
+            Array.isArray(store.entries) &&
+              store.entries.length <= 10000 &&
+              Array.isArray(store.materials) &&
+              store.materials.length <= 10000,
+          );
+          const checkGroup = (records) => {
+            const ids = new Set(),
+              codes = new Set();
+            for (const record of records) {
+              ok(
+                Number.isSafeInteger(record.id) &&
+                  record.id > 0 &&
+                  !ids.has(record.id),
+              );
+              ids.add(record.id);
+              const code = catalogCode(record.code).toLocaleLowerCase();
+              ok(!codes.has(code));
+              codes.add(code);
+              ok(
+                Number.isSafeInteger(record.revision) &&
+                  record.revision > 0 &&
+                  typeof record.active === "boolean",
+              );
+              ok(
+                typeof record.createdAt === "string" &&
+                  Number.isFinite(Date.parse(record.createdAt)) &&
+                  typeof record.updatedAt === "string" &&
+                  Number.isFinite(Date.parse(record.updatedAt)),
+              );
+              text(record.name, "الاسم", 120);
+              text(record.unit, "الوحدة", 30);
+            }
+            return ids;
+          };
+          const materialIds = checkGroup(store.materials),
+            entryIds = checkGroup(store.entries);
+          for (const material of store.materials) {
+            checkedDimensions(material.dimensions);
+            text(material.notes, "ملاحظات الخامة", 1000, true);
+          }
+          for (const entry of store.entries) {
+            ok(
+              ["service", "product"].includes(entry.kind) &&
+                Number.isSafeInteger(entry.priceMinor) &&
+                entry.priceMinor >= 0 &&
+                entry.priceMinor <= 100000000,
+            );
+            text(entry.description, "الوصف", 2000, true);
+            ok(Array.isArray(entry.recipe) && entry.recipe.length <= 20);
+            for (const line of entry.recipe) {
+              ok(
+                materialIds.has(line.materialId) &&
+                  Number.isSafeInteger(line.qtyMilli) &&
+                  line.qtyMilli > 0 &&
+                  line.qtyMilli <= 100000000,
+              );
+              checkedDimensions(line.dimensions);
+            }
+            if (entry.active)
+              ok(
+                entry.recipe.every(
+                  (line) =>
+                    store.materials.find((item) => item.id === line.materialId)
+                      .active,
+                ),
+              );
+          }
+          ok(
+            Number.isSafeInteger(store.nextEntry) &&
+              store.nextEntry > Math.max(0, ...entryIds) &&
+              Number.isSafeInteger(store.nextMaterial) &&
+              store.nextMaterial > Math.max(0, ...materialIds),
+          );
+          return store;
+        }
+        /* Catalog model end */
 
         // The reception prototype persists only in this browser, never in the real app DB.
         const $ = (selector) => document.querySelector(selector);
@@ -2881,6 +3504,428 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           saving = false,
           lineCounter = 0;
         const modal = $("#reception-dialog");
+        let catalog = newCatalog(),
+          catalogMode = "persistent",
+          catalogReadOnly = false;
+        let catalogTab = "all",
+          catalogSearch = "",
+          catalogStatus = "active",
+          recipeCounter = 0;
+        function catalogWarning(message) {
+          const box = $("#catalog-warning");
+          box.textContent = message;
+          box.hidden = false;
+        }
+        try {
+          const raw = localStorage.getItem(CATALOG_KEY);
+          if (raw) {
+            try {
+              catalog = assertCatalog(JSON.parse(raw));
+            } catch {
+              catalogReadOnly = true;
+              catalogWarning(
+                "تعذر قراءة الدليل المحفوظ؛ الحفظ متوقف لحمايته، ولم تتغير البيانات.",
+              );
+            }
+          }
+        } catch {
+          catalogMode = "memory";
+          catalogWarning(
+            "التخزين الدائم غير متاح؛ تغييرات الدليل مؤقتة وتُفقد عند تحديث الصفحة.",
+          );
+        }
+        const dimensionUnits = { mm: "مم", cm: "سم", m: "م" };
+        function dimensionLabel(dimensions) {
+          const d = dimensions;
+          return (
+            [
+              ["عرض", d.widthMilli],
+              ["طول", d.lengthMilli],
+              ["سُمك", d.thicknessMilli],
+            ]
+              .filter(([, value]) => value)
+              .map(
+                ([label, value]) =>
+                  `${label} ${number(value / 1000)} ${dimensionUnits[d.unit]}`,
+              )
+              .join(" · ") || "دون أبعاد محددة"
+          );
+        }
+        function dimInputs(d = { unit: "mm" }, prefix = "", index = "") {
+          return `<div class="dimension-inputs">${[
+            ["width", "العرض"],
+            ["length", "الطول"],
+            ["thickness", "السُمك"],
+          ]
+            .map(([key, label]) =>
+              inputField(
+                `${label}${index ? ` ${index}` : ""}`,
+                prefix + key,
+                'type="number" min="0.001" max="100000" step="0.001" inputmode="decimal"',
+                d[key + "Milli"] ? d[key + "Milli"] / 1000 : "",
+              ),
+            )
+            .join(
+              "",
+            )}<label>وحدة الأبعاد${index ? ` ${index}` : ""}<select name="${prefix}dimensionUnit" aria-label="وحدة الأبعاد${index ? ` ${index}` : ""}">${Object.entries(
+            dimensionUnits,
+          )
+            .map(
+              ([value, label]) =>
+                `<option value="${value}" ${d.unit === value ? "selected" : ""}>${label}</option>`,
+            )
+            .join("")}</select></label></div>`;
+        }
+        function dimensionsFrom(values, prefix = "") {
+          return {
+            width: values[prefix + "width"],
+            length: values[prefix + "length"],
+            thickness: values[prefix + "thickness"],
+            unit: values[prefix + "dimensionUnit"],
+          };
+        }
+        function readLatestCatalog() {
+          if (catalogReadOnly) fail("الحفظ متوقف لحماية الدليل المحفوظ");
+          if (catalogMode === "memory") return catalog;
+          const raw = localStorage.getItem(CATALOG_KEY);
+          return raw ? assertCatalog(JSON.parse(raw)) : newCatalog();
+        }
+        function commitCatalog(change, expected = catalog.revision) {
+          const latest = readLatestCatalog();
+          if (latest.revision !== expected) {
+            catalog = latest;
+            renderCatalog();
+            fail(
+              "تغيّر الدليل في نافذة أخرى؛ أغلق النافذة وأعد فتح السجل قبل التعديل",
+            );
+          }
+          const next = clone(latest),
+            result = change(next);
+          next.revision++;
+          assertCatalog(next);
+          if (catalogMode === "persistent")
+            try {
+              localStorage.setItem(CATALOG_KEY, JSON.stringify(next));
+            } catch {
+              fail(
+                "تعذر حفظ الدليل في المتصفح؛ لم تُسجل العملية. تحقّق من مساحة التخزين وأعد المحاولة",
+              );
+            }
+          catalog = next;
+          renderCatalog();
+          return result;
+        }
+        function renderCatalog() {
+          $("#catalog-stats").innerHTML = [
+            [
+              "الخدمات",
+              catalog.entries.filter(
+                (item) => item.kind === "service" && item.active,
+              ).length,
+            ],
+            [
+              "المنتجات",
+              catalog.entries.filter(
+                (item) => item.kind === "product" && item.active,
+              ).length,
+            ],
+            [
+              "أصناف بتركيبة خامات",
+              catalog.entries.filter(
+                (item) => item.active && item.recipe.length,
+              ).length,
+            ],
+            [
+              "الخامات المعرّفة",
+              catalog.materials.filter((item) => item.active).length,
+            ],
+          ]
+            .map(
+              ([label, count]) =>
+                `<div class="summary-card"><span>${label}</span><strong>${number(count)}</strong></div>`,
+            )
+            .join("");
+          document.querySelectorAll("[data-catalog-tab]").forEach((button) => {
+            const selected = button.dataset.catalogTab === catalogTab;
+            button.setAttribute("aria-selected", String(selected));
+            button.tabIndex = selected ? 0 : -1;
+          });
+          const isMaterial = catalogTab === "materials",
+            query = catalogSearch.trim().toLocaleLowerCase("ar");
+          const rows = (isMaterial ? catalog.materials : catalog.entries)
+            .filter(
+              (item) =>
+                (catalogStatus === "all" ||
+                  (catalogStatus === "active" ? item.active : !item.active)) &&
+                (!query ||
+                  [item.code, item.name, item.description, item.notes]
+                    .join(" ")
+                    .toLocaleLowerCase("ar")
+                    .includes(query)) &&
+                (isMaterial ||
+                  catalogTab === "all" ||
+                  item.kind === catalogTab),
+            )
+            .slice()
+            .reverse();
+          $("#catalog-results").textContent =
+            `${number(rows.length)} ${isMaterial ? "خامة" : "صنف"}`;
+          const panel = $("#catalog-panel");
+          panel.setAttribute("aria-labelledby", `catalog-tab-${catalogTab}`);
+          panel.innerHTML = rows.length
+            ? `<div class="table-scroll"><table class="reception-table catalog-table"><thead><tr><th>الكود / الاسم</th><th>${isMaterial ? "وحدة الاستهلاك" : "النوع / وحدة البيع"}</th><th>${isMaterial ? "أبعاد الخامة" : "سعر البيع (ج.س)"}</th><th>${isMaterial ? "ملاحظات" : "التركيبة لكل وحدة"}</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody>${rows.map((item) => `<tr><td><span class="doc-number">${esc(item.code)}</span><strong>${esc(item.name)}</strong></td><td>${isMaterial ? esc(item.unit) : `${badge(item.kind === "service" ? "خدمة" : "منتج", item.kind === "service" ? "teal" : "orange")}<small>${esc(item.unit)}</small>`}</td><td>${isMaterial ? esc(dimensionLabel(item.dimensions)) : `<span class="amount">${money(item.priceMinor)}</span>`}</td><td>${isMaterial ? esc(item.notes || "—") : item.recipe.length ? `${number(item.recipe.length)} خامة` : '<span class="muted">بدون تركيبة خامات</span>'}</td><td>${badge(item.active ? "فعال" : "معطل", item.active ? "teal" : "muted")}</td><td><div class="table-actions">${!isMaterial ? `<button type="button" class="small-button" data-action="catalog-details" data-id="${item.id}">التفاصيل</button>` : ""}<button type="button" class="small-button" data-action="catalog-edit-${isMaterial ? "material" : "entry"}" data-id="${item.id}">تعديل</button><button type="button" class="small-button ${item.active ? "danger-button" : ""}" data-action="catalog-toggle" data-type="${isMaterial ? "material" : "entry"}" data-id="${item.id}">${item.active ? "تعطيل" : "تفعيل"}</button></div></td></tr>`).join("")}</tbody></table></div>`
+            : `<div class="reception-empty"><strong>${query || catalogStatus !== "active" ? "لا توجد نتائج مطابقة" : isMaterial ? "لا توجد خامات معرّفة" : catalogTab === "service" ? "لا توجد خدمات" : catalogTab === "product" ? "لا توجد منتجات" : "لا توجد خدمات أو منتجات"}</strong><button type="button" class="primary-button" data-action="catalog-new-${isMaterial ? "material" : "entry"}">${isMaterial ? "تعريف خامة" : "إضافة خدمة أو منتج"}</button></div>`;
+          const summary = $("#dashboard-catalog");
+          summary.hidden = !catalog.entries.length && !catalog.materials.length;
+          summary.innerHTML = `<div class="recent-header"><h3>الخدمات والمنتجات</h3><a href="#catalog" class="text-button">فتح الدليل ←</a></div><p class="catalog-dashboard-counts">${number(catalog.entries.filter((item) => item.active && item.kind === "service").length)} خدمة · ${number(catalog.entries.filter((item) => item.active && item.kind === "product").length)} منتج · ${number(catalog.materials.filter((item) => item.active).length)} خامة معرّفة</p>`;
+        }
+        function catalogDialog(title, content, kind, id = null) {
+          showModal(
+            title,
+            content,
+            '<button class="secondary-button" type="button" data-action="close-modal">إلغاء</button><button class="primary-button" type="submit">حفظ</button>',
+            true,
+          );
+          modal.querySelector(".dialog-heading .eyebrow").textContent =
+            "الخدمات والمنتجات";
+          const form = $("#document-form");
+          form.dataset.kind = kind;
+          form.dataset.catalogRevision = catalog.revision;
+          if (id) form.dataset.id = id;
+        }
+        function openMaterialEditor(id = null) {
+          const material = id
+            ? catalog.materials.find((item) => item.id === id)
+            : null;
+          if (id && !material) fail("الخامة غير موجودة");
+          catalogDialog(
+            material ? `تعديل الخامة ${material.code}` : "تعريف خامة",
+            `<p class="form-hint">تعريف مرجعي للخامة لربطها بتركيبة المنتجات. لا يمثل رصيد مخزون أو حركة صرف.</p><div class="form-grid">${inputField("كود الخامة", "code", 'required maxlength="40"', material?.code)}${inputField("اسم الخامة", "name", 'required maxlength="120"', material?.name)}${inputField("وحدة استهلاك الخامة", "unit", 'required maxlength="30" list="material-units"', material?.unit)}<datalist id="material-units">${["ورقة", "قطعة", "متر مربع", "متر طولي", "ملليلتر", "لتر", "جرام", "كيلوجرام"].map((unit) => `<option>${unit}</option>`).join("")}</datalist><label class="full-width">ملاحظات الخامة<textarea name="notes" maxlength="1000">${esc(material?.notes || "")}</textarea></label></div><h3 class="form-section-title">أبعاد الخامة (اختيارية)</h3>${dimInputs(material?.dimensions)}`,
+            "catalog-material",
+            id,
+          );
+        }
+        function recipeRow(line = null) {
+          const index = ++recipeCounter;
+          return `<tr data-recipe><td><select name="materialId" aria-label="الخامة ${index}" required><option value="">اختر الخامة</option>${catalog.materials
+            .filter(
+              (material) => material.active || material.id === line?.materialId,
+            )
+            .map(
+              (material) =>
+                `<option value="${material.id}" ${material.id === line?.materialId ? "selected" : ""}>${esc(material.code)} · ${esc(material.name)}${material.active ? "" : " (معطلة)"}</option>`,
+            )
+            .join(
+              "",
+            )}</select><small data-material-unit>${esc(catalog.materials.find((material) => material.id === line?.materialId)?.unit || "وحدة استهلاك الخامة")}</small></td><td>${inputField(`الكمية المستهلكة ${index}`, "consumed", 'type="number" min="0.001" max="100000" step="0.001" required inputmode="decimal"', line ? line.qtyMilli / 1000 : "")}</td><td>${dimInputs(line?.dimensions, "cut-", index)}</td><td><button type="button" class="remove-line" data-action="catalog-remove-recipe" aria-label="حذف الخامة ${index}">×</button></td></tr>`;
+        }
+        function openCatalogEditor(id = null) {
+          const entry = id
+            ? catalog.entries.find((item) => item.id === id)
+            : null;
+          if (id && !entry) fail("الصنف غير موجود");
+          recipeCounter = 0;
+          catalogDialog(
+            entry ? `تعديل ${entry.name}` : "إضافة خدمة أو منتج",
+            `<div class="form-grid"><label>نوع الصنف<select name="entryKind" aria-label="نوع الصنف"><option value="service">خدمة</option><option value="product" ${entry?.kind === "product" ? "selected" : ""}>منتج</option></select></label>${inputField("كود الصنف", "code", 'required maxlength="40"', entry?.code)}${inputField("اسم الصنف", "name", 'required maxlength="120"', entry?.name)}${inputField("وحدة البيع", "unit", 'required maxlength="30" list="sale-units"', entry?.unit)}<datalist id="sale-units">${units.map((unit) => `<option>${unit}</option>`).join("")}</datalist>${inputField("سعر البيع (ج.س)", "price", 'type="number" min="0" max="1000000" step="0.01" required inputmode="decimal"', entry ? (entry.priceMinor / 100).toFixed(2) : "")}<label class="full-width">وصف الصنف<textarea name="description" maxlength="2000">${esc(entry?.description || "")}</textarea></label></div><h3 class="form-section-title">الخامات المستهلكة لكل وحدة بيع<button type="button" class="small-button" data-action="catalog-add-recipe">+ إضافة خامة</button></h3><p class="form-hint">أدخل الكمية المستهلكة، وليس المتبقية. الأبعاد تصف حجم الخامة المستخدم في الوحدة؛ لا تُحوّل إلى كمية أو مساحة تلقائيًا. يمكن ترك التركيبة فارغة.</p><div class="table-scroll"><table class="recipe-table"><thead><tr><th>الخامة / وحدة الاستهلاك</th><th>كمية الاستهلاك</th><th>أبعاد الجزء المستهلك (اختيارية)</th><th></th></tr></thead><tbody id="recipe-lines">${(entry?.recipe || []).map((line) => recipeRow(line)).join("")}</tbody></table></div><p class="form-hint">التركيبة وصف تخطيطي للاستهلاك؛ لا تخصم أرصدة مخزون في هذه المرحلة.</p>`,
+            "catalog-entry",
+            id,
+          );
+        }
+        function recipeFromForm() {
+          return [...modal.querySelectorAll("[data-recipe]")].map((row) => {
+            const values = Object.fromEntries(
+              [...row.querySelectorAll("input,select")].map((input) => [
+                input.name,
+                input.value,
+              ]),
+            );
+            return {
+              materialId: Number(values.materialId),
+              quantity: values.consumed,
+              dimensions: dimensionsFrom(values, "cut-"),
+            };
+          });
+        }
+        function catalogRecipeTable(recipe) {
+          return recipe.length
+            ? `<div class="table-scroll"><table class="reception-table"><thead><tr><th>الخامة</th><th>الكمية المستهلكة لكل وحدة بيع</th><th>الأبعاد</th></tr></thead><tbody>${recipe.map((line) => `<tr><td><span class="doc-number">${esc(line.code)}</span><strong>${esc(line.name)}</strong></td><td>${number(line.qtyMilli / 1000)} ${esc(line.unit)}</td><td>${esc(dimensionLabel(line.dimensions))}</td></tr>`).join("")}</tbody></table></div>`
+            : '<p class="form-hint">لا توجد تركيبة خامات لهذا الصنف.</p>';
+        }
+        function openCatalogDetails(id) {
+          const entry = catalog.entries.find((item) => item.id === id);
+          if (!entry) fail("الصنف غير موجود");
+          const recipe = entry.recipe.map((line) => {
+            const material = catalog.materials.find(
+              (item) => item.id === line.materialId,
+            );
+            return {
+              ...line,
+              code: material.code,
+              name: material.name,
+              unit: material.unit,
+            };
+          });
+          showModal(
+            entry.name,
+            `<dl class="detail-grid"><div><dt>الكود</dt><dd>${esc(entry.code)}</dd></div><div><dt>النوع</dt><dd>${entry.kind === "service" ? "خدمة" : "منتج"}</dd></div><div><dt>وحدة البيع</dt><dd>${esc(entry.unit)}</dd></div><div><dt>سعر البيع</dt><dd>${money(entry.priceMinor)} ج.س</dd></div></dl>${entry.description ? `<p class="detail-note">${esc(entry.description)}</p>` : ""}<h3 class="form-section-title">تركيبة الخامات لكل ${esc(entry.unit)}</h3>${catalogRecipeTable(recipe)}<p class="form-hint">كميات مستهلكة تخطيطية، وليست أرصدة أو حركات مخزون.</p>`,
+            `<button type="button" class="secondary-button" data-action="close-modal">إغلاق</button><button type="button" class="primary-button" data-action="catalog-edit-entry" data-id="${id}">تعديل الصنف</button>`,
+          );
+          modal.querySelector(".dialog-heading .eyebrow").textContent =
+            "الخدمات والمنتجات";
+        }
+        function catalogPicker(index, link) {
+          return `<label class="catalog-picker-label">من دليل الخدمات والمنتجات<select data-catalog-select aria-label="اختيار خدمة أو منتج للبند ${index}"><option value="" selected disabled>اختر من الدليل…</option><option value="custom">بند مخصص — إلغاء الربط</option>${catalog.entries
+            .filter((item) => item.active)
+            .map(
+              (item) =>
+                `<option value="${item.id}">${esc(item.code)} · ${esc(item.name)} · ${money(item.priceMinor)}</option>`,
+            )
+            .join(
+              "",
+            )}</select></label><div class="catalog-line-info" data-catalog-info>${catalogLineInfo(link, "1", link?.unit)}</div>`;
+        }
+        function consumptionQuantity(rawQtyMilli, salesQtyMilli) {
+          const micro = BigInt(rawQtyMilli) * BigInt(salesQtyMilli),
+            whole = micro / 1000000n,
+            fraction = (micro % 1000000n)
+              .toString()
+              .padStart(6, "0")
+              .replace(/0+$/, "");
+          return number(Number(whole)) + (fraction ? "." + fraction : "");
+        }
+        function catalogLineInfo(link, quantity, unit) {
+          if (!link) return "";
+          let requirements = "";
+          if (link.recipe.length) {
+            try {
+              if (unit !== link.unit)
+                fail(
+                  "تغيّرت وحدة البند عن وحدة الدليل؛ راجع التركيبة قبل التنفيذ",
+                );
+              const count = decimal(quantity, 3, "الكمية", 100000, false);
+              requirements = `<ul>${link.recipe.map((line) => `<li>${esc(line.name)}: <b dir="ltr">${consumptionQuantity(line.qtyMilli, count)}</b> ${esc(line.unit)}<small>${esc(dimensionLabel(line.dimensions))}</small></li>`).join("")}</ul>`;
+            } catch (error) {
+              requirements = `<p class="error-message">${esc(error.message)}</p>`;
+            }
+          }
+          return `<details><summary>${esc(link.code)} · ${esc(link.name)}${link.recipe.length ? ` · ${number(link.recipe.length)} خامة` : ""}</summary><p>نسخة محفوظة من الدليل · السعر والوصف قابلان للتعديل.</p>${requirements || "<p>لا توجد تركيبة خامات.</p>"}${link.recipe.length ? "<p>استهلاك تخطيطي لكمية البند، دون خصم مخزون.</p>" : ""}</details>`;
+        }
+        function catalogRequirements(items) {
+          const linked = items.filter((item) => item.catalog?.recipe.length);
+          if (!linked.length) return "";
+          return `<section class="order-requirements"><h3 class="form-section-title">الخامات المطلوبة تخطيطيًا</h3><p class="form-hint">بحسب نسخة التركيبة المحفوظة مع كل بند. لا تمثل صرف مخزون.</p>${items.map((item, index) => (item.catalog?.recipe.length ? `<div class="order-file-group"><h4>البند ${index + 1} · ${esc(item.description)}</h4>${catalogLineInfo(item.catalog, String(item.qtyMilli / 1000), item.unit)}</div>` : "")).join("")}</section>`;
+        }
+        function applyCatalogSelection(select) {
+          const row = select.closest("[data-line]");
+          if (filesBusy) {
+            select.value = "";
+            fail("انتظر اكتمال إرفاق الملفات");
+          }
+          if (select.value === "custom") delete row.dataset.catalog;
+          else {
+            const latest = readLatestCatalog(),
+              entry = latest.entries.find(
+                (item) => item.id === Number(select.value),
+              );
+            const link = catalogSnapshot(latest, Number(select.value));
+            if (
+              (row.querySelector('[name="description"]').value ||
+                row.querySelector('[name="price"]').value) &&
+              !window.confirm(
+                "سيُستبدل وصف البند ووحدته وسعره من الدليل، وستبقى الكمية والمرفقات. متابعة؟",
+              )
+            ) {
+              select.value = "";
+              return;
+            }
+            row.dataset.catalog = JSON.stringify(link);
+            row.querySelector('[name="description"]').value = entry.name;
+            row.querySelector('[name="price"]').value = (
+              entry.priceMinor / 100
+            ).toFixed(2);
+            const unit = row.querySelector('[name="unit"]');
+            if (
+              ![...unit.options].some((option) => option.value === entry.unit)
+            )
+              unit.add(new Option(entry.unit, entry.unit));
+            unit.value = entry.unit;
+          }
+          select.value = "";
+          dirty = true;
+          updateEditorTotals();
+          saveCurrentDraft();
+        }
+        modal.addEventListener("change", (event) => {
+          try {
+            if (event.target.matches("[data-catalog-select]"))
+              applyCatalogSelection(event.target);
+            if (event.target.matches('[data-recipe] [name="materialId"]')) {
+              const row = event.target.closest("[data-recipe]"),
+                material = catalog.materials.find(
+                  (item) => item.id === Number(event.target.value),
+                );
+              row.querySelector("[data-material-unit]").textContent =
+                material?.unit || "وحدة استهلاك الخامة";
+              if (material) {
+                for (const key of ["width", "length", "thickness"])
+                  row.querySelector(`[name="cut-${key}"]`).value = material
+                    .dimensions[key + "Milli"]
+                    ? material.dimensions[key + "Milli"] / 1000
+                    : "";
+                row.querySelector('[name="cut-dimensionUnit"]').value =
+                  material.dimensions.unit;
+              }
+            }
+          } catch (error) {
+            dialogError(error);
+          }
+        });
+        $("#catalog-search").addEventListener("input", (event) => {
+          catalogSearch = event.target.value;
+          renderCatalog();
+        });
+        $("#catalog-status").addEventListener("change", (event) => {
+          catalogStatus = event.target.value;
+          renderCatalog();
+        });
+        document.querySelectorAll("[data-catalog-tab]").forEach((button) => {
+          button.addEventListener("click", () => {
+            catalogTab = button.dataset.catalogTab;
+            renderCatalog();
+          });
+          button.addEventListener("keydown", (event) => {
+            if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key))
+              return;
+            event.preventDefault();
+            const tabs = [...document.querySelectorAll("[data-catalog-tab]")],
+              index = tabs.indexOf(button);
+            const next =
+              event.key === "Home"
+                ? 0
+                : event.key === "End"
+                  ? tabs.length - 1
+                  : (index +
+                      (event.key === "ArrowLeft" ? 1 : -1) +
+                      tabs.length) %
+                    tabs.length;
+            tabs[next].click();
+            tabs[next].focus();
+          });
+        });
+        window.addEventListener("storage", (event) => {
+          if (event.key !== CATALOG_KEY) return;
+          try {
+            catalog = event.newValue
+              ? assertCatalog(JSON.parse(event.newValue))
+              : newCatalog();
+            renderCatalog();
+          } catch {
+            catalogReadOnly = true;
+            catalogWarning("تغيّرت صيغة الدليل المحفوظ؛ الحفظ متوقف لحمايته.");
+          }
+        });
+
         // Binary files live in IndexedDB; only small immutable references enter documents/drafts.
         const FILE_DB = "promedia.prototype.order-files.v1";
         let fileDatabase,
@@ -3272,7 +4317,8 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
             ok(entry.kind !== "linked" || entry.recordId !== null);
             ok(entry.kind !== "direct" || entry.recordId === null);
             ok(
-              typeof entry.source === "string" && entry.source.length <= 100000,
+              typeof entry.source === "string" &&
+                entry.source.length <= 1000000,
             );
             ok(
               typeof entry.createdAt === "string" &&
@@ -3296,6 +4342,8 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
                 for (const item of field) {
                   ok(item && typeof item === "object");
                   normalizeAttachments(item.attachments);
+                  if (item.catalog !== undefined)
+                    checkedCatalogLink(item.catalog);
                   for (const name of [
                     "description",
                     "quantity",
@@ -3552,7 +4600,12 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
             lineCounter = 0;
             $("#editor-lines").innerHTML = entry.body.items
               .map((item) =>
-                itemRow(null, entry.kind === "order", item.attachments || []),
+                itemRow(
+                  null,
+                  entry.kind === "order",
+                  item.attachments || [],
+                  item.catalog,
+                ),
               )
               .join("");
             [...modal.querySelectorAll("[data-line]")].forEach((row, index) => {
@@ -3848,23 +4901,28 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
         function renderAll() {
           renderDashboard();
           renderReception();
+          renderCatalog();
+        }
+        function pageFromHash(hash = location.hash) {
+          return ["#reception", "#catalog"].includes(hash)
+            ? hash.slice(1)
+            : "dashboard";
         }
         function setPage(page, focus = false) {
-          const reception = page === "reception";
-          $("#dashboard-view").hidden = reception;
-          $("#reception-view").hidden = !reception;
+          for (const name of ["dashboard", "reception", "catalog"])
+            $(`#${name}-view`).hidden = name !== page;
           document.querySelectorAll("nav .nav-item").forEach((link) => {
-            if (
-              link.getAttribute("href") ===
-              (reception ? "#reception" : "#dashboard")
-            )
+            if (link.hash === `#${page}`)
               link.setAttribute("aria-current", "page");
             else link.removeAttribute("aria-current");
           });
-          $("#page-title").textContent = reception
-            ? "الاستقبال"
-            : "لوحة المعلومات";
-          document.title = `برو ميديا | ${reception ? "الاستقبال" : "لوحة المعلومات"}`;
+          const title = {
+            dashboard: "لوحة المعلومات",
+            reception: "الاستقبال",
+            catalog: "الخدمات والمنتجات",
+          }[page];
+          $("#page-title").textContent = title;
+          document.title = `برو ميديا | ${title}`;
           setMenu(false);
           if (focus) main.focus();
         }
@@ -3878,10 +4936,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           renderReception();
         }
         window.addEventListener("hashchange", () =>
-          setPage(
-            location.hash === "#reception" ? "reception" : "dashboard",
-            true,
-          ),
+          setPage(pageFromHash(), true),
         );
         function showModal(title, content, footer = "", form = false) {
           if (filesBusy) fail("انتظر اكتمال إرفاق الملفات قبل مغادرة النافذة");
@@ -3956,17 +5011,23 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           item = null,
           withAttachments = editorOrderFiles,
           attachments = item?.attachments || [],
+          catalogLink = item?.catalog,
         ) {
           const index = ++lineCounter;
-          return `<tr data-line ${withAttachments ? `data-attachments="${esc(JSON.stringify(attachments))}"` : ""}><td><input aria-label="وصف البند ${index}" name="description" placeholder="وصف الخدمة أو المنتج" required maxlength="300" value="${esc(item?.description || "")}" />${withAttachments ? fileControl(index, attachments) : ""}</td><td><input aria-label="الكمية ${index}" name="quantity" type="number" inputmode="decimal" required min="0.001" max="100000" step="0.001" value="${item ? item.qtyMilli / 1000 : 1}" /></td><td><select aria-label="الوحدة ${index}" name="unit">${units.map((unit) => `<option ${unit === item?.unit ? "selected" : ""}>${unit}</option>`).join("")}</select></td><td><input aria-label="سعر الوحدة ${index}" name="price" type="number" inputmode="decimal" required min="0" max="1000000" step="0.01" value="${item ? (item.priceMinor / 100).toFixed(2) : ""}" /></td><td class="amount"><output data-line-total>0.00</output></td><td><button class="remove-line" type="button" data-action="remove-line" aria-label="حذف البند ${index}">×</button></td></tr>`;
+          return `<tr data-line ${catalogLink ? `data-catalog="${esc(JSON.stringify(catalogLink))}"` : ""} ${withAttachments ? `data-attachments="${esc(JSON.stringify(attachments))}"` : ""}><td>${catalogPicker(index, catalogLink)}<input aria-label="وصف البند ${index}" name="description" placeholder="وصف الخدمة أو المنتج" required maxlength="300" value="${esc(item?.description || "")}" />${withAttachments ? fileControl(index, attachments) : ""}</td><td><input aria-label="الكمية ${index}" name="quantity" type="number" inputmode="decimal" required min="0.001" max="100000" step="0.001" value="${item ? item.qtyMilli / 1000 : 1}" /></td><td><select aria-label="الوحدة ${index}" name="unit">${[...new Set([...units, ...(item?.unit ? [item.unit] : [])])].map((unit) => `<option ${unit === item?.unit ? "selected" : ""}>${esc(unit)}</option>`).join("")}</select></td><td><input aria-label="سعر الوحدة ${index}" name="price" type="number" inputmode="decimal" required min="0" max="1000000" step="0.01" value="${item ? (item.priceMinor / 100).toFixed(2) : ""}" /></td><td class="amount"><output data-line-total>0.00</output></td><td><button class="remove-line" type="button" data-action="remove-line" aria-label="حذف البند ${index}">×</button></td></tr>`;
         }
         function readItems() {
           return [...modal.querySelectorAll("[data-line]")].map((row) => ({
             ...Object.fromEntries(
-              [...row.querySelectorAll('input:not([type="file"]), select')].map(
-                (input) => [input.name, input.value],
-              ),
+              [
+                ...row.querySelectorAll(
+                  'input[name]:not([type="file"]), select[name]',
+                ),
+              ].map((input) => [input.name, input.value]),
             ),
+            ...(row.dataset.catalog
+              ? { catalog: checkedCatalogLink(JSON.parse(row.dataset.catalog)) }
+              : {}),
             ...(row.dataset.attachments !== undefined
               ? { attachments: rowFiles(row) }
               : {}),
@@ -3975,6 +5036,19 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
         function updateEditorTotals() {
           const rows = [...modal.querySelectorAll("[data-line]")];
           for (const row of rows) {
+            const info = row.querySelector("[data-catalog-info]");
+            if (info) {
+              const expanded = info.querySelector("details")?.open || false;
+              info.innerHTML = catalogLineInfo(
+                row.dataset.catalog
+                  ? checkedCatalogLink(JSON.parse(row.dataset.catalog))
+                  : null,
+                row.querySelector('[name="quantity"]').value,
+                row.querySelector('[name="unit"]').value,
+              );
+              const details = info.querySelector("details");
+              if (details) details.open = expanded;
+            }
             try {
               const qtyMilli = decimal(
                   row.querySelector('[name="quantity"]').value,
@@ -4078,7 +5152,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
             invoice = orderInvoice(state, id);
           showModal(
             `تفاصيل الطلب ${orderNumber(id)}`,
-            `<h3 class="order-detail-title">${esc(order.title)}</h3><dl class="detail-grid"><div><dt>العميل</dt><dd>${esc(order.customer.name)}</dd></div><div><dt>الهاتف</dt><dd dir="ltr">${esc(order.customer.phone || "—")}</dd></div><div><dt>القسم المختص</dt><dd>${esc(DEPARTMENTS[order.department])}</dd></div><div><dt>تاريخ التسليم</dt><dd>${dateLabel(order.dueDate)}</dd></div><div><dt>الأولوية</dt><dd>${order.priority === "urgent" ? "مستعجل" : "عادي"}</dd></div><div><dt>الحالة</dt><dd>${badge(order.sentAt ? "مرسل للقسم" : "جديد", order.sentAt ? "teal" : "")}</dd></div><div><dt>أنشأه</dt><dd>${esc(order.createdBy)}</dd></div><div><dt>تاريخ الإنشاء</dt><dd>${dateLabel(order.createdAt)}</dd></div>${order.sentAt ? `<div><dt>تاريخ الإرسال</dt><dd>${dateLabel(order.sentAt)}</dd></div>` : ""}</dl>${order.specifications ? `<h3 class="form-section-title">مواصفات العمل</h3><p class="detail-note">${esc(order.specifications)}</p>` : ""}${order.routingNote ? `<h3 class="form-section-title">تعليمات القسم</h3><p class="detail-note">${esc(order.routingNote)}</p>` : ""}${itemsDisplay(order.items)}${orderFilesDisplay(order)}${totalsDisplay(order)}${invoice ? `<p class="form-hint">الفاتورة المرتبطة: <span class="doc-number">${invoiceNumber(invoice.id)}</span></p>` : ""}`,
+            `<h3 class="order-detail-title">${esc(order.title)}</h3><dl class="detail-grid"><div><dt>العميل</dt><dd>${esc(order.customer.name)}</dd></div><div><dt>الهاتف</dt><dd dir="ltr">${esc(order.customer.phone || "—")}</dd></div><div><dt>القسم المختص</dt><dd>${esc(DEPARTMENTS[order.department])}</dd></div><div><dt>تاريخ التسليم</dt><dd>${dateLabel(order.dueDate)}</dd></div><div><dt>الأولوية</dt><dd>${order.priority === "urgent" ? "مستعجل" : "عادي"}</dd></div><div><dt>الحالة</dt><dd>${badge(order.sentAt ? "مرسل للقسم" : "جديد", order.sentAt ? "teal" : "")}</dd></div><div><dt>أنشأه</dt><dd>${esc(order.createdBy)}</dd></div><div><dt>تاريخ الإنشاء</dt><dd>${dateLabel(order.createdAt)}</dd></div>${order.sentAt ? `<div><dt>تاريخ الإرسال</dt><dd>${dateLabel(order.sentAt)}</dd></div>` : ""}</dl>${order.specifications ? `<h3 class="form-section-title">مواصفات العمل</h3><p class="detail-note">${esc(order.specifications)}</p>` : ""}${order.routingNote ? `<h3 class="form-section-title">تعليمات القسم</h3><p class="detail-note">${esc(order.routingNote)}</p>` : ""}${itemsDisplay(order.items)}${catalogRequirements(order.items)}${orderFilesDisplay(order)}${totalsDisplay(order)}${invoice ? `<p class="form-hint">الفاتورة المرتبطة: <span class="doc-number">${invoiceNumber(invoice.id)}</span></p>` : ""}`,
             `<button class="secondary-button" type="button" data-action="close-modal">إغلاق</button>${!order.sentAt && !invoice ? `<button class="secondary-button" type="button" data-action="edit-order" data-id="${id}">تعديل الطلب</button>` : ""}${!order.sentAt ? `<button class="secondary-button" type="button" data-action="send-order" data-id="${id}">إرسال للقسم</button>` : ""}${invoice ? `<button class="primary-button" type="button" data-action="view-invoice" data-id="${invoice.id}">عرض الفاتورة</button>` : `<button class="primary-button" type="button" data-action="invoice-order" data-id="${id}">إصدار فاتورة</button>`}`,
           );
           modal.dataset.orderId = id;
@@ -4168,6 +5242,38 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
             if (["order", "direct"].includes(form.dataset.kind))
               body.items = readItems();
             switch (form.dataset.kind) {
+              case "catalog-material":
+                commitCatalog(
+                  (next) =>
+                    saveCatalogMaterial(
+                      next,
+                      { ...body, dimensions: dimensionsFrom(body) },
+                      id || null,
+                      now,
+                    ),
+                  Number(form.dataset.catalogRevision),
+                );
+                closeModal(true);
+                toast("تم حفظ الخامة");
+                break;
+              case "catalog-entry":
+                commitCatalog(
+                  (next) =>
+                    saveCatalogEntry(
+                      next,
+                      {
+                        ...body,
+                        kind: body.entryKind,
+                        recipe: recipeFromForm(),
+                      },
+                      id || null,
+                      now,
+                    ),
+                  Number(form.dataset.catalogRevision),
+                );
+                closeModal(true);
+                toast("تم حفظ الصنف وتركيبة خاماته");
+                break;
               case "order":
                 result = commit((next) =>
                   id
@@ -4232,6 +5338,48 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           const id = Number(button.dataset.id);
           try {
             switch (button.dataset.action) {
+              case "catalog-new-entry":
+                openCatalogEditor();
+                break;
+              case "catalog-new-material":
+                openMaterialEditor();
+                break;
+              case "catalog-edit-entry":
+                openCatalogEditor(id);
+                break;
+              case "catalog-edit-material":
+                openMaterialEditor(id);
+                break;
+              case "catalog-details":
+                openCatalogDetails(id);
+                break;
+              case "catalog-add-recipe":
+                if (!catalog.materials.some((item) => item.active))
+                  fail("عرّف خامة فعالة أولًا من قسم الخامات");
+                if (modal.querySelectorAll("[data-recipe]").length >= 20)
+                  fail("الحد الأقصى 20 خامة للتركيبة");
+                $("#recipe-lines").insertAdjacentHTML("beforeend", recipeRow());
+                dirty = true;
+                break;
+              case "catalog-remove-recipe":
+                button.closest("[data-recipe]").remove();
+                dirty = true;
+                break;
+              case "catalog-toggle":
+                if (
+                  window.confirm(
+                    "تغيير حالة هذا السجل؟ تبقى نسخ الطلبات والفواتير السابقة كما هي.",
+                  )
+                )
+                  commitCatalog((next) =>
+                    toggleCatalogRecord(
+                      next,
+                      button.dataset.type,
+                      id,
+                      new Date().toISOString(),
+                    ),
+                  );
+                break;
               case "preview-file":
               case "download-file":
                 accessFile(
@@ -4347,14 +5495,11 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           .querySelectorAll("nav .nav-item")
           .forEach((link) =>
             link.addEventListener("click", () =>
-              setPage(
-                link.hash === "#reception" ? "reception" : "dashboard",
-                true,
-              ),
+              setPage(pageFromHash(link.hash), true),
             ),
           );
         renderAll();
-        setPage(location.hash === "#reception" ? "reception" : "dashboard");
+        setPage(pageFromHash());
 
         updateDate();
         setInterval(updateDate, 60000);

@@ -31,7 +31,7 @@ test("single file opens offline without login, backend requests or missing image
   await expect(page.locator("body")).not.toContainText("نبدأ بالهيكل");
   await expect(page.locator("body")).not.toContainText("ليست النظام الفعلي");
   await expect(page.getByLabel("كلمة المرور", { exact: true })).toHaveCount(0);
-  await expect(page.getByRole("navigation").getByRole("link")).toHaveCount(2);
+  await expect(page.getByRole("navigation").getByRole("link")).toHaveCount(3);
   await expect(page.locator("#today")).not.toBeEmpty();
   await page.evaluate(() => document.fonts.ready);
   expect(
