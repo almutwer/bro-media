@@ -1844,6 +1844,20 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           background: transparent;
         }
       }
+      .draft-save-status {
+        margin-bottom: 18px;
+        padding: 9px 12px;
+        font-size: 12px;
+        color: #20725e;
+        background: #f0f8f4;
+        border: 1px solid #d7e9e0;
+        border-radius: 7px;
+      }
+      .draft-save-status.draft-error {
+        color: #a33931;
+        background: #fff0ee;
+        border-color: #f0cfcb;
+      }
     </style>
   </head>
   <body>
@@ -2119,7 +2133,16 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
                   data-tab="routed"
                   tabindex="-1"
                 >
-                  الطلبات المرسلة <span id="routed-count">0</span>
+                  الطلبات المرسلة <span id="routed-count">0</span></button
+                ><button
+                  id="tab-drafts"
+                  role="tab"
+                  aria-selected="false"
+                  aria-controls="reception-panel"
+                  data-tab="drafts"
+                  tabindex="-1"
+                >
+                  المسودات <span id="drafts-count">0</span>
                 </button>
               </div>
               <div class="reception-toolbar">
@@ -2547,6 +2570,15 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
             }
             totals(doc.items, doc.discountMinor);
           };
+          if (state.completedDrafts !== undefined) {
+            ok(
+              Array.isArray(state.completedDrafts) &&
+                state.completedDrafts.every(
+                  (id) =>
+                    typeof id === "string" && /^[a-zA-Z0-9-]{1,80}$/.test(id),
+                ),
+            );
+          }
           const orderIds = new Set(),
             invoiceIds = new Set(),
             invoiced = new Set();
@@ -2691,6 +2723,392 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           saving = false,
           lineCounter = 0;
         const modal = $("#reception-dialog");
+        // Drafts are separate from issued documents, counters and dashboard totals.
+        const DRAFTS_KEY = "promedia.prototype.reception.drafts.v1";
+        const draftKinds = ["order", "direct", "linked"];
+        const draftFields = [
+          "customerName",
+          "customerPhone",
+          "title",
+          "department",
+          "dueDate",
+          "priority",
+          "specifications",
+          "discount",
+          "paid",
+          "method",
+          "notes",
+        ];
+        let memoryDrafts = { version: 1, entries: [] },
+          draftsBlocked = false;
+        let activeDraftId = null,
+          activeDraftRevision = 0,
+          draftKind = null,
+          draftRecordId = null,
+          draftSource = "",
+          draftBaseline = "",
+          lastDraftBody = "";
+        function validateDrafts(value) {
+          const ok = (condition) => {
+            if (!condition) fail("صيغة المسودات المحفوظة غير صحيحة");
+          };
+          ok(
+            value &&
+              value.version === 1 &&
+              Array.isArray(value.entries) &&
+              value.entries.length <= 1000,
+          );
+          const ids = new Set();
+          for (const entry of value.entries) {
+            ok(
+              typeof entry.id === "string" &&
+                /^[a-zA-Z0-9-]{1,80}$/.test(entry.id) &&
+                !ids.has(entry.id),
+            );
+            ids.add(entry.id);
+            ok(
+              draftKinds.includes(entry.kind) &&
+                Number.isSafeInteger(entry.revision) &&
+                entry.revision > 0,
+            );
+            ok(
+              entry.recordId === null ||
+                (Number.isSafeInteger(entry.recordId) && entry.recordId > 0),
+            );
+            ok(entry.kind !== "linked" || entry.recordId !== null);
+            ok(entry.kind !== "direct" || entry.recordId === null);
+            ok(
+              typeof entry.source === "string" && entry.source.length <= 100000,
+            );
+            ok(
+              typeof entry.createdAt === "string" &&
+                Number.isFinite(Date.parse(entry.createdAt)) &&
+                typeof entry.updatedAt === "string" &&
+                Number.isFinite(Date.parse(entry.updatedAt)),
+            );
+            ok(
+              entry.body &&
+                typeof entry.body === "object" &&
+                !Array.isArray(entry.body),
+            );
+            for (const [key, field] of Object.entries(entry.body)) {
+              if (key === "items") {
+                ok(
+                  entry.kind !== "linked" &&
+                    Array.isArray(field) &&
+                    field.length >= 1 &&
+                    field.length <= 50,
+                );
+                for (const item of field) {
+                  ok(item && typeof item === "object");
+                  for (const name of [
+                    "description",
+                    "quantity",
+                    "unit",
+                    "price",
+                  ])
+                    ok(
+                      typeof item[name] === "string" &&
+                        item[name].length <= 1000,
+                    );
+                }
+              } else
+                ok(
+                  draftFields.includes(key) &&
+                    typeof field === "string" &&
+                    field.length <= 10000,
+                );
+            }
+            ok(entry.kind === "linked" || Array.isArray(entry.body.items));
+          }
+          return value;
+        }
+        function readDrafts() {
+          if (draftsBlocked)
+            fail("تعذر قراءة المسودات المحفوظة؛ لم يتم تغييرها");
+          if (storageMode === "memory") return clone(memoryDrafts);
+          const raw = localStorage.getItem(DRAFTS_KEY);
+          return raw
+            ? validateDrafts(JSON.parse(raw))
+            : { version: 1, entries: [] };
+        }
+        function writeDrafts(value) {
+          validateDrafts(value);
+          if (storageMode === "memory") memoryDrafts = clone(value);
+          else localStorage.setItem(DRAFTS_KEY, JSON.stringify(value));
+        }
+        try {
+          readDrafts();
+        } catch {
+          draftsBlocked = true;
+          warnStorage(
+            "تعذر قراءة المسودات المحفوظة؛ لم تُحذف أو تُستبدل. لا يمكن حفظ المسودات حتى معالجة مشكلة التخزين.",
+          );
+        }
+        function pendingDrafts() {
+          try {
+            return readDrafts().entries.filter(
+              (entry) => !(state.completedDrafts || []).includes(entry.id),
+            );
+          } catch {
+            return [];
+          }
+        }
+        function draftLabel(entry) {
+          return entry.kind === "direct"
+            ? "فاتورة بيع مباشر"
+            : entry.kind === "linked"
+              ? "فاتورة طلب"
+              : entry.recordId
+                ? "تعديل طلب"
+                : "طلب جديد";
+        }
+        function draftsTable(entries) {
+          return `<div class="table-scroll"><table class="reception-table"><thead><tr><th>نوع المسودة</th><th>العميل / العمل</th><th>الطلب المرتبط</th><th>آخر تعديل</th><th>الإجراءات</th></tr></thead><tbody>${entries
+            .map((entry) => {
+              const order = entry.recordId
+                ? state.orders.find((order) => order.id === entry.recordId)
+                : null;
+              return `<tr><td>${badge(draftLabel(entry), "orange")}</td><td><strong>${esc(entry.body.customerName || order?.customer.name || "لم يُحدد العميل")}</strong><small>${esc(entry.body.title || order?.title || (entry.kind === "order" ? "طلب غير مكتمل" : "فاتورة غير مكتملة"))}</small></td><td>${entry.recordId ? `<span class="doc-number">${orderNumber(entry.recordId)}</span>` : "—"}</td><td>${dateLabel(entry.updatedAt)}<small>${new Intl.DateTimeFormat("ar-SD", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Khartoum" }).format(new Date(entry.updatedAt))}</small></td><td><div class="table-actions"><button type="button" class="small-button" data-action="resume-draft" data-draft-id="${entry.id}">استكمال</button><button type="button" class="small-button danger-button" data-action="delete-draft" data-draft-id="${entry.id}">حذف المسودة</button></div></td></tr>`;
+            })
+            .join("")}</tbody></table></div>`;
+        }
+        function renderDraftList() {
+          const query = search.trim().toLocaleLowerCase("ar");
+          const entries = pendingDrafts()
+            .filter(
+              (entry) =>
+                (!query ||
+                  [
+                    entry.body.customerName,
+                    entry.body.title,
+                    entry.recordId ? orderNumber(entry.recordId) : "",
+                    draftLabel(entry),
+                    state.orders.find((order) => order.id === entry.recordId)
+                      ?.customer.name,
+                  ]
+                    .join(" ")
+                    .toLocaleLowerCase("ar")
+                    .includes(query)) &&
+                (activeFilter === "all" ||
+                  (activeFilter === "orders" && entry.kind === "order") ||
+                  (activeFilter === "invoices" && entry.kind !== "order")),
+            )
+            .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+          const panel = $("#reception-panel");
+          panel.setAttribute("aria-labelledby", "tab-drafts");
+          panel.innerHTML = entries.length
+            ? draftsTable(entries)
+            : `<div class="reception-empty"><strong>${query || activeFilter !== "all" ? "لا توجد نتائج مطابقة" : "لا توجد مسودات محفوظة"}</strong></div>`;
+          $("#results-count").textContent = `${number(entries.length)} مسودة`;
+        }
+        function resetDraftTracking() {
+          activeDraftId = null;
+          activeDraftRevision = 0;
+          draftKind = null;
+          draftRecordId = null;
+          draftSource = "";
+          draftBaseline = "";
+          lastDraftBody = "";
+        }
+        function captureDraftBody() {
+          const form = $("#document-form");
+          if (!form || !draftKind) return null;
+          const values = Object.fromEntries(new FormData(form)),
+            body = {};
+          for (const key of draftFields)
+            if (typeof values[key] === "string") body[key] = values[key];
+          if (["order", "direct"].includes(draftKind)) body.items = readItems();
+          return body;
+        }
+        function draftStatus(message, error = false) {
+          const box = $("#draft-save-status");
+          if (!box) return;
+          box.textContent = message;
+          box.classList.toggle("draft-error", error);
+        }
+        function beginDraftTracking(kind, recordId = null) {
+          resetDraftTracking();
+          draftKind = kind;
+          draftRecordId = recordId;
+          draftSource = recordId
+            ? JSON.stringify(findOrder(state, recordId))
+            : "";
+          draftBaseline = JSON.stringify(captureDraftBody());
+          $("#document-form .dialog-content").insertAdjacentHTML(
+            "afterbegin",
+            '<p id="draft-save-status" class="draft-save-status" role="status">تُحفظ التغييرات تلقائيًا كمسودة</p>',
+          );
+          const cancel = $(
+            '#document-form [data-action="close-modal"].secondary-button',
+          );
+          if (cancel) cancel.textContent = "إغلاق";
+        }
+        function saveCurrentDraft() {
+          if (!draftKind || !modal.open || saving) return true;
+          const body = captureDraftBody(),
+            serialized = JSON.stringify(body);
+          if (
+            serialized === lastDraftBody ||
+            (!dirty && serialized === draftBaseline)
+          )
+            return true;
+          try {
+            const store = readDrafts();
+            if (
+              activeDraftId &&
+              (state.completedDrafts || []).includes(activeDraftId)
+            )
+              fail("تم حفظ مستند لهذه المسودة بالفعل");
+            const existing = activeDraftId
+              ? store.entries.find((entry) => entry.id === activeDraftId)
+              : null;
+            if (
+              activeDraftRevision &&
+              (!existing || existing.revision !== activeDraftRevision)
+            )
+              fail("تغيّرت هذه المسودة في نافذة أخرى؛ لم تُستبدل بياناتها");
+            const id =
+              activeDraftId ||
+              (crypto.randomUUID
+                ? crypto.randomUUID()
+                : Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) =>
+                    n.toString(16).padStart(2, "0"),
+                  ).join(""));
+            const now = new Date().toISOString();
+            const entry = {
+              id,
+              revision: activeDraftRevision + 1,
+              kind: draftKind,
+              recordId: draftRecordId,
+              source: draftSource,
+              body,
+              createdAt: existing?.createdAt || now,
+              updatedAt: now,
+            };
+            store.entries = store.entries.filter((entry) => entry.id !== id);
+            store.entries.push(entry);
+            writeDrafts(store);
+            activeDraftId = id;
+            activeDraftRevision = entry.revision;
+            lastDraftBody = serialized;
+            draftStatus(
+              storageMode === "memory"
+                ? "حُفظت المسودة مؤقتًا لهذه الجلسة"
+                : "تم حفظ المسودة تلقائيًا",
+            );
+            renderReception();
+            return true;
+          } catch (error) {
+            draftStatus(
+              "تعذر حفظ المسودة. أبقِ النافذة مفتوحة وأعد المحاولة بعد التحقق من التخزين.",
+              true,
+            );
+            return false;
+          }
+        }
+        function completeCurrentDraft() {
+          const id = activeDraftId;
+          if (id) {
+            try {
+              const store = readDrafts();
+              store.entries = store.entries.filter((entry) => entry.id !== id);
+              writeDrafts(store);
+            } catch {
+              /* The committed completion marker prevents a duplicate even if cleanup fails. */
+            }
+          }
+          resetDraftTracking();
+        }
+        function resumeDraft(id) {
+          const entry = pendingDrafts().find((entry) => entry.id === id);
+          if (!entry) fail("المسودة غير موجودة أو تم حفظ مستندها بالفعل");
+          if (entry.recordId) {
+            const order = findOrder(state, entry.recordId);
+            if (orderInvoice(state, order.id))
+              fail(
+                "صدرت فاتورة لهذا الطلب بالفعل. لا يمكن اعتماد المسودة القديمة.",
+              );
+            if (entry.kind === "order" && order.sentAt)
+              fail("أُرسل الطلب للقسم؛ لا يمكن اعتماد مسودة تعديله");
+            if (JSON.stringify(order) !== entry.source)
+              fail(
+                "تغيّرت بيانات الطلب منذ حفظ المسودة. راجع الطلب قبل إنشاء مسودة جديدة.",
+              );
+          }
+          if (entry.kind === "linked") openOrderInvoice(entry.recordId);
+          else
+            openEditor(
+              entry.kind === "order" ? "order" : "direct",
+              entry.recordId,
+            );
+          activeDraftId = entry.id;
+          activeDraftRevision = entry.revision;
+          draftSource = entry.source;
+          const form = $("#document-form");
+          for (const key of draftFields) {
+            const input = form.elements.namedItem(key);
+            if (input && typeof entry.body[key] === "string")
+              input.value = entry.body[key];
+          }
+          if (entry.body.items) {
+            lineCounter = 0;
+            $("#editor-lines").innerHTML = entry.body.items
+              .map(() => itemRow())
+              .join("");
+            [...modal.querySelectorAll("[data-line]")].forEach((row, index) => {
+              for (const name of ["description", "quantity", "unit", "price"]) {
+                const input = row.querySelector(`[name="${name}"]`),
+                  value = entry.body.items[index][name];
+                if (
+                  input instanceof HTMLSelectElement &&
+                  ![...input.options].some((option) => option.value === value)
+                )
+                  input.add(new Option(value, value));
+                input.value = value;
+              }
+            });
+          }
+          dirty = true;
+          lastDraftBody = JSON.stringify(captureDraftBody());
+          updateEditorTotals();
+          draftStatus(
+            storageMode === "memory"
+              ? "مسودة محفوظة مؤقتًا لهذه الجلسة"
+              : "تم استعادة المسودة المحفوظة",
+          );
+        }
+        function deleteDraft(id) {
+          if (
+            !window.confirm(
+              "حذف هذه المسودة نهائيًا؟ لن تتأثر الطلبات أو الفواتير المحفوظة.",
+            )
+          )
+            return;
+          try {
+            const store = readDrafts();
+            store.entries = store.entries.filter((entry) => entry.id !== id);
+            writeDrafts(store);
+            renderReception();
+            toast("تم حذف المسودة");
+          } catch {
+            fail("تعذر حذف المسودة من التخزين؛ لم يتم تأكيد حذفها");
+          }
+        }
+        window.addEventListener("pagehide", () => saveCurrentDraft());
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "hidden") saveCurrentDraft();
+        });
+        window.addEventListener("beforeunload", (event) => {
+          if (!saveCurrentDraft()) {
+            event.preventDefault();
+            event.returnValue = "";
+          }
+        });
+        window.addEventListener("storage", (event) => {
+          if (event.key === DRAFTS_KEY) renderReception();
+        });
+
         function toast(message) {
           const box = $("#app-toast");
           box.textContent = message;
@@ -2717,8 +3135,22 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           }
           if (modal.open && modalRevision !== state.revision)
             fail("تغيّرت السجلات. أغلق هذه النافذة وأعد فتح المستند.");
+          if (activeDraftId && draftKinds.includes(draftKind)) {
+            if ((state.completedDrafts || []).includes(activeDraftId))
+              fail("تم حفظ مستند لهذه المسودة بالفعل؛ لا يمكن حفظه مرة أخرى");
+            const storedDraft = readDrafts().entries.find(
+              (entry) => entry.id === activeDraftId,
+            );
+            if (!storedDraft || storedDraft.revision !== activeDraftRevision)
+              fail("تغيّرت المسودة أو حُذفت في نافذة أخرى؛ لم يتم حفظ المستند");
+          }
           const next = clone(state);
           const result = change(next);
+          if (activeDraftId && draftKinds.includes(draftKind)) {
+            next.completedDrafts = [
+              ...new Set([...(next.completedDrafts || []), activeDraftId]),
+            ];
+          }
           next.revision++;
           assertState(next);
           if (storageMode === "persistent") {
@@ -2797,6 +3229,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
         }
         function renderReception() {
           $("#reception-stats").innerHTML = summaryCards();
+          $("#drafts-count").textContent = pendingDrafts().length;
           $("#orders-count").textContent = state.orders.length;
           $("#invoices-count").textContent = state.invoices.length;
           $("#routed-count").textContent = state.orders.filter(
@@ -2811,29 +3244,35 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
             });
           const filter = $("#reception-filter");
           const filterOptions =
-            activeTab === "invoices"
+            activeTab === "drafts"
               ? [
-                  ["all", "جميع الفواتير"],
-                  ["linked", "فواتير الطلبات"],
-                  ["direct", "البيع المباشر"],
-                  ["unpaid", "غير مدفوعة"],
-                  ["partial", "مدفوعة جزئيًا"],
-                  ["paid", "مدفوعة"],
-                  ["outstanding", "بها مبالغ متبقية"],
+                  ["all", "جميع المسودات"],
+                  ["orders", "مسودات الطلبات"],
+                  ["invoices", "مسودات الفواتير"],
                 ]
-              : activeTab === "routed"
+              : activeTab === "invoices"
                 ? [
-                    ["all", "جميع الأقسام"],
-                    ["paper", "الطباعة الورقية"],
-                    ["banner", "طباعة اللافتات"],
+                    ["all", "جميع الفواتير"],
+                    ["linked", "فواتير الطلبات"],
+                    ["direct", "البيع المباشر"],
+                    ["unpaid", "غير مدفوعة"],
+                    ["partial", "مدفوعة جزئيًا"],
+                    ["paid", "مدفوعة"],
+                    ["outstanding", "بها مبالغ متبقية"],
                   ]
-                : [
-                    ["all", "جميع الطلبات"],
-                    ["new", "الطلبات الجديدة"],
-                    ["sent", "الطلبات المرسلة"],
-                    ["paper", "الطباعة الورقية"],
-                    ["banner", "طباعة اللافتات"],
-                  ];
+                : activeTab === "routed"
+                  ? [
+                      ["all", "جميع الأقسام"],
+                      ["paper", "الطباعة الورقية"],
+                      ["banner", "طباعة اللافتات"],
+                    ]
+                  : [
+                      ["all", "جميع الطلبات"],
+                      ["new", "الطلبات الجديدة"],
+                      ["sent", "الطلبات المرسلة"],
+                      ["paper", "الطباعة الورقية"],
+                      ["banner", "طباعة اللافتات"],
+                    ];
           if (!filterOptions.some(([value]) => value === activeFilter))
             activeFilter = "all";
           filter.innerHTML = filterOptions
@@ -2842,6 +3281,10 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
                 `<option value="${value}" ${activeFilter === value ? "selected" : ""}>${label}</option>`,
             )
             .join("");
+          if (activeTab === "drafts") {
+            renderDraftList();
+            return;
+          }
           const query = search.trim().toLocaleLowerCase("ar");
           let rows;
           if (activeTab === "invoices") {
@@ -2941,6 +3384,9 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           ),
         );
         function showModal(title, content, footer = "", form = false) {
+          if (modal.open && draftKind && !saveCurrentDraft())
+            fail("تعذر حفظ المسودة؛ أبقِ النافذة مفتوحة لحماية بياناتها");
+          resetDraftTracking();
           const wasOpen = modal.open;
           if (!wasOpen) opener = document.activeElement;
           dirty = false;
@@ -2953,15 +3399,34 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           }
         }
         function closeModal(force = false) {
-          if (
+          const hadDraft = Boolean(draftKind && (dirty || activeDraftId));
+          if (!force && draftKind) {
+            if (!saveCurrentDraft()) {
+              dialogError(
+                new Error(
+                  "تعذر حفظ المسودة. لم تُغلق النافذة حتى لا تفقد بياناتك.",
+                ),
+              );
+              return;
+            }
+          } else if (
             !force &&
             dirty &&
             !window.confirm("توجد تغييرات غير محفوظة. هل تريد إغلاق النافذة؟")
           )
             return;
+          if (force) completeCurrentDraft();
+          else resetDraftTracking();
           dirty = false;
           modal.close();
           opener?.focus();
+          renderReception();
+          if (!force && hadDraft)
+            toast(
+              storageMode === "memory"
+                ? "تم حفظ المسودة مؤقتًا لهذه الجلسة"
+                : "تم حفظ المسودة؛ يمكنك استكمالها من تبويب المسودات",
+            );
         }
         modal.addEventListener("cancel", (event) => {
           event.preventDefault();
@@ -3080,6 +3545,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           const form = $("#document-form");
           form.dataset.kind = isOrder ? "order" : "direct";
           if (id) form.dataset.id = id;
+          beginDraftTracking(isOrder ? "order" : "direct", id);
           updateEditorTotals();
         }
         function itemsDisplay(items) {
@@ -3125,6 +3591,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           );
           $("#document-form").dataset.kind = "linked";
           $("#document-form").dataset.id = id;
+          beginDraftTracking("linked", id);
         }
         function invoicePaper(invoice) {
           const logo = $(".brand img").getAttribute("src");
@@ -3153,10 +3620,12 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
         modal.addEventListener("input", () => {
           dirty = true;
           updateEditorTotals();
+          saveCurrentDraft();
         });
         modal.addEventListener("change", () => {
           dirty = true;
           updateEditorTotals();
+          saveCurrentDraft();
         });
         modal.addEventListener("submit", (event) => {
           event.preventDefault();
@@ -3238,6 +3707,12 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           const id = Number(button.dataset.id);
           try {
             switch (button.dataset.action) {
+              case "resume-draft":
+                resumeDraft(button.dataset.draftId);
+                break;
+              case "delete-draft":
+                deleteDraft(button.dataset.draftId);
+                break;
               case "new-order":
                 openEditor("order");
                 break;
@@ -3274,6 +3749,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
                 $("#editor-lines").insertAdjacentHTML("beforeend", itemRow());
                 dirty = true;
                 updateEditorTotals();
+                saveCurrentDraft();
                 break;
               case "remove-line":
                 if (modal.querySelectorAll("[data-line]").length <= 1)
@@ -3281,6 +3757,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
                 button.closest("tr").remove();
                 dirty = true;
                 updateEditorTotals();
+                saveCurrentDraft();
                 break;
               case "print-invoice":
                 $("#print-document").innerHTML = invoicePaper(
