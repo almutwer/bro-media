@@ -13,7 +13,7 @@ import path from "node:path";
 import { tmpdir } from "node:os";
 import http from "node:http";
 import { startServer } from "../server.js";
-import { buildDesktop } from "../scripts/build-desktop.mjs";
+import { buildDesktop, formatBuildFailure } from "../scripts/build-desktop.mjs";
 import {
   getConfig,
   validateConfiguration,
@@ -331,6 +331,7 @@ test("pharmacy-style installer builds UI first, validates config, protects data 
       assert.equal(cfg.nsis.shortcutName, "برو ميديا");
       assert.deepEqual(cfg.nsis.installerLanguages, ["ar_SA", "en_US"]);
       assert.equal(cfg.win.target[0].target, "nsis");
+      assert.equal(cfg.toolsets.nsis, "1.2.1");
       assert.notEqual(cfg.disableAsarIntegrity, true);
       assert.notEqual(cfg.win.signAndEditExecutable, false);
     },
@@ -356,4 +357,20 @@ test("pharmacy-style installer builds UI first, validates config, protects data 
     }),
     /installer failed/,
   );
+});
+
+test("NSIS crash diagnostics retain compiler details and do not pretend the ZIP is an installer", () => {
+  const error = new Error(
+    "makensis.exe exited with code 3221225477 ERR_ELECTRON_BUILDER_CANNOT_EXECUTE",
+  );
+  const message = formatBuildFailure(error);
+  assert.ok(message.includes(error.stack));
+  assert.match(message, /NSIS 3\.12/);
+  assert.match(message, /C:\\build\\PRO-MEDIA/);
+  assert.match(message, /app-build\.log/);
+  assert.match(message, /ZIP fallback \(not an installer\)/);
+  assert.match(message, /Do not delete %APPDATA%\\PRO MEDIA/);
+  const other = formatBuildFailure(new Error("Vite failed"));
+  assert.match(other, /Vite failed/);
+  assert.doesNotMatch(other, /NSIS installer compilation failed/);
 });

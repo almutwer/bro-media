@@ -1,4 +1,8 @@
 extends: ./electron-builder.base.yml
+# Official unified NSIS 3.12 bundle supported by electron-builder 26.15.3.
+# Avoid the default legacy nsis-3.0.4.1 compiler (Windows access violation).
+toolsets:
+  nsis: "1.2.1"
 directories:
   output: release
 win:

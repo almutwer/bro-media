@@ -36,6 +36,26 @@ export async function buildDesktop({
     targets: Platform.WINDOWS.createTarget("nsis", Arch.x64),
   });
 }
+export function formatBuildFailure(error) {
+  // Keep the compiler output/stack: a native crash often has no useful message.
+  const detail = error?.stack || error?.message || String(error);
+  const nsisFailure = /makensis|\bnsis\b/i.test(detail);
+  return [
+    `\nBUILD FAILED: ${detail}`,
+    ...(nsisFailure
+      ? [
+          "NSIS installer compilation failed; no successful installer is being reported.",
+          "Expected toolset: nsis@1.2.1 (NSIS 3.12), not legacy nsis-3.0.4.1.",
+          "Use the latest source archive. Check release/builder-effective-config.yaml for toolsets.nsis: 1.2.1.",
+          "If the crash persists, extract a fresh source copy to a short Latin-only path such as C:\\build\\PRO-MEDIA and retry npm run app:build.",
+          "For a full compiler log in PowerShell: $env:DEBUG='electron-builder'; npm run app:build 2>&1 | Tee-Object -FilePath app-build.log",
+          "Independent ZIP fallback (not an installer): npm run app:build:zip",
+        ]
+      : []),
+    "Your application data was not removed. Do not delete %APPDATA%\\PRO MEDIA or its database.\n",
+  ].join("\n");
+}
+
 export async function main() {
   assertSupportedNode();
   await ensureBuildDependencies();
@@ -52,9 +72,7 @@ if (
   path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 ) {
   main().catch((error) => {
-    console.error(
-      `\nBUILD FAILED: ${error.message}\nYour application data was not removed.\n`,
-    );
+    console.error(formatBuildFailure(error));
     process.exitCode = 1;
   });
 }
