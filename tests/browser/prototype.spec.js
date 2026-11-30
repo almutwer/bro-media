@@ -22,6 +22,9 @@ test("single file opens offline without login, backend requests or missing image
   await expect(
     page.getByRole("heading", { name: "لا توجد بيانات لعرضها" }),
   ).toBeVisible();
+  await expect(page.locator(".welcome-copy #user-greeting")).toHaveText(
+    "مرحبًا، أحمد محمد",
+  );
   await expect(page.locator("body")).not.toContainText("نبني مساحة واضحة");
   await expect(page.locator("body")).not.toContainText("نموذج تطوير");
   await expect(page.locator("body")).not.toContainText("نصمّم أولًا");

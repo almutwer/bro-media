@@ -1158,6 +1158,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           <section class="welcome-panel" aria-labelledby="welcome-title">
             <div class="welcome-copy">
               <h2 id="welcome-title">أهلًا بك في برو ميديا</h2>
+              <p id="user-greeting">مرحبًا، أحمد محمد</p>
             </div>
             <div class="welcome-art" aria-hidden="true">
               <div class="art-orbit orbit-one"></div>
@@ -1244,6 +1245,11 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
     <script>
       // Prototype UI only. Future features are implemented here before production integration.
       (() => {
+        // Sample account for the standalone preview; replace with the authenticated
+        // session's display name when integrating with the actual application.
+        const currentUser = { name: "أحمد محمد" };
+        document.getElementById("user-greeting").textContent =
+          `مرحبًا، ${currentUser.name}`;
         const sidebar = document.getElementById("workspace-sidebar");
         const toggle = document.getElementById("menu-toggle");
         const overlay = document.getElementById("sidebar-overlay");
