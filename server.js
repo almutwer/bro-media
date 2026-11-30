@@ -182,6 +182,11 @@ CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
     res.set("Cache-Control", "no-store");
     next();
   });
+  // A public, data-free protocol marker for desktop clients. This is not an
+  // authentication bypass: all business endpoints still pass through setupAuth.
+  app.get("/api/desktop-health", (_req, res) =>
+    res.json({ ok: true, appId: "sd.promedia.office", protocol: 1 }),
+  );
   const auth = setupAuth(db, app, dataDir);
   const allOrders = () =>
     db

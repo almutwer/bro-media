@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-src 'none'"
+    />
+    <title>برو ميديا — إعدادات التشغيل والشبكة</title>
+    <link rel="stylesheet" href="network.css" />
+    <script src="network-ui.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="assets/icon.png" alt="شعار برو ميديا" />
+        <div>
+          <p>PRO MEDIA</p>
+          <h1>إعدادات التشغيل والشبكة</h1>
+        </div>
+      </header>
+      <p>
+        اختر طريقة تشغيل هذا الجهاز. تبقى بيانات المحل في جهاز الخادم فقط، ولا
+        تُنقل أو تُحذف عند تغيير الوضع.
+      </p>
+      <form id="network-form">
+        <fieldset>
+          <legend>وضع التشغيل</legend>
+          <label class="choice"
+            ><input type="radio" name="mode" value="standalone" /><span
+              ><strong>جهاز واحد</strong
+              ><small
+                >قاعدة محلية، اتصال داخلي فقط ومنفذ حر تلقائيًا. لا يستقبل أجهزة
+                الشبكة.</small
+              ></span
+            ></label
+          >
+          <label class="choice"
+            ><input type="radio" name="mode" value="server" /><span
+              ><strong>الجهاز الرئيسي — خادم الشبكة</strong
+              ><small
+                >البيانات على هذا الجهاز، وأجهزة الموظفين تتصل به عبر الشبكة
+                الخاصة.</small
+              ></span
+            ></label
+          >
+          <label class="choice"
+            ><input type="radio" name="mode" value="client" /><span
+              ><strong>جهاز فرعي — الاتصال بالخادم</strong
+              ><small
+                >يفتح بيانات الجهاز الرئيسي، ولا يفتح قاعدة SQLite محلية. بيانات
+                هذا الجهاز القديمة إن وجدت تبقى دون مساس.</small
+              ></span
+            ></label
+          >
+        </fieldset>
+        <div id="server-fields">
+          <label for="port">منفذ الجهاز الرئيسي</label
+          ><input
+            id="port"
+            type="number"
+            min="1024"
+            max="65535"
+            step="1"
+            value="3000"
+          />
+          <p class="hint">
+            اسمح بالمنفذ للشبكة الخاصة فقط، ولا تفتحه على الإنترنت.
+          </p>
+        </div>
+        <div id="client-fields">
+          <label for="server-url">عنوان الجهاز الرئيسي</label
+          ><input
+            id="server-url"
+            type="text"
+            dir="ltr"
+            placeholder="http://192.168.1.20:3000"
+            maxlength="2048"
+          /><button id="test" type="button">اختبار الاتصال</button>
+        </div>
+        <p id="addresses" class="hint"></p>
+        <p id="notice">
+          احفظ عملك قبل تغيير الوضع. سيُغلق الخادم المحلي وتُعاد بداية البرنامج
+          بعد الحفظ. لا يشترط الاتصال بالإنترنت؛ الشبكة المحلية فقط تكفي.
+        </p>
+        <p id="status" role="status" aria-live="polite"></p>
+        <button id="save" type="submit">حفظ وإعادة تشغيل البرنامج</button>
+      </form>
+    </main>
+  </body>
+</html>

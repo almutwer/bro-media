@@ -37,6 +37,12 @@ const noLog = () => {};
 const requiredCode = [
   "desktop/main.cjs",
   "desktop/config.cjs",
+  "desktop/network.cjs",
+  "desktop/network-preload.cjs",
+  "desktop/network.html",
+  "desktop/network-ui.js",
+  "desktop/network.css",
+  "desktop/assets/network-arabic.woff2",
   "server.js",
   "commerce.js",
   "auth.js",
@@ -114,9 +120,9 @@ async function packageFixture({ root, stage, options }) {
   return directory;
 }
 
-test("app:build has one bootstrap command and a dir-only Windows profile with stable identity", async () => {
+test("ZIP fallback has a dir-only Windows profile with stable identity", async () => {
   const pkg = JSON.parse(await readFile("package.json", "utf8"));
-  assert.equal(pkg.scripts["app:build"], "node scripts/build-app.mjs");
+  assert.equal(pkg.scripts["app:build:zip"], "node scripts/build-app.mjs");
   assert.ok(pkg.devDependencies.yazl);
   assert.ok(pkg.devDependencies.yauzl);
   const cfg = await getConfig(process.cwd(), "electron-builder.app.yml");

@@ -1,4 +1,4 @@
-// Bootstrap contains only Node built-ins: a fresh source ZIP can run this command
+// Shared bootstrap and ZIP fallback contain only Node built-ins: a fresh source ZIP can run this command
 // without a separate install step. npm is invoked as JS, never via a shell/.cmd.
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -42,7 +42,9 @@ export async function ensureBuildDependencies({
   log = console.log,
 } = {}) {
   if (!npmCli || !existsSync(npmCli))
-    throw new Error("Start the build with: npm run app:build");
+    throw new Error(
+      "Start the build with npm run app:build (or app:build:zip)",
+    );
   const options = { cwd: projectDir, quiet: true };
   const probe = await run(
     npmCli,
@@ -81,7 +83,7 @@ if (
 ) {
   main().catch((error) => {
     console.error(
-      `\nBUILD FAILED: ${error.message}\nYour database and any previous verified ZIP were not intentionally removed.\nRetry: npm run app:build`,
+      `\nBUILD FAILED: ${error.message}\nYour database and any previous verified ZIP were not intentionally removed.\nRetry: npm run app:build:zip`,
     );
     process.exitCode = 1;
   });

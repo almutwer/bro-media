@@ -23,7 +23,9 @@ function desktopOptions(userData, env = process.env) {
 function isLocalURL(url, origin) {
   try {
     const parsed = new URL(url);
-    return parsed.protocol === "http:" && parsed.origin === origin;
+    return (
+      ["http:", "https:"].includes(parsed.protocol) && parsed.origin === origin
+    );
   } catch {
     return false;
   }

@@ -1,4 +1,4 @@
-# The supported one-command Windows build: directory only, then a Node.js ZIP.
+# Optional app:build:zip fallback: directory only, then a Node.js ZIP.
 # No NSIS/portable installer target, native compressor, or PE resource editing.
 extends: ./electron-builder.base.yml
 asar: true

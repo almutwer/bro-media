@@ -10,6 +10,10 @@ nsis:
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true
+  allowElevation: true
+  shortcutName: برو ميديا
+  installerLanguages: [ar_SA, en_US]
+  multiLanguageInstaller: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
   deleteAppDataOnUninstall: false

@@ -4,13 +4,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "app:build": "node scripts/build-app.mjs",
+    "app:build": "node scripts/build-desktop.mjs",
     "dev": "node server.js --dev",
     "build": "vite build",
     "start": "node server.js",
     "test": "npm run build && node --test tests/*.test.js",
     "test:e2e": "npm run build && playwright test",
-    "format": "prettier --write src desktop/*.cjs scripts server.js commerce.js auth.js workflow.js tests playwright.config.js vite.config.js index.html package.json electron-builder.yml electron-builder.base.yml electron-builder.compat.yml electron-builder.app.yml README.md ELECTRON-SETUP.md",
+    "format": "prettier --write src desktop scripts server.js commerce.js auth.js workflow.js tests playwright.config.js vite.config.js index.html package.json electron-builder.yml electron-builder.base.yml electron-builder.compat.yml electron-builder.app.yml README.md ELECTRON-SETUP.md",
     "desktop": "npm run build && electron .",
     "desktop:unpacked": "npm run build && electron-builder --dir --publish never",
     "desktop:win": "npm run build && electron-builder --win nsis --x64 --publish never",
@@ -20,7 +20,11 @@
     "archive": "npm run build && node scripts/make-zip.mjs",
     "archive:verify": "node scripts/verify-archive.mjs",
     "desktop:win:compat": "npm run build && electron-builder --config electron-builder.compat.yml --win nsis --x64 --publish never",
-    "desktop:unpacked:compat": "npm run build && electron-builder --config electron-builder.compat.yml --win --x64 --dir --publish never"
+    "desktop:unpacked:compat": "npm run build && electron-builder --config electron-builder.compat.yml --win --x64 --dir --publish never",
+    "app:build:zip": "node scripts/build-app.mjs",
+    "app:start": "npm run desktop",
+    "app:dir": "npm run desktop:unpacked",
+    "app:build:portable": "npm run desktop:portable"
   },
   "dependencies": {
     "@fontsource/noto-sans-arabic": "^5.3.0",
@@ -32,8 +36,8 @@
   "devDependencies": {
     "@playwright/test": "^1.65.1",
     "@vitejs/plugin-react": "^4.3.4",
-    "electron": "45.5.0",
-    "electron-builder": "26.18.0",
+    "electron": "44.11.6",
+    "electron-builder": "26.15.3",
     "fflate": "0.8.3",
     "prettier": "^3.10.1",
     "vite": "^6.1.0",

@@ -1,0 +1,142 @@
+@font-face {
+  font-family: ProMediaArabic;
+  src: url("assets/network-arabic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f1f5f9;
+  color: #162334;
+  font-family: ProMediaArabic, Tahoma, Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.8;
+}
+main {
+  max-width: 820px;
+  margin: 24px auto;
+  padding: 26px;
+  background: white;
+  border-radius: 16px;
+  border-top: 6px solid #dd273b;
+}
+header {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+}
+header img {
+  width: 64px;
+  height: 64px;
+}
+header p {
+  margin: 0;
+  color: #bf2337;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+h1 {
+  margin: 0;
+  font-size: 26px;
+}
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 18px 0;
+}
+legend {
+  font-weight: bold;
+}
+.choice {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #ccd5df;
+  border-radius: 10px;
+  margin: 10px 0;
+  cursor: pointer;
+}
+.choice:has(input:checked) {
+  border: 2px solid #c4263d;
+  background: #fff7f8;
+}
+.choice input {
+  width: 20px;
+  flex-shrink: 0;
+}
+.choice span {
+  display: block;
+}
+.choice small {
+  display: block;
+  font-size: 15px;
+  color: #435469;
+}
+label {
+  display: block;
+  font-weight: bold;
+}
+input[type="number"],
+input[type="text"] {
+  font: inherit;
+  padding: 9px 12px;
+  border: 1px solid #94a3b8;
+  border-radius: 7px;
+  width: 100%;
+  margin: 6px 0;
+}
+button {
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 22px;
+  background: #bd2138;
+  color: white;
+  margin: 8px 0;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.hint {
+  color: #435469;
+  font-size: 15px;
+}
+#notice {
+  background: #fff3cd;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 15px;
+}
+#status {
+  font-weight: bold;
+  white-space: pre-wrap;
+}
+#status[data-error="true"] {
+  color: #b91c1c;
+}
+#status[data-error="false"] {
+  color: #166534;
+}
+[hidden] {
+  display: none !important;
+}
+input:focus-visible,
+button:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 3px;
+}
+@media (max-width: 650px) {
+  main {
+    margin: 0;
+    padding: 18px;
+  }
+  h1 {
+    font-size: 22px;
+  }
+}
