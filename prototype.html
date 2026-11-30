@@ -2105,6 +2105,21 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           width: 100%;
         }
       }
+      .catalog-code-field label {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        font-size: 13px;
+      }
+      .catalog-code-field input[readonly] {
+        background: #f4f8fa;
+        color: #506c81;
+        font-variant-numeric: tabular-nums;
+      }
+      .catalog-code-field .form-hint {
+        margin: 6px 0 0;
+        font-size: 11px;
+      }
     </style>
   </head>
   <body>
@@ -3178,12 +3193,26 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
             fail("الكود يقبل الحروف والأرقام والشرطة فقط دون مسافات");
           return code;
         }
+        function nextCatalogCode(store, type) {
+          const records = type === "material" ? store.materials : store.entries;
+          let highest = 0n;
+          for (const record of records) {
+            if (/^[0-9]+$/.test(record.code)) {
+              const value = BigInt(record.code);
+              if (value > highest) highest = value;
+            }
+          }
+          const code = (highest + 1n).toString().padStart(4, "0");
+          if (code.length > 40)
+            fail("وصل تسلسل الأكواد إلى الحد الأقصى المسموح");
+          return code;
+        }
         function saveCatalogMaterial(store, body, id, now) {
           const old = id
             ? store.materials.find((item) => item.id === id)
             : null;
           if (id && !old) fail("الخامة غير موجودة");
-          const code = catalogCode(body.code);
+          const code = old?.code || nextCatalogCode(store, "material");
           if (
             store.materials.some(
               (item) =>
@@ -3226,7 +3255,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           if (id && !old) fail("الصنف غير موجود");
           if (!["service", "product"].includes(body.kind))
             fail("اختر خدمة أو منتجًا");
-          const code = catalogCode(body.code);
+          const code = old?.code || nextCatalogCode(store, "entry");
           if (
             store.entries.some(
               (item) =>
@@ -3693,6 +3722,10 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           form.dataset.catalogRevision = catalog.revision;
           if (id) form.dataset.id = id;
         }
+        function catalogCodeField(label, record, type) {
+          const code = record?.code || nextCatalogCode(catalog, type);
+          return `<div class="catalog-code-field">${inputField(label, "code", 'readonly dir="ltr" aria-describedby="catalog-code-hint"', code)}<p id="catalog-code-hint" class="form-hint">${record ? "الكود ثابت ولا يتغير عند التعديل." : "يُولّد تلقائيًا بالتسلسل ويُعتمد عند نجاح الحفظ فقط."}</p></div>`;
+        }
         function openMaterialEditor(id = null) {
           const material = id
             ? catalog.materials.find((item) => item.id === id)
@@ -3700,7 +3733,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           if (id && !material) fail("الخامة غير موجودة");
           catalogDialog(
             material ? `تعديل الخامة ${material.code}` : "تعريف خامة",
-            `<p class="form-hint">تعريف مرجعي للخامة لربطها بتركيبة المنتجات. لا يمثل رصيد مخزون أو حركة صرف.</p><div class="form-grid">${inputField("كود الخامة", "code", 'required maxlength="40"', material?.code)}${inputField("اسم الخامة", "name", 'required maxlength="120"', material?.name)}${inputField("وحدة استهلاك الخامة", "unit", 'required maxlength="30" list="material-units"', material?.unit)}<datalist id="material-units">${["ورقة", "قطعة", "متر مربع", "متر طولي", "ملليلتر", "لتر", "جرام", "كيلوجرام"].map((unit) => `<option>${unit}</option>`).join("")}</datalist><label class="full-width">ملاحظات الخامة<textarea name="notes" maxlength="1000">${esc(material?.notes || "")}</textarea></label></div><h3 class="form-section-title">أبعاد الخامة (اختيارية)</h3>${dimInputs(material?.dimensions)}`,
+            `<p class="form-hint">تعريف مرجعي للخامة لربطها بتركيبة المنتجات. لا يمثل رصيد مخزون أو حركة صرف.</p><div class="form-grid">${catalogCodeField("كود الخامة", material, "material")}${inputField("اسم الخامة", "name", 'required maxlength="120"', material?.name)}${inputField("وحدة استهلاك الخامة", "unit", 'required maxlength="30" list="material-units"', material?.unit)}<datalist id="material-units">${["ورقة", "قطعة", "متر مربع", "متر طولي", "ملليلتر", "لتر", "جرام", "كيلوجرام"].map((unit) => `<option>${unit}</option>`).join("")}</datalist><label class="full-width">ملاحظات الخامة<textarea name="notes" maxlength="1000">${esc(material?.notes || "")}</textarea></label></div><h3 class="form-section-title">أبعاد الخامة (اختيارية)</h3>${dimInputs(material?.dimensions)}`,
             "catalog-material",
             id,
           );
@@ -3727,7 +3760,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           recipeCounter = 0;
           catalogDialog(
             entry ? `تعديل ${entry.name}` : "إضافة خدمة أو منتج",
-            `<div class="form-grid"><label>نوع الصنف<select name="entryKind" aria-label="نوع الصنف"><option value="service">خدمة</option><option value="product" ${entry?.kind === "product" ? "selected" : ""}>منتج</option></select></label>${inputField("كود الصنف", "code", 'required maxlength="40"', entry?.code)}${inputField("اسم الصنف", "name", 'required maxlength="120"', entry?.name)}${inputField("وحدة البيع", "unit", 'required maxlength="30" list="sale-units"', entry?.unit)}<datalist id="sale-units">${units.map((unit) => `<option>${unit}</option>`).join("")}</datalist>${inputField("سعر البيع (ج.س)", "price", 'type="number" min="0" max="1000000" step="0.01" required inputmode="decimal"', entry ? (entry.priceMinor / 100).toFixed(2) : "")}<label class="full-width">وصف الصنف<textarea name="description" maxlength="2000">${esc(entry?.description || "")}</textarea></label></div><h3 class="form-section-title">الخامات المستهلكة لكل وحدة بيع<button type="button" class="small-button" data-action="catalog-add-recipe">+ إضافة خامة</button></h3><p class="form-hint">أدخل الكمية المستهلكة، وليس المتبقية. الأبعاد تصف حجم الخامة المستخدم في الوحدة؛ لا تُحوّل إلى كمية أو مساحة تلقائيًا. يمكن ترك التركيبة فارغة.</p><div class="table-scroll"><table class="recipe-table"><thead><tr><th>الخامة / وحدة الاستهلاك</th><th>كمية الاستهلاك</th><th>أبعاد الجزء المستهلك (اختيارية)</th><th></th></tr></thead><tbody id="recipe-lines">${(entry?.recipe || []).map((line) => recipeRow(line)).join("")}</tbody></table></div><p class="form-hint">التركيبة وصف تخطيطي للاستهلاك؛ لا تخصم أرصدة مخزون في هذه المرحلة.</p>`,
+            `<div class="form-grid"><label>نوع الصنف<select name="entryKind" aria-label="نوع الصنف"><option value="service">خدمة</option><option value="product" ${entry?.kind === "product" ? "selected" : ""}>منتج</option></select></label>${catalogCodeField("كود الصنف", entry, "entry")}${inputField("اسم الصنف", "name", 'required maxlength="120"', entry?.name)}${inputField("وحدة البيع", "unit", 'required maxlength="30" list="sale-units"', entry?.unit)}<datalist id="sale-units">${units.map((unit) => `<option>${unit}</option>`).join("")}</datalist>${inputField("سعر البيع (ج.س)", "price", 'type="number" min="0" max="1000000" step="0.01" required inputmode="decimal"', entry ? (entry.priceMinor / 100).toFixed(2) : "")}<label class="full-width">وصف الصنف<textarea name="description" maxlength="2000">${esc(entry?.description || "")}</textarea></label></div><h3 class="form-section-title">الخامات المستهلكة لكل وحدة بيع<button type="button" class="small-button" data-action="catalog-add-recipe">+ إضافة خامة</button></h3><p class="form-hint">أدخل الكمية المستهلكة، وليس المتبقية. الأبعاد تصف حجم الخامة المستخدم في الوحدة؛ لا تُحوّل إلى كمية أو مساحة تلقائيًا. يمكن ترك التركيبة فارغة.</p><div class="table-scroll"><table class="recipe-table"><thead><tr><th>الخامة / وحدة الاستهلاك</th><th>كمية الاستهلاك</th><th>أبعاد الجزء المستهلك (اختيارية)</th><th></th></tr></thead><tbody id="recipe-lines">${(entry?.recipe || []).map((line) => recipeRow(line)).join("")}</tbody></table></div><p class="form-hint">التركيبة وصف تخطيطي للاستهلاك؛ لا تخصم أرصدة مخزون في هذه المرحلة.</p>`,
             "catalog-entry",
             id,
           );

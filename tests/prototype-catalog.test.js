@@ -12,7 +12,7 @@ const extract = (name) =>
 const model = vm.runInNewContext(
   extract("Reception") +
     extract("Catalog") +
-    "\n({newCatalog,saveCatalogMaterial,saveCatalogEntry,toggleCatalogRecord,catalogSnapshot,assertCatalog,newState,createOrder,issueInvoice,assertState})",
+    "\n({newCatalog,saveCatalogMaterial,saveCatalogEntry,toggleCatalogRecord,catalogSnapshot,assertCatalog,nextCatalogCode,newState,createOrder,issueInvoice,assertState})",
 );
 const now = "2026-11-27T10:00:00.000Z";
 const material = (overrides = {}) => ({
@@ -69,14 +69,6 @@ test("catalog persists exact prices and per-sale-unit consumed material dimensio
 
 test("codes, dimensions, money, references and consumed quantities are strictly validated", () => {
   const s = create();
-  assert.throws(
-    () => model.saveCatalogMaterial(s, material({ code: "raw-1" }), null, now),
-    /مستخدم/,
-  );
-  assert.throws(
-    () => model.saveCatalogEntry(s, entry({ code: "p-1" }), null, now),
-    /مستخدم/,
-  );
   for (const value of ["-1", "0", "1.0001", "oops"]) {
     assert.throws(() =>
       model.saveCatalogEntry(
@@ -91,7 +83,6 @@ test("codes, dimensions, money, references and consumed quantities are strictly 
     );
   }
   for (const change of [
-    { code: "bad code" },
     { kind: "other" },
     { price: "-1" },
     { price: "1000001" },
@@ -207,6 +198,7 @@ test("malformed stored catalogs and malformed document snapshots are rejected wi
   const source = create();
   for (const mutate of [
     (s) => (s.nextEntry = 1),
+    (s) => (s.entries[0].code = "bad code"),
     (s) => s.entries.push({ ...s.entries[0] }),
     (s) => (s.materials[0].dimensions.unit = "inch"),
     (s) => (s.entries[0].recipe[0].materialId = 8),
@@ -247,4 +239,67 @@ test("malformed stored catalogs and malformed document snapshots are rejected wi
     ),
   );
   model.assertState(model.newState());
+});
+
+test("material and item codes are automatic independent sequences and services/products share one item sequence", () => {
+  const s = create();
+  assert.equal(s.materials[0].code, "0001");
+  assert.equal(s.entries[0].code, "0001");
+  model.saveCatalogEntry(
+    s,
+    entry({ kind: "service", recipe: [], code: "manual-value" }),
+    null,
+    now,
+  );
+  assert.equal(s.entries[1].code, "0002");
+  model.toggleCatalogRecord(s, "entry", 1, now);
+  model.toggleCatalogRecord(s, "material", 1, now);
+  model.saveCatalogMaterial(s, material({ code: "0001" }), null, now);
+  assert.equal(s.materials[1].code, "0002");
+  model.saveCatalogEntry(s, entry({ kind: "product", recipe: [] }), null, now);
+  assert.equal(s.entries[2].code, "0003");
+  model.assertCatalog(s);
+});
+
+test("failed validation and previews never reserve a code and editing cannot overwrite the assigned code", () => {
+  const s = create(),
+    before = JSON.stringify(s);
+  assert.equal(model.nextCatalogCode(s, "material"), "0002");
+  assert.equal(model.nextCatalogCode(s, "entry"), "0002");
+  assert.equal(model.nextCatalogCode(s, "entry"), "0002");
+  assert.throws(() =>
+    model.saveCatalogMaterial(s, material({ name: "" }), null, now),
+  );
+  assert.throws(() =>
+    model.saveCatalogEntry(s, entry({ price: "-1" }), null, now),
+  );
+  assert.equal(JSON.stringify(s), before);
+  model.saveCatalogMaterial(s, material({ code: "9999" }), 1, now);
+  model.saveCatalogEntry(s, entry({ code: "9999" }), 1, now);
+  assert.equal(s.materials[0].code, "0001");
+  assert.equal(s.entries[0].code, "0001");
+  assert.equal(model.nextCatalogCode(s, "entry"), "0002");
+  model.assertCatalog(s);
+});
+
+test("legacy codes remain intact, numeric codes continue above the highest saved number, and padding never wraps at 9999", () => {
+  const s = create();
+  s.materials[0].code = "RAW-001";
+  s.entries[0].code = "SKU-001";
+  model.assertCatalog(s);
+  model.saveCatalogMaterial(s, material(), 1, now);
+  model.saveCatalogEntry(s, entry(), 1, now);
+  assert.equal(s.materials[0].code, "RAW-001");
+  assert.equal(s.entries[0].code, "SKU-001");
+  model.saveCatalogMaterial(s, material(), null, now);
+  model.saveCatalogEntry(s, entry(), null, now);
+  assert.equal(s.materials[1].code, "0001");
+  assert.equal(s.entries[1].code, "0001");
+  s.entries[1].code = "9999";
+  model.saveCatalogEntry(s, entry(), null, now);
+  assert.equal(s.entries[2].code, "10000");
+  s.materials[1].code = "9007199254740992";
+  model.saveCatalogMaterial(s, material(), null, now);
+  assert.equal(s.materials[2].code, "9007199254740993");
+  model.assertCatalog(s);
 });

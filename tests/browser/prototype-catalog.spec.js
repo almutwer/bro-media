@@ -9,15 +9,14 @@ const save = (p) =>
   dialog(p).getByRole("button", { name: "حفظ", exact: true }).click();
 const close = (p) =>
   dialog(p).getByRole("button", { name: "إغلاق النافذة", exact: true }).click();
-async function material(
-  page,
-  { code = "RAW-1", name = "ورق كوشيه", unit = "ورقة" } = {},
-) {
+async function material(page, { name = "ورق كوشيه", unit = "ورقة" } = {}) {
   await page
     .getByRole("button", { name: "تعريف خامة", exact: true })
     .first()
     .click();
-  await dialog(page).getByLabel("كود الخامة", { exact: true }).fill(code);
+  await expect(
+    dialog(page).getByLabel("كود الخامة", { exact: true }),
+  ).toHaveAttribute("readonly", "");
   await dialog(page).getByLabel("اسم الخامة", { exact: true }).fill(name);
   await dialog(page)
     .getByLabel("وحدة استهلاك الخامة", { exact: true })
@@ -33,7 +32,6 @@ async function material(
 async function entry(
   page,
   {
-    code = "P-1",
     name = "كروت شخصية",
     kind = "product",
     recipe = true,
@@ -47,7 +45,9 @@ async function entry(
   await dialog(page)
     .getByLabel("نوع الصنف", { exact: true })
     .selectOption(kind);
-  await dialog(page).getByLabel("كود الصنف", { exact: true }).fill(code);
+  await expect(
+    dialog(page).getByLabel("كود الصنف", { exact: true }),
+  ).toHaveAttribute("readonly", "");
   await dialog(page).getByLabel("اسم الصنف", { exact: true }).fill(name);
   await dialog(page).getByLabel("وحدة البيع", { exact: true }).fill("علبة");
   await dialog(page).getByLabel("سعر البيع (ج.س)", { exact: true }).fill(price);
@@ -224,7 +224,6 @@ test("catalog tabs, search, multi-material editing, active filtering and depende
 }) => {
   await prepare(page);
   await entry(page, {
-    code: "S-1",
     name: "تصميم شعار",
     kind: "service",
     recipe: false,
@@ -264,7 +263,7 @@ test("catalog tabs, search, multi-material editing, active filtering and depende
     .getByLabel("حالة الصنف أو الخامة", { exact: true })
     .selectOption("inactive");
   await expect(page.locator("#catalog-panel")).toContainText("كروت شخصية");
-  await page.getByLabel("بحث في الدليل", { exact: true }).fill("P-1");
+  await page.getByLabel("بحث في الدليل", { exact: true }).fill("0001");
   await expect(page.locator("#catalog-panel tbody tr")).toHaveCount(1);
   page.once("dialog", (prompt) => prompt.accept());
   await page
@@ -290,7 +289,6 @@ test("corrupt catalogs are preserved and their editor does not overwrite stored 
     .getByRole("button", { name: "تعريف خامة", exact: true })
     .first()
     .click();
-  await dialog(page).getByLabel("كود الخامة", { exact: true }).fill("R-1");
   await dialog(page).getByLabel("اسم الخامة", { exact: true }).fill("خامة");
   await dialog(page)
     .getByLabel("وحدة استهلاك الخامة", { exact: true })
@@ -317,7 +315,6 @@ test("quota failures do not report a successful catalog save", async ({
     .getByRole("button", { name: /إضافة خدمة أو منتج/ })
     .first()
     .click();
-  await dialog(page).getByLabel("كود الصنف", { exact: true }).fill("S-1");
   await dialog(page).getByLabel("اسم الصنف", { exact: true }).fill("تصميم");
   await dialog(page).getByLabel("وحدة البيع", { exact: true }).fill("خدمة");
   await dialog(page).getByLabel("سعر البيع (ج.س)", { exact: true }).fill("10");
@@ -430,4 +427,86 @@ test("catalogue selection and draft restoration keep an order line's attachments
     .getByRole("button", { name: "تنزيل design.pdf", exact: true })
     .click();
   expect((await download).suggestedFilename()).toBe("design.pdf");
+});
+
+test("read-only automatic codes start separately at 0001, do not reserve on cancel, and share item numbering across services/products", async ({
+  page,
+}) => {
+  await page.goto(file + "#catalog");
+  await page
+    .getByRole("button", { name: "تعريف خامة", exact: true })
+    .first()
+    .click();
+  await expect(
+    dialog(page).getByLabel("كود الخامة", { exact: true }),
+  ).toHaveValue("0001");
+  await expect(
+    dialog(page).getByLabel("كود الخامة", { exact: true }),
+  ).toHaveAttribute("readonly", "");
+  await close(page);
+  expect(await page.evaluate((k) => localStorage.getItem(k), key)).toBe(null);
+  await material(page);
+  await page
+    .getByRole("button", { name: "تعريف خامة", exact: true })
+    .first()
+    .click();
+  await expect(
+    dialog(page).getByLabel("كود الخامة", { exact: true }),
+  ).toHaveValue("0002");
+  await close(page);
+  await entry(page, { name: "تصميم", kind: "service", recipe: false });
+  let saved = await page.evaluate(
+    (k) => JSON.parse(localStorage.getItem(k)),
+    key,
+  );
+  expect(saved.materials[0].code).toBe("0001");
+  expect(saved.entries[0].code).toBe("0001");
+  await entry(page, { name: "منتج ثان", kind: "product", recipe: false });
+  await page.reload();
+  saved = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)), key);
+  expect(saved.entries.map((item) => item.code)).toEqual(["0001", "0002"]);
+  await page
+    .locator("#catalog-panel tbody tr")
+    .filter({ hasText: "تصميم" })
+    .getByRole("button", { name: "تعديل", exact: true })
+    .click();
+  await expect(
+    dialog(page).getByLabel("كود الصنف", { exact: true }),
+  ).toHaveValue("0001");
+  await dialog(page)
+    .getByLabel("اسم الصنف", { exact: true })
+    .fill("تصميم محدث");
+  await save(page);
+  saved = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)), key);
+  expect(saved.entries[0].code).toBe("0001");
+});
+
+test("existing catalog codes are preserved while new codes are generated automatically without a destructive migration", async ({
+  page,
+}) => {
+  await prepare(page);
+  await page.evaluate((k) => {
+    const s = JSON.parse(localStorage.getItem(k));
+    s.materials[0].code = "RAW-1";
+    s.entries[0].code = "P-1";
+    localStorage.setItem(k, JSON.stringify(s));
+  }, key);
+  await page.reload();
+  await page
+    .locator("#catalog-panel")
+    .getByRole("button", { name: "تعديل", exact: true })
+    .click();
+  await expect(
+    dialog(page).getByLabel("كود الصنف", { exact: true }),
+  ).toHaveValue("P-1");
+  await dialog(page).getByLabel("سعر البيع (ج.س)", { exact: true }).fill("200");
+  await save(page);
+  await entry(page, { name: "صنف جديد", recipe: false });
+  await material(page, { name: "خامة جديدة" });
+  const saved = await page.evaluate(
+    (k) => JSON.parse(localStorage.getItem(k)),
+    key,
+  );
+  expect(saved.entries.map((item) => item.code)).toEqual(["P-1", "0001"]);
+  expect(saved.materials.map((item) => item.code)).toEqual(["RAW-1", "0001"]);
 });
