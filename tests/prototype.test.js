@@ -22,10 +22,7 @@ test("prototype is a self-contained HTML file without external assets or product
   for (const [, src] of html.matchAll(/url\(["']?([^"')]+)["']?\)/g))
     assert.ok(src.startsWith("data:"), src.slice(0, 80));
   const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
-  assert.doesNotMatch(
-    script,
-    /fetch\(|XMLHttpRequest|WebSocket|indexedDB|\/api\//,
-  );
+  assert.doesNotMatch(script, /fetch\(|XMLHttpRequest|WebSocket|\/api\//);
 });
 
 test("optional prototype server serves only the standalone HTML, never the production API or project files", async () => {

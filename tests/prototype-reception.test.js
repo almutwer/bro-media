@@ -215,3 +215,73 @@ test("stored reception state rejects malformed counters, duplicates and altered 
   assert.throws(() => model.assertState(unsafe), /صيغة/);
   model.assertState(copy());
 });
+
+test("order attachments preserve immutable references, validate metadata and limits, and remain linked through invoicing", () => {
+  const file = {
+    id: "file-1",
+    name: "design.pdf",
+    size: 1024,
+    type: "application/pdf",
+    createdAt: now,
+  };
+  const body = (attachments) =>
+    orderBody({
+      items: [
+        {
+          description: "تصميم",
+          unit: "قطعة",
+          quantity: "1",
+          price: "20",
+          attachments,
+        },
+      ],
+    });
+  const state = model.newState();
+  const order = create(state, body([file]));
+  assert.equal(order.items[0].attachments[0].id, "file-1");
+  file.name = "changed.pdf";
+  assert.equal(order.items[0].attachments[0].name, "design.pdf");
+  const invoice = model.issueInvoice(
+    state,
+    { orderId: order.id, paid: "0", method: "نقدي", notes: "" },
+    now,
+    "أحمد محمد",
+  );
+  assert.equal(JSON.stringify(invoice.items), JSON.stringify(order.items));
+  model.assertState(state);
+  const valid = order.items[0].attachments[0];
+  for (const invalid of [
+    { ...valid, id: '"><script>' },
+    { ...valid, type: "text/html" },
+    { ...valid, name: "evil.svg", type: "image/svg+xml" },
+    { ...valid, name: "wrong.png" },
+    { ...valid, size: 0 },
+    { ...valid, size: 20 * 1024 * 1024 + 1 },
+    { ...valid, createdAt: "not a date" },
+  ])
+    assert.throws(() => create(model.newState(), body([invalid])));
+  assert.throws(() => create(model.newState(), body([valid, valid])));
+  assert.throws(() =>
+    create(
+      model.newState(),
+      body(
+        Array.from({ length: 6 }, (_, i) => ({ ...valid, id: `file-${i}` })),
+      ),
+    ),
+  );
+  const five = Array.from({ length: 5 }, (_, i) => ({
+    ...valid,
+    id: `file-${i}`,
+    size: 20 * 1024 * 1024,
+  }));
+  create(model.newState(), body(five));
+  const tooLarge = body(five);
+  tooLarge.items.push({
+    ...tooLarge.items[0],
+    attachments: [{ ...valid, id: "file-6" }],
+  });
+  assert.throws(() => create(model.newState(), tooLarge), /100/);
+  const corrupt = JSON.parse(JSON.stringify(state));
+  corrupt.orders[0].items[0].attachments[0].size = -1;
+  assert.throws(() => model.assertState(corrupt));
+});

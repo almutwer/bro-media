@@ -1482,6 +1482,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
         background: #f7f9fb;
       }
       .line-editor td {
+        vertical-align: top;
         padding: 8px 6px;
         border-bottom: 1px solid #eaf0f4;
       }
@@ -1857,6 +1858,100 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
         color: #a33931;
         background: #fff0ee;
         border-color: #f0cfcb;
+      }
+      .line-attachments {
+        margin-top: 10px;
+        font-size: 12px;
+      }
+      .attach-file-button {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 9px;
+        background: #edf8f7;
+        color: #00777d;
+        border: 1px solid #b7dcd9;
+        border-radius: 6px;
+        cursor: pointer;
+        overflow: hidden;
+        font-size: 12px;
+      }
+      .file-picker {
+        position: absolute;
+        inset: 0;
+        width: 100% !important;
+        height: 100%;
+        opacity: 0;
+        cursor: pointer;
+      }
+      .attach-file-button:focus-within {
+        outline: 2px solid #007c83;
+        outline-offset: 2px;
+      }
+      .attachment-entry {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        justify-content: space-between;
+        border: 1px solid #dfe8ef;
+        border-radius: 6px;
+        padding: 8px;
+        margin-top: 7px;
+        background: #f8fafc;
+        flex-wrap: wrap;
+      }
+      .attachment-name {
+        min-width: 0;
+        flex: 1 1 130px;
+      }
+      .attachment-name strong {
+        display: block;
+        overflow-wrap: anywhere;
+        font-size: 12px;
+      }
+      .attachment-name small {
+        display: block;
+        font-size: 11px;
+        color: #647b8e;
+      }
+      .attachment-actions {
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+      }
+      .attachment-actions .small-button {
+        padding: 4px 7px;
+        font-size: 11px;
+      }
+      .attachment-preview img {
+        display: block;
+        max-width: 100%;
+        max-height: 320px;
+        object-fit: contain;
+        margin: 10px auto;
+        border: 1px solid #dfe8ef;
+        border-radius: 6px;
+      }
+      .upload-status {
+        margin: 4px 0;
+        color: #5d7186;
+      }
+      .upload-status:empty {
+        display: none;
+      }
+      .order-file-group {
+        padding: 12px;
+        border: 1px solid #e1eaf0;
+        border-radius: 8px;
+        margin: 10px 0;
+      }
+      .order-file-group h4 {
+        margin: 0 0 9px;
+        font-size: 13px;
+        overflow-wrap: anywhere;
+      }
+      .attachment-hint {
+        max-width: 540px;
       }
     </style>
   </head>
@@ -2304,10 +2399,72 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
             day: "2-digit",
           }).format(value);
         }
+        const MAX_FILE_SIZE = 20 * 1024 * 1024;
+        const MAX_ORDER_FILES_SIZE = 100 * 1024 * 1024;
+        const MAX_FILES_PER_LINE = 5;
+        function normalizeAttachments(files = []) {
+          if (!Array.isArray(files) || files.length > MAX_FILES_PER_LINE)
+            fail("الحد الأقصى 5 مرفقات لكل بند");
+          const ids = new Set();
+          return files.map((file) => {
+            if (
+              !file ||
+              typeof file.id !== "string" ||
+              !/^[a-zA-Z0-9-]{1,80}$/.test(file.id) ||
+              ids.has(file.id) ||
+              !Number.isSafeInteger(file.size) ||
+              file.size < 1 ||
+              file.size > MAX_FILE_SIZE ||
+              ![
+                "application/pdf",
+                "image/png",
+                "image/jpeg",
+                "image/webp",
+              ].includes(file.type) ||
+              typeof file.createdAt !== "string" ||
+              !Number.isFinite(Date.parse(file.createdAt))
+            )
+              fail("بيانات مرفق المستند غير صحيحة");
+            ids.add(file.id);
+            const name = text(file.name, "اسم المرفق", 255);
+            const types = {
+              pdf: "application/pdf",
+              png: "image/png",
+              jpg: "image/jpeg",
+              jpeg: "image/jpeg",
+              webp: "image/webp",
+            };
+            if (types[name.split(".").pop().toLowerCase()] !== file.type)
+              fail("امتداد المرفق غير متوافق مع نوعه");
+            return {
+              id: file.id,
+              name,
+              size: file.size,
+              type: file.type,
+              createdAt: file.createdAt,
+            };
+          });
+        }
+        function validateItemFiles(items) {
+          const ids = new Set();
+          let total = 0;
+          for (const item of items)
+            for (const file of normalizeAttachments(item.attachments)) {
+              if (ids.has(file.id)) fail("المرفق مكرر داخل الطلب");
+              ids.add(file.id);
+              total += file.size;
+            }
+          if (total > MAX_ORDER_FILES_SIZE)
+            fail("مجموع مرفقات الطلب لا يمكن أن يتجاوز 100 ميجابايت");
+        }
         function normalizeItems(items) {
           if (!Array.isArray(items) || items.length < 1 || items.length > 50)
             fail("أضف من بند واحد إلى 50 بندًا");
+          validateItemFiles(items);
           return items.map((item) => ({
+            ...(item.attachments?.length
+              ? { attachments: normalizeAttachments(item.attachments) }
+              : {}),
             description: text(item.description, "وصف البند", 300),
             unit: text(item.unit, "وحدة القياس", 30),
             qtyMilli: decimal(item.quantity, 3, "الكمية", 100000, false),
@@ -2554,6 +2711,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
                 doc.items.length >= 1 &&
                 doc.items.length <= 50,
             );
+            validateItemFiles(doc.items);
             for (const item of doc.items) {
               text(item.description, "وصف البند", 300);
               text(item.unit, "وحدة القياس", 30);
@@ -2723,6 +2881,342 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           saving = false,
           lineCounter = 0;
         const modal = $("#reception-dialog");
+        // Binary files live in IndexedDB; only small immutable references enter documents/drafts.
+        const FILE_DB = "promedia.prototype.order-files.v1";
+        let fileDatabase,
+          filesBusy = false,
+          editorOrderFiles = false;
+        const fileUrls = new Set();
+        function releaseFileUrls() {
+          for (const url of fileUrls) URL.revokeObjectURL(url);
+          fileUrls.clear();
+        }
+        function fileDB() {
+          if (!fileDatabase)
+            fileDatabase = new Promise((resolve, reject) => {
+              if (!window.indexedDB) {
+                reject(new Error("تخزين الملفات غير متاح في هذا المتصفح"));
+                return;
+              }
+              const request = indexedDB.open(FILE_DB, 1);
+              let abandoned = false;
+              request.onupgradeneeded = () =>
+                request.result.createObjectStore("files", { keyPath: "id" });
+              request.onerror = () => reject(request.error);
+              request.onblocked = () => {
+                abandoned = true;
+                reject(new Error("أغلق النوافذ الأخرى ثم أعد المحاولة"));
+              };
+              request.onsuccess = () => {
+                if (abandoned) {
+                  request.result.close();
+                  return;
+                }
+                const db = request.result;
+                db.onversionchange = () => {
+                  db.close();
+                  fileDatabase = undefined;
+                };
+                resolve(db);
+              };
+            }).catch((error) => {
+              fileDatabase = undefined;
+              throw error;
+            });
+          return fileDatabase;
+        }
+        async function fileTransaction(mode, action) {
+          const db = await fileDB();
+          return new Promise((resolve, reject) => {
+            const tx = db.transaction("files", mode);
+            let result;
+            tx.oncomplete = () => resolve(result);
+            tx.onabort = tx.onerror = () =>
+              reject(tx.error || new Error("تعذر تخزين المرفقات"));
+            try {
+              action(tx.objectStore("files"), (value) => {
+                result = value;
+              });
+            } catch (error) {
+              tx.abort();
+              reject(error);
+            }
+          });
+        }
+        function rowFiles(row) {
+          return normalizeAttachments(
+            JSON.parse(row.dataset.attachments || "[]"),
+          );
+        }
+        function fileSize(size) {
+          return size < 1024 * 1024
+            ? `${number(Math.ceil(size / 1024))} ك.ب`
+            : `${number(Math.round((size / 1024 / 1024) * 10) / 10)} م.ب`;
+        }
+        function fileList(files, editable = false) {
+          return files
+            .map(
+              (file) =>
+                `<div class="attachment-entry"><div class="attachment-name"><strong dir="auto">${esc(file.name)}</strong><small>${file.type === "application/pdf" ? "PDF" : "صورة"} · ${fileSize(file.size)}</small></div><div class="attachment-actions">${file.type.startsWith("image/") ? `<button type="button" class="small-button" data-action="preview-file" data-file-id="${file.id}" aria-label="معاينة ${esc(file.name)}">معاينة</button>` : ""}<button type="button" class="small-button" data-action="download-file" data-file-id="${file.id}" aria-label="تنزيل ${esc(file.name)}">تنزيل</button>${editable ? `<button type="button" class="small-button danger-button" data-action="remove-file" data-file-id="${file.id}" aria-label="إزالة ${esc(file.name)} من البند">إزالة</button>` : ""}</div></div>`,
+            )
+            .join("");
+        }
+        function fileControl(index, files) {
+          return `<div class="line-attachments"><label class="attach-file-button" for="line-file-${index}">+ إرفاق مستند<input id="line-file-${index}" class="file-picker" type="file" data-file-input aria-label="إرفاق مستند للبند ${index}" accept=".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/png,image/jpeg,image/webp" multiple /></label><div data-file-list>${fileList(files, true)}</div><p class="upload-status" data-upload-status role="status"></p><div class="attachment-preview" data-file-preview></div></div>`;
+        }
+        function orderFilesDisplay(order) {
+          const attached = order.items.filter(
+            (item) => item.attachments?.length,
+          );
+          if (!attached.length) return "";
+          return `<section class="order-attachments"><h3 class="form-section-title">مرفقات الطلب</h3><p class="form-hint">محفوظة في هذا المتصفح فقط. معاينة للصور وتنزيل للصور وملفات PDF.</p>${order.items.map((item, index) => (item.attachments?.length ? `<div class="order-file-group"><h4>البند ${index + 1} · ${esc(item.description)}</h4>${fileList(item.attachments)}</div>` : "")).join("")}<div class="attachment-preview" data-file-preview></div></section>`;
+        }
+        async function inspectFile(file) {
+          if (!file.size || file.size > MAX_FILE_SIZE)
+            fail("حجم كل مرفق يجب أن يكون أكبر من صفر ولا يتجاوز 20 ميجابايت");
+          const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+          const ascii = (offset, value) =>
+            [...value].every(
+              (char, index) => bytes[offset + index] === char.charCodeAt(0),
+            );
+          let type;
+          if (ascii(0, "%PDF-")) type = "application/pdf";
+          else if (
+            [137, 80, 78, 71, 13, 10, 26, 10].every(
+              (value, index) => bytes[index] === value,
+            )
+          )
+            type = "image/png";
+          else if (bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255)
+            type = "image/jpeg";
+          else if (ascii(0, "RIFF") && ascii(8, "WEBP")) type = "image/webp";
+          const extension = file.name.split(".").pop().toLowerCase();
+          const types = {
+            pdf: "application/pdf",
+            png: "image/png",
+            jpg: "image/jpeg",
+            jpeg: "image/jpeg",
+            webp: "image/webp",
+          };
+          if (
+            !type ||
+            types[extension] !== type ||
+            (file.type && file.type !== type)
+          )
+            fail(
+              "نوع الملف أو محتواه غير مقبول. اختر PDF أو صورة PNG / JPG / WEBP صحيحة",
+            );
+          return {
+            id: crypto.randomUUID
+              ? crypto.randomUUID()
+              : Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) =>
+                  n.toString(16).padStart(2, "0"),
+                ).join(""),
+            name: file.name,
+            size: file.size,
+            type,
+            createdAt: new Date().toISOString(),
+          };
+        }
+        async function attachFiles(input) {
+          const row = input.closest("[data-line]"),
+            selected = [...input.files];
+          if (!selected.length) return;
+          if (filesBusy) {
+            input.value = "";
+            dialogError(new Error("انتظر اكتمال إرفاق الملفات الحالية"));
+            return;
+          }
+          const status = row.querySelector("[data-upload-status]");
+          try {
+            if (storageMode !== "persistent" || readOnly || draftsBlocked)
+              fail(
+                "المرفقات تحتاج تخزينًا محليًا متاحًا للمستندات والمسودات؛ لم يتم إرفاق ملفات",
+              );
+            if (draftKind !== "order")
+              fail("إرفاق المستندات متاح في بنود الطلب فقط");
+            const existing = rowFiles(row);
+            if (existing.length + selected.length > MAX_FILES_PER_LINE)
+              fail("الحد الأقصى 5 مرفقات لكل بند");
+            filesBusy = true;
+            status.textContent = "جارٍ التحقق من الملفات وحفظها…";
+            const metadata = [];
+            for (const file of selected) metadata.push(await inspectFile(file));
+            normalizeAttachments([...existing, ...metadata]);
+            const total =
+              readItems()
+                .flatMap((item) => item.attachments || [])
+                .reduce((sum, file) => sum + file.size, 0) +
+              metadata.reduce((sum, file) => sum + file.size, 0);
+            if (total > MAX_ORDER_FILES_SIZE)
+              fail("مجموع مرفقات الطلب لا يمكن أن يتجاوز 100 ميجابايت");
+            await fileTransaction("readwrite", (store) =>
+              metadata.forEach((file, index) =>
+                store.add({
+                  id: file.id,
+                  blob: selected[index].slice(
+                    0,
+                    selected[index].size,
+                    file.type,
+                  ),
+                  createdAt: file.createdAt,
+                }),
+              ),
+            );
+            row.dataset.attachments = JSON.stringify([
+              ...existing,
+              ...metadata,
+            ]);
+            row.querySelector("[data-file-list]").innerHTML = fileList(
+              rowFiles(row),
+              true,
+            );
+            dirty = true;
+            status.textContent = "تم إرفاق الملفات محليًا";
+            $("#dialog-error").hidden = true;
+          } catch (error) {
+            status.textContent = "لم يتم إرفاق الملفات الجديدة";
+            dialogError(
+              new Error(
+                `تعذر إرفاق المستند: ${error.message || "تحقّق من مساحة التخزين"}`,
+              ),
+            );
+          } finally {
+            filesBusy = false;
+            input.value = "";
+            saveCurrentDraft();
+          }
+        }
+        async function accessFile(id, preview) {
+          // Resolve references only from the currently visible order/form, never an arbitrary ID.
+          const form = $("#document-form");
+          const orderId = Number(modal.dataset.orderId);
+          const files =
+            form && draftKind === "order"
+              ? readItems().flatMap((item) => item.attachments || [])
+              : (
+                  state.orders.find((order) => order.id === orderId)?.items ||
+                  []
+                ).flatMap((item) => item.attachments || []);
+          const meta = files.find((file) => file.id === id);
+          if (!meta) fail("المرفق غير موجود في هذا الطلب");
+          const container = modal
+            .querySelector(`[data-file-id="${id}"]`)
+            ?.closest(".line-attachments, .order-attachments");
+          const record = await fileTransaction("readonly", (store, set) => {
+            const request = store.get(id);
+            request.onsuccess = () => set(request.result);
+          });
+          if (!container?.isConnected) return;
+          if (
+            !record?.blob ||
+            record.blob.size !== meta.size ||
+            record.blob.type !== meta.type
+          )
+            fail(
+              "ملف المرفق غير متاح في هذا المتصفح أو حُذفت بياناته. أعد إرفاق النسخة الأصلية عند إمكانية تعديل الطلب",
+            );
+          const url = URL.createObjectURL(record.blob);
+          fileUrls.add(url);
+          if (preview && meta.type.startsWith("image/")) {
+            const box = container.querySelector("[data-file-preview]");
+            if (box.dataset.previewUrl) {
+              URL.revokeObjectURL(box.dataset.previewUrl);
+              fileUrls.delete(box.dataset.previewUrl);
+            }
+            box.dataset.previewUrl = url;
+            box.replaceChildren();
+            const image = document.createElement("img");
+            image.src = url;
+            image.alt = meta.name;
+            image.onerror = () => {
+              box.textContent = "تعذر عرض الصورة؛ يمكنك تنزيل الملف للتحقق منه";
+            };
+            box.append(image);
+          } else {
+            const anchor = document.createElement("a");
+            anchor.href = url;
+            anchor.download = meta.name;
+            anchor.hidden = true;
+            modal.append(anchor);
+            anchor.click();
+            anchor.remove();
+            setTimeout(() => {
+              URL.revokeObjectURL(url);
+              fileUrls.delete(url);
+            }, 60000);
+          }
+        }
+        function removeFile(button) {
+          if (filesBusy) fail("انتظر اكتمال إرفاق الملفات");
+          const row = button.closest("[data-line]");
+          if (
+            !row ||
+            !window.confirm(
+              "إزالة المرفق من هذا البند؟ لن تُحذف ملفات جهازك الأصلية.",
+            )
+          )
+            return;
+          row.dataset.attachments = JSON.stringify(
+            rowFiles(row).filter((file) => file.id !== button.dataset.fileId),
+          );
+          row.querySelector("[data-file-list]").innerHTML = fileList(
+            rowFiles(row),
+            true,
+          );
+          row.querySelector("[data-file-preview]").replaceChildren();
+          dirty = true;
+          saveCurrentDraft();
+          pruneUnusedFiles().catch(() => {});
+        }
+        async function pruneUnusedFiles() {
+          // Grace period protects in-flight uploads in other tabs. Corrupt stores stop cleanup.
+          if (
+            storageMode !== "persistent" ||
+            readOnly ||
+            draftsBlocked ||
+            filesBusy
+          )
+            return;
+          const refs = new Set();
+          const saved = localStorage.getItem(STORAGE_KEY),
+            drafts = localStorage.getItem(DRAFTS_KEY);
+          const documents = saved ? assertState(JSON.parse(saved)) : newState();
+          const pending = drafts
+            ? validateDrafts(JSON.parse(drafts)).entries
+            : [];
+          for (const doc of [
+            ...documents.orders,
+            ...documents.invoices,
+            ...pending.map((entry) => entry.body),
+          ])
+            for (const item of doc.items || [])
+              for (const file of item.attachments || []) refs.add(file.id);
+          for (const row of modal.querySelectorAll("[data-line]"))
+            for (const file of rowFiles(row)) refs.add(file.id);
+          const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+          await fileTransaction("readwrite", (store) => {
+            const cursor = store.openCursor();
+            cursor.onsuccess = () => {
+              const entry = cursor.result;
+              if (!entry) return;
+              if (
+                !refs.has(entry.key) &&
+                Date.parse(entry.value.createdAt) < cutoff
+              )
+                entry.delete();
+              entry.continue();
+            };
+          });
+        }
+        modal.addEventListener("change", (event) => {
+          if (event.target.matches("[data-file-input]"))
+            void attachFiles(event.target);
+        });
+        setTimeout(() => {
+          pruneUnusedFiles().catch(() => {});
+        }, 0);
+
         // Drafts are separate from issued documents, counters and dashboard totals.
         const DRAFTS_KEY = "promedia.prototype.reception.drafts.v1";
         const draftKinds = ["order", "direct", "linked"];
@@ -2801,6 +3295,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
                 );
                 for (const item of field) {
                   ok(item && typeof item === "object");
+                  normalizeAttachments(item.attachments);
                   for (const name of [
                     "description",
                     "quantity",
@@ -2820,6 +3315,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
                 );
             }
             ok(entry.kind === "linked" || Array.isArray(entry.body.items));
+            if (entry.body.items) validateItemFiles(entry.body.items);
           }
           return value;
         }
@@ -2945,6 +3441,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           if (cancel) cancel.textContent = "إغلاق";
         }
         function saveCurrentDraft() {
+          if (filesBusy) return false;
           if (!draftKind || !modal.open || saving) return true;
           const body = captureDraftBody(),
             serialized = JSON.stringify(body);
@@ -3054,7 +3551,9 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           if (entry.body.items) {
             lineCounter = 0;
             $("#editor-lines").innerHTML = entry.body.items
-              .map(() => itemRow())
+              .map((item) =>
+                itemRow(null, entry.kind === "order", item.attachments || []),
+              )
               .join("");
             [...modal.querySelectorAll("[data-line]")].forEach((row, index) => {
               for (const name of ["description", "quantity", "unit", "price"]) {
@@ -3091,6 +3590,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
             writeDrafts(store);
             renderReception();
             toast("تم حذف المسودة");
+            pruneUnusedFiles().catch(() => {});
           } catch {
             fail("تعذر حذف المسودة من التخزين؛ لم يتم تأكيد حذفها");
           }
@@ -3384,9 +3884,12 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           ),
         );
         function showModal(title, content, footer = "", form = false) {
+          if (filesBusy) fail("انتظر اكتمال إرفاق الملفات قبل مغادرة النافذة");
           if (modal.open && draftKind && !saveCurrentDraft())
             fail("تعذر حفظ المسودة؛ أبقِ النافذة مفتوحة لحماية بياناتها");
           resetDraftTracking();
+          releaseFileUrls();
+          delete modal.dataset.orderId;
           const wasOpen = modal.open;
           if (!wasOpen) opener = document.activeElement;
           dirty = false;
@@ -3399,6 +3902,12 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           }
         }
         function closeModal(force = false) {
+          if (filesBusy) {
+            dialogError(
+              new Error("انتظر اكتمال إرفاق الملفات قبل إغلاق النافذة"),
+            );
+            return;
+          }
           const hadDraft = Boolean(draftKind && (dirty || activeDraftId));
           if (!force && draftKind) {
             if (!saveCurrentDraft()) {
@@ -3419,6 +3928,8 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           else resetDraftTracking();
           dirty = false;
           modal.close();
+          releaseFileUrls();
+          pruneUnusedFiles().catch(() => {});
           opener?.focus();
           renderReception();
           if (!force && hadDraft)
@@ -3441,19 +3952,25 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           } else toast(error.message);
         }
         const units = ["قطعة", "ورقة", "نسخة", "متر مربع", "متر طولي", "خدمة"];
-        function itemRow(item = null) {
+        function itemRow(
+          item = null,
+          withAttachments = editorOrderFiles,
+          attachments = item?.attachments || [],
+        ) {
           const index = ++lineCounter;
-          return `<tr data-line><td><input aria-label="وصف البند ${index}" name="description" placeholder="وصف الخدمة أو المنتج" required maxlength="300" value="${esc(item?.description || "")}" /></td><td><input aria-label="الكمية ${index}" name="quantity" type="number" inputmode="decimal" required min="0.001" max="100000" step="0.001" value="${item ? item.qtyMilli / 1000 : 1}" /></td><td><select aria-label="الوحدة ${index}" name="unit">${units.map((unit) => `<option ${unit === item?.unit ? "selected" : ""}>${unit}</option>`).join("")}</select></td><td><input aria-label="سعر الوحدة ${index}" name="price" type="number" inputmode="decimal" required min="0" max="1000000" step="0.01" value="${item ? (item.priceMinor / 100).toFixed(2) : ""}" /></td><td class="amount"><output data-line-total>0.00</output></td><td><button class="remove-line" type="button" data-action="remove-line" aria-label="حذف البند ${index}">×</button></td></tr>`;
+          return `<tr data-line ${withAttachments ? `data-attachments="${esc(JSON.stringify(attachments))}"` : ""}><td><input aria-label="وصف البند ${index}" name="description" placeholder="وصف الخدمة أو المنتج" required maxlength="300" value="${esc(item?.description || "")}" />${withAttachments ? fileControl(index, attachments) : ""}</td><td><input aria-label="الكمية ${index}" name="quantity" type="number" inputmode="decimal" required min="0.001" max="100000" step="0.001" value="${item ? item.qtyMilli / 1000 : 1}" /></td><td><select aria-label="الوحدة ${index}" name="unit">${units.map((unit) => `<option ${unit === item?.unit ? "selected" : ""}>${unit}</option>`).join("")}</select></td><td><input aria-label="سعر الوحدة ${index}" name="price" type="number" inputmode="decimal" required min="0" max="1000000" step="0.01" value="${item ? (item.priceMinor / 100).toFixed(2) : ""}" /></td><td class="amount"><output data-line-total>0.00</output></td><td><button class="remove-line" type="button" data-action="remove-line" aria-label="حذف البند ${index}">×</button></td></tr>`;
         }
         function readItems() {
-          return [...modal.querySelectorAll("[data-line]")].map((row) =>
-            Object.fromEntries(
-              [...row.querySelectorAll("input, select")].map((input) => [
-                input.name,
-                input.value,
-              ]),
+          return [...modal.querySelectorAll("[data-line]")].map((row) => ({
+            ...Object.fromEntries(
+              [...row.querySelectorAll('input:not([type="file"]), select')].map(
+                (input) => [input.name, input.value],
+              ),
             ),
-          );
+            ...(row.dataset.attachments !== undefined
+              ? { attachments: rowFiles(row) }
+              : {}),
+          }));
         }
         function updateEditorTotals() {
           const rows = [...modal.querySelectorAll("[data-line]")];
@@ -3516,6 +4033,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           if (order && (order.sentAt || orderInvoice(state, id)))
             fail("لا يمكن تعديل طلب بعد إرساله أو إصدار فاتورته");
           lineCounter = 0;
+          editorOrderFiles = isOrder;
           const content = `<div class="form-grid">${inputField("اسم العميل", "customerName", 'required maxlength="120" autocomplete="name"', order?.customer.name)}${inputField("رقم الهاتف", "customerPhone", 'type="tel" dir="ltr" maxlength="35" autocomplete="tel"', order?.customer.phone)}${
             isOrder
               ? `${inputField("اسم العمل", "title", 'required maxlength="200"', order?.title)}<label>القسم المختص<select name="department" aria-label="القسم المختص" required><option value="">اختر القسم</option>${Object.entries(
@@ -3529,7 +4047,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
                     "",
                   )}</select></label>${inputField("تاريخ التسليم", "dueDate", `type="date" min="${dayKey()}"`, order?.dueDate)}<label>الأولوية<select name="priority" aria-label="الأولوية"><option value="normal">عادي</option><option value="urgent" ${order?.priority === "urgent" ? "selected" : ""}>مستعجل</option></select></label><label class="full-width">مواصفات العمل<textarea name="specifications" maxlength="2000" placeholder="المقاسات، الألوان، التشطيب، وأي تفاصيل مطلوبة…">${esc(order?.specifications || "")}</textarea></label>`
               : ""
-          }</div><h3 class="form-section-title">${isOrder ? "بنود الطلب" : "بنود الفاتورة"}<button class="small-button" type="button" data-action="add-line">+ إضافة بند</button></h3><div class="table-scroll"><table class="line-editor"><thead><tr><th>الخدمة / المنتج</th><th>الكمية</th><th>الوحدة</th><th>سعر الوحدة (ج.س)</th><th>الإجمالي</th><th></th></tr></thead><tbody id="editor-lines">${(order?.items || [null]).map(itemRow).join("")}</tbody></table></div><div class="editor-totals"><div>${isOrder ? '<p class="form-hint">يُرسل الطلب كاملًا إلى قسم واحد. يصدر له مستند مبيعات واحد.</p>' : `<div class="form-grid">${paymentFields()}<label class="full-width">ملاحظات الفاتورة<textarea name="notes" maxlength="2000"></textarea></label></div>`}</div><div class="document-totals"><div><span>مجموع البنود</span><output id="document-subtotal">0.00</output></div><div><label for="document-discount">الخصم (ج.س)</label><input id="document-discount" name="discount" type="number" min="0" max="5000000000000" step="0.01" value="${order ? (order.discountMinor / 100).toFixed(2) : "0"}" required /></div><div class="total-row"><span>الإجمالي (ج.س)</span><output id="document-total">0.00</output></div></div></div>`;
+          }</div><h3 class="form-section-title">${isOrder ? "بنود الطلب" : "بنود الفاتورة"}<button class="small-button" type="button" data-action="add-line">+ إضافة بند</button></h3><div class="table-scroll"><table class="line-editor"><thead><tr><th>الخدمة / المنتج</th><th>الكمية</th><th>الوحدة</th><th>سعر الوحدة (ج.س)</th><th>الإجمالي</th><th></th></tr></thead><tbody id="editor-lines">${(order?.items || [null]).map((item) => itemRow(item)).join("")}</tbody></table></div><div class="editor-totals"><div>${isOrder ? '<p class="form-hint">يُرسل الطلب كاملًا إلى قسم واحد. يصدر له مستند مبيعات واحد.</p><p class="form-hint attachment-hint">يمكن إرفاق PDF أو صور PNG / JPG / WEBP لكل بند: 5 ملفات للبند، 20 م.ب للملف، و100 م.ب للطلب. الملفات محلية لهذا المتصفح فقط وليست مشتركة على الشبكة.</p>' : `<div class="form-grid">${paymentFields()}<label class="full-width">ملاحظات الفاتورة<textarea name="notes" maxlength="2000"></textarea></label></div>`}</div><div class="document-totals"><div><span>مجموع البنود</span><output id="document-subtotal">0.00</output></div><div><label for="document-discount">الخصم (ج.س)</label><input id="document-discount" name="discount" type="number" min="0" max="5000000000000" step="0.01" value="${order ? (order.discountMinor / 100).toFixed(2) : "0"}" required /></div><div class="total-row"><span>الإجمالي (ج.س)</span><output id="document-total">0.00</output></div></div></div>`;
           showModal(
             order
               ? `تعديل الطلب ${orderNumber(id)}`
@@ -3560,9 +4078,10 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
             invoice = orderInvoice(state, id);
           showModal(
             `تفاصيل الطلب ${orderNumber(id)}`,
-            `<h3 class="order-detail-title">${esc(order.title)}</h3><dl class="detail-grid"><div><dt>العميل</dt><dd>${esc(order.customer.name)}</dd></div><div><dt>الهاتف</dt><dd dir="ltr">${esc(order.customer.phone || "—")}</dd></div><div><dt>القسم المختص</dt><dd>${esc(DEPARTMENTS[order.department])}</dd></div><div><dt>تاريخ التسليم</dt><dd>${dateLabel(order.dueDate)}</dd></div><div><dt>الأولوية</dt><dd>${order.priority === "urgent" ? "مستعجل" : "عادي"}</dd></div><div><dt>الحالة</dt><dd>${badge(order.sentAt ? "مرسل للقسم" : "جديد", order.sentAt ? "teal" : "")}</dd></div><div><dt>أنشأه</dt><dd>${esc(order.createdBy)}</dd></div><div><dt>تاريخ الإنشاء</dt><dd>${dateLabel(order.createdAt)}</dd></div>${order.sentAt ? `<div><dt>تاريخ الإرسال</dt><dd>${dateLabel(order.sentAt)}</dd></div>` : ""}</dl>${order.specifications ? `<h3 class="form-section-title">مواصفات العمل</h3><p class="detail-note">${esc(order.specifications)}</p>` : ""}${order.routingNote ? `<h3 class="form-section-title">تعليمات القسم</h3><p class="detail-note">${esc(order.routingNote)}</p>` : ""}${itemsDisplay(order.items)}${totalsDisplay(order)}${invoice ? `<p class="form-hint">الفاتورة المرتبطة: <span class="doc-number">${invoiceNumber(invoice.id)}</span></p>` : ""}`,
+            `<h3 class="order-detail-title">${esc(order.title)}</h3><dl class="detail-grid"><div><dt>العميل</dt><dd>${esc(order.customer.name)}</dd></div><div><dt>الهاتف</dt><dd dir="ltr">${esc(order.customer.phone || "—")}</dd></div><div><dt>القسم المختص</dt><dd>${esc(DEPARTMENTS[order.department])}</dd></div><div><dt>تاريخ التسليم</dt><dd>${dateLabel(order.dueDate)}</dd></div><div><dt>الأولوية</dt><dd>${order.priority === "urgent" ? "مستعجل" : "عادي"}</dd></div><div><dt>الحالة</dt><dd>${badge(order.sentAt ? "مرسل للقسم" : "جديد", order.sentAt ? "teal" : "")}</dd></div><div><dt>أنشأه</dt><dd>${esc(order.createdBy)}</dd></div><div><dt>تاريخ الإنشاء</dt><dd>${dateLabel(order.createdAt)}</dd></div>${order.sentAt ? `<div><dt>تاريخ الإرسال</dt><dd>${dateLabel(order.sentAt)}</dd></div>` : ""}</dl>${order.specifications ? `<h3 class="form-section-title">مواصفات العمل</h3><p class="detail-note">${esc(order.specifications)}</p>` : ""}${order.routingNote ? `<h3 class="form-section-title">تعليمات القسم</h3><p class="detail-note">${esc(order.routingNote)}</p>` : ""}${itemsDisplay(order.items)}${orderFilesDisplay(order)}${totalsDisplay(order)}${invoice ? `<p class="form-hint">الفاتورة المرتبطة: <span class="doc-number">${invoiceNumber(invoice.id)}</span></p>` : ""}`,
             `<button class="secondary-button" type="button" data-action="close-modal">إغلاق</button>${!order.sentAt && !invoice ? `<button class="secondary-button" type="button" data-action="edit-order" data-id="${id}">تعديل الطلب</button>` : ""}${!order.sentAt ? `<button class="secondary-button" type="button" data-action="send-order" data-id="${id}">إرسال للقسم</button>` : ""}${invoice ? `<button class="primary-button" type="button" data-action="view-invoice" data-id="${invoice.id}">عرض الفاتورة</button>` : `<button class="primary-button" type="button" data-action="invoice-order" data-id="${id}">إصدار فاتورة</button>`}`,
           );
+          modal.dataset.orderId = id;
         }
         function openSend(id) {
           const order = findOrder(state, id);
@@ -3617,12 +4136,14 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           $("#document-form").dataset.kind = "payment";
           $("#document-form").dataset.id = id;
         }
-        modal.addEventListener("input", () => {
+        modal.addEventListener("input", (event) => {
+          if (event.target.matches('[type="file"]')) return;
           dirty = true;
           updateEditorTotals();
           saveCurrentDraft();
         });
-        modal.addEventListener("change", () => {
+        modal.addEventListener("change", (event) => {
+          if (event.target.matches('[type="file"]')) return;
           dirty = true;
           updateEditorTotals();
           saveCurrentDraft();
@@ -3630,6 +4151,10 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
         modal.addEventListener("submit", (event) => {
           event.preventDefault();
           if (saving) return;
+          if (filesBusy) {
+            dialogError(new Error("انتظر اكتمال إرفاق الملفات قبل حفظ الطلب"));
+            return;
+          }
           const form = event.target;
           if (!form.reportValidity()) return;
           saving = true;
@@ -3707,6 +4232,16 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           const id = Number(button.dataset.id);
           try {
             switch (button.dataset.action) {
+              case "preview-file":
+              case "download-file":
+                accessFile(
+                  button.dataset.fileId,
+                  button.dataset.action === "preview-file",
+                ).catch(dialogError);
+                break;
+              case "remove-file":
+                removeFile(button);
+                break;
               case "resume-draft":
                 resumeDraft(button.dataset.draftId);
                 break;
@@ -3744,6 +4279,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
                 openTab(button.dataset.tab, button.dataset.filter || "all");
                 break;
               case "add-line":
+                if (filesBusy) fail("انتظر اكتمال إرفاق الملفات");
                 if (modal.querySelectorAll("[data-line]").length >= 50)
                   fail("الحد الأقصى 50 بندًا");
                 $("#editor-lines").insertAdjacentHTML("beforeend", itemRow());
@@ -3752,6 +4288,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
                 saveCurrentDraft();
                 break;
               case "remove-line":
+                if (filesBusy) fail("انتظر اكتمال إرفاق الملفات");
                 if (modal.querySelectorAll("[data-line]").length <= 1)
                   fail("يجب أن يحتوي المستند على بند واحد على الأقل");
                 button.closest("tr").remove();
