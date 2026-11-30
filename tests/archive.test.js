@@ -34,6 +34,8 @@ test("source ZIP contains the complete desktop project and verifies every file w
       "dist/index.html",
       "server.js",
       "auth.js",
+      "prototype.html",
+      "scripts/preview-prototype.mjs",
       "src/App.jsx",
       "src/Dashboard.jsx",
       "src/app.css",

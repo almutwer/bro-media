@@ -10,6 +10,7 @@ const files = [
   "electron-builder.compat.yml",
   "electron-builder.app.yml",
   "index.html",
+  "prototype.html",
   "vite.config.js",
   "playwright.config.js",
   "server.js",
