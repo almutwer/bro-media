@@ -20,12 +20,10 @@ test("source ZIP contains the complete desktop project and verifies every file w
       "desktop/main.cjs",
       "desktop/config.cjs",
       "desktop/assets/icon.ico",
-      "electron-builder.yml",
       "electron-builder.base.yml",
       "electron-builder.compat.yml",
       "electron-builder.app.yml",
       "scripts/build-app.mjs",
-      "scripts/build-desktop.mjs",
       "desktop/network.cjs",
       "desktop/network-preload.cjs",
       "desktop/network.html",
@@ -41,11 +39,15 @@ test("source ZIP contains the complete desktop project and verifies every file w
       "workflow.js",
       "src/Operations.jsx",
       "package-lock.json",
+      "tests/fixtures/pharmacy-packaging.json",
+      "tests/pharmacy-packaging.test.js",
       "ELECTRON-SETUP.md",
       "BUILD-WINDOWS.cmd",
     ]) {
       assert.ok(manifest.files[file], file);
     }
+    assert.equal(manifest.files["electron-builder.yml"], undefined);
+    assert.equal(manifest.files["scripts/build-desktop.mjs"], undefined);
     assert.ok(
       Object.keys(manifest.files).some((file) =>
         file.startsWith("dist/assets/"),

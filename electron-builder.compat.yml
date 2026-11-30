@@ -1,6 +1,6 @@
 # Opt-in workaround for PE layouts unsupported by resedit/pe-library.
 # Keep normal builds unchanged. See ELECTRON-SETUP.md for the trade-offs.
-extends: ./electron-builder.yml
+extends: ./electron-builder.base.yml
 asar: true
 disableAsarIntegrity: true
 forceCodeSigning: false
@@ -9,4 +9,14 @@ directories:
 win:
   signAndEditExecutable: false
 nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: برو ميديا
+  installerLanguages: [ar_SA, en_US]
+  multiLanguageInstaller: true
+  deleteAppDataOnUninstall: false
   artifactName: PRO-MEDIA-Setup-${version}-${arch}-compat.${ext}

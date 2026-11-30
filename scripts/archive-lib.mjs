@@ -6,7 +6,6 @@ import { zipSync, unzipSync, strToU8, strFromU8 } from "fflate";
 const files = [
   "package.json",
   "package-lock.json",
-  "electron-builder.yml",
   "electron-builder.base.yml",
   "electron-builder.compat.yml",
   "electron-builder.app.yml",

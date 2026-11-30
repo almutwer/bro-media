@@ -67,7 +67,7 @@ test("navigation and downloads only allow the exact local application origin", (
 test("electron-builder validates the installer schema and includes all runtime entry points", async () => {
   const config = await getConfig(process.cwd());
   await validateConfiguration(config, new DebugLogger(false));
-  assert.equal(config.asar, true);
+  assert.notEqual(config.asar, false); // Reference uses electron-builder's ASAR default.
   assert.equal(config.nsis.deleteAppDataOnUninstall, false);
   const filters = config.files.flatMap((item) =>
     typeof item === "string" ? [item] : item.filter,

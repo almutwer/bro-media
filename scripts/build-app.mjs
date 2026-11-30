@@ -1,5 +1,6 @@
-// Shared bootstrap and ZIP fallback contain only Node built-ins: a fresh source ZIP can run this command
-// without a separate install step. npm is invoked as JS, never via a shell/.cmd.
+// Optional ZIP fallback bootstrap only; the default app:build uses the pharmacy's
+// direct npm/CLI flow. This fallback can install dependencies from a fresh source
+// ZIP. npm is invoked as JS, never via a shell/.cmd.
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import path from "node:path";
@@ -10,7 +11,7 @@ export function assertSupportedNode(version = process.versions.node) {
   const [major, minor] = version.split(".").map(Number);
   if (!(major > 22 || (major === 22 && minor >= 13)))
     throw new Error(
-      "Install Node.js 24 LTS (minimum 22.13), then run npm run app:build again.",
+      "Install Node.js 24 LTS (minimum 22.13), then run npm run app:build:zip again.",
     );
 }
 export function runNodeCommand(
@@ -42,9 +43,7 @@ export async function ensureBuildDependencies({
   log = console.log,
 } = {}) {
   if (!npmCli || !existsSync(npmCli))
-    throw new Error(
-      "Start the build with npm run app:build (or app:build:zip)",
-    );
+    throw new Error("Start the ZIP fallback with npm run app:build:zip");
   const options = { cwd: projectDir, quiet: true };
   const probe = await run(
     npmCli,

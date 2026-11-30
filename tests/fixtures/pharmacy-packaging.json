@@ -1,0 +1,73 @@
+{
+  "source": {
+    "repository": "https://github.com/almutwer/pharmacy",
+    "commit": "55a32c0d6a553ebd6810c53c44252aab759a62b0",
+    "archive": "pharmacy-system (3).zip",
+    "archiveGitBlob": "2e411a336a148424aaafa093878ae2db4af3fe24"
+  },
+  "scripts": {
+    "app:build": "npm run build && electron-builder --win",
+    "app:start": "npm run build && electron .",
+    "app:dir": "npm run build && electron-builder --dir",
+    "app:build:portable": "npm run build && electron-builder --win portable"
+  },
+  "build": {
+    "appId": "com.pharmacy.system",
+    "productName": "Pharmacy System",
+    "copyright": "© 2026 نظام إدارة الصيدليات",
+    "directories": {
+      "output": "release",
+      "buildResources": "electron"
+    },
+    "files": [
+      "electron/**/*",
+      "server/src/**/*",
+      "client/dist/**/*",
+      "package.json",
+      "!**/*.map",
+      "!**/node_modules/*/{test,__tests__,tests,example,examples,docs,doc}/**",
+      "!**/node_modules/.bin",
+      "!server/data/**"
+    ],
+    "asarUnpack": ["**/node_modules/better-sqlite3/**"],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "electron/icon.ico",
+      "artifactName": "PharmacySystem-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "نظام إدارة الصيدليات",
+      "installerLanguages": ["ar_SA", "en_US"],
+      "multiLanguageInstaller": true,
+      "deleteAppDataOnUninstall": false
+    },
+    "portable": {
+      "artifactName": "PharmacySystem-${version}-portable.exe"
+    },
+    "linux": {
+      "target": ["AppImage"],
+      "icon": "electron/icon.png",
+      "category": "Office"
+    },
+    "mac": {
+      "target": ["dmg"],
+      "icon": "electron/icon.png",
+      "category": "public.app-category.business"
+    }
+  }
+}

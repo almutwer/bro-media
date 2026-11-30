@@ -13,12 +13,6 @@ import path from "node:path";
 import { tmpdir } from "node:os";
 import http from "node:http";
 import { startServer } from "../server.js";
-import { buildDesktop, formatBuildFailure } from "../scripts/build-desktop.mjs";
-import {
-  getConfig,
-  validateConfiguration,
-} from "app-builder-lib/out/util/config/config.js";
-import { DebugLogger } from "builder-util";
 const require = createRequire(import.meta.url);
 const {
   APP_ID,
@@ -308,69 +302,4 @@ test("network-settings IPC trusts only its exact packaged top-level file frame, 
     ),
     false,
   );
-});
-
-test("pharmacy-style installer builds UI first, validates config, protects data identity, and propagates failures", async () => {
-  const pkg = JSON.parse(await readFile("package.json", "utf8"));
-  assert.equal(pkg.scripts["app:build"], "node scripts/build-desktop.mjs");
-  assert.equal(pkg.devDependencies.electron, "44.11.6");
-  assert.equal(pkg.devDependencies["electron-builder"], "26.15.3");
-  assert.equal(pkg.scripts["app:start"], "npm run desktop");
-  const calls = [];
-  await buildDesktop({
-    log: () => {},
-    buildWeb: async () => calls.push("web"),
-    packageApp: async (options) => {
-      calls.push("installer");
-      assert.equal(options.publish, "never");
-      const cfg = await getConfig(options.projectDir, options.config);
-      await validateConfiguration(cfg, new DebugLogger(false));
-      assert.equal(cfg.appId, APP_ID);
-      assert.equal(cfg.productName, "PRO MEDIA");
-      assert.equal(cfg.nsis.deleteAppDataOnUninstall, false);
-      assert.equal(cfg.nsis.shortcutName, "برو ميديا");
-      assert.deepEqual(cfg.nsis.installerLanguages, ["ar_SA", "en_US"]);
-      assert.equal(cfg.win.target[0].target, "nsis");
-      assert.equal(cfg.toolsets.nsis, "1.2.1");
-      assert.notEqual(cfg.disableAsarIntegrity, true);
-      assert.notEqual(cfg.win.signAndEditExecutable, false);
-    },
-  });
-  assert.deepEqual(calls, ["web", "installer"]);
-  await assert.rejects(
-    buildDesktop({
-      log: () => {},
-      buildWeb: async () => {
-        throw Error("web failed");
-      },
-      packageApp: () => assert.fail(),
-    }),
-    /web failed/,
-  );
-  await assert.rejects(
-    buildDesktop({
-      log: () => {},
-      buildWeb: async () => {},
-      packageApp: () => {
-        throw Error("installer failed");
-      },
-    }),
-    /installer failed/,
-  );
-});
-
-test("NSIS crash diagnostics retain compiler details and do not pretend the ZIP is an installer", () => {
-  const error = new Error(
-    "makensis.exe exited with code 3221225477 ERR_ELECTRON_BUILDER_CANNOT_EXECUTE",
-  );
-  const message = formatBuildFailure(error);
-  assert.ok(message.includes(error.stack));
-  assert.match(message, /NSIS 3\.12/);
-  assert.match(message, /C:\\build\\PRO-MEDIA/);
-  assert.match(message, /app-build\.log/);
-  assert.match(message, /ZIP fallback \(not an installer\)/);
-  assert.match(message, /Do not delete %APPDATA%\\PRO MEDIA/);
-  const other = formatBuildFailure(new Error("Vite failed"));
-  assert.match(other, /Vite failed/);
-  assert.doesNotMatch(other, /NSIS installer compilation failed/);
 });
