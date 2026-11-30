@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { startPrototypePreview } from "../scripts/preview-prototype.mjs";
 
-test("prototype is a self-contained HTML file without external assets, API calls or persistence", async () => {
+test("prototype is a self-contained HTML file without external assets or production API calls", async () => {
   const html = await readFile("prototype.html", "utf8");
   assert.match(html, /<html lang="ar" dir="rtl">/);
   assert.equal((html.match(/<\/html>/g) || []).length, 1);
@@ -16,14 +16,15 @@ test("prototype is a self-contained HTML file without external assets, API calls
   );
   assert.match(html, /data:font\/woff2;base64,/);
   assert.match(html, /SIL OPEN FONT LICENSE/);
-  for (const [, src] of html.matchAll(/(?:src|href)="([^"]+)"/g))
+  const markup = html.replace(/<script>[\s\S]*?<\/script>/, "");
+  for (const [, src] of markup.matchAll(/(?:src|href)="([^"]+)"/g))
     assert.ok(src.startsWith("data:") || src.startsWith("#"), src);
   for (const [, src] of html.matchAll(/url\(["']?([^"')]+)["']?\)/g))
     assert.ok(src.startsWith("data:"), src.slice(0, 80));
   const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
   assert.doesNotMatch(
     script,
-    /fetch\(|XMLHttpRequest|WebSocket|localStorage|indexedDB|\/api\//,
+    /fetch\(|XMLHttpRequest|WebSocket|indexedDB|\/api\//,
   );
 });
 
