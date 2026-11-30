@@ -18,6 +18,7 @@ echo Install Node.js 24 LTS, then run this file again.
 pause
 exit /b 1
 :failed
-echo Build failed. Check the messages above and your internet connection.
+echo Build failed. Check the messages above and ELECTRON-SETUP.md.
+echo For the PE resource error only, see the optional compatibility build.
 pause
 exit /b 1

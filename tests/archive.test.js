@@ -21,6 +21,7 @@ test("source ZIP contains the complete desktop project and verifies every file w
       "desktop/config.cjs",
       "desktop/assets/icon.ico",
       "electron-builder.yml",
+      "electron-builder.compat.yml",
       "dist/index.html",
       "server.js",
       "auth.js",

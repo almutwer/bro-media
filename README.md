@@ -101,6 +101,8 @@ npm start
 
 ## Electron وحزمة المصدر
 
+عند خطأ `After Resource section` في حزم Windows، راجع قسم التوافق الاختياري في [ELECTRON-SETUP.md](ELECTRON-SETUP.md). الأمر `npm run desktop:win:compat` يتجاوز تعديل موارد EXE وتضمين بيانات سلامة ASAR، مع مقايضات موضحة في الدليل؛ البناء العادي يظل دون تغيير.
+
 راجع [ELECTRON-SETUP.md](ELECTRON-SETUP.md). التشغيل: `npm run desktop`. بناء Windows: `npm run desktop:win` أو `BUILD-WINDOWS.cmd`. الحزمة مصدر جاهز للحزم، وليست EXE مُختبرًا، ولا تتضمن بياناتك أو Electron نفسه. قاعدة Electron في مجلد المستخدم الدائم، وليست قاعدة مجلد المشروع تلقائيًا. **على أجهزة الموظفين افتح متصفح الخادم، لا تشغّل نسخة Electron مستقلة بقاعدة ثانية.**
 
 ```bash

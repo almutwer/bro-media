@@ -16,3 +16,5 @@ playwright-report/
 # Desktop build output and downloadable source archive
 /release/
 /artifacts/
+
+/release-compat/

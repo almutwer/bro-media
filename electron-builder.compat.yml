@@ -1,0 +1,12 @@
+# Opt-in workaround for PE layouts unsupported by resedit/pe-library.
+# Keep normal builds unchanged. See ELECTRON-SETUP.md for the trade-offs.
+extends: ./electron-builder.yml
+asar: true
+disableAsarIntegrity: true
+forceCodeSigning: false
+directories:
+  output: release-compat
+win:
+  signAndEditExecutable: false
+nsis:
+  artifactName: PRO-MEDIA-Setup-${version}-${arch}-compat.${ext}

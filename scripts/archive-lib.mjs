@@ -7,6 +7,7 @@ const files = [
   "package.json",
   "package-lock.json",
   "electron-builder.yml",
+  "electron-builder.compat.yml",
   "index.html",
   "vite.config.js",
   "playwright.config.js",
