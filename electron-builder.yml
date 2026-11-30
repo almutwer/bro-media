@@ -1,23 +1,7 @@
-appId: sd.promedia.office
-productName: PRO MEDIA
-copyright: Copyright © 2026 PRO MEDIA
-asar: true
-npmRebuild: false
-forceCodeSigning: false
+extends: ./electron-builder.base.yml
 directories:
   output: release
-  buildResources: desktop/assets
-files:
-  - dist/**/*
-  - desktop/**/*
-  - server.js
-  - commerce.js
-  - auth.js
-  - workflow.js
-  - package.json
-  - "!desktop/**/*.test.*"
 win:
-  icon: desktop/assets/icon.ico
   target:
     - target: nsis
       arch: [x64]
