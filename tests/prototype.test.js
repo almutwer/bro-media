@@ -9,7 +9,11 @@ test("prototype is a self-contained HTML file without external assets, API calls
   assert.equal((html.match(/<\/html>/g) || []).length, 1);
   assert.equal((html.match(/<script>/g) || []).length, 1);
   assert.equal(html.trim().endsWith("</html>"), true);
-  assert.match(html, /نموذج تطوير · دون تسجيل دخول/);
+  assert.match(html, /<title>برو ميديا \| لوحة المعلومات<\/title>/);
+  assert.doesNotMatch(
+    html,
+    /نصمّم أولًا|نبني مساحة واضحة|نبدأ بالهيكل|نموذج تطوير ·|نسخة تصميم تفاعلية|خطوة بخطوة، نحو عمل أفضل/,
+  );
   assert.match(html, /data:font\/woff2;base64,/);
   assert.match(html, /SIL OPEN FONT LICENSE/);
   for (const [, src] of html.matchAll(/(?:src|href)="([^"]+)"/g))

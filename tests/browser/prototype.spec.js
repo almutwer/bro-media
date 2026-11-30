@@ -20,14 +20,13 @@ test("single file opens offline without login, backend requests or missing image
     page.getByRole("heading", { name: "لوحة المعلومات." }),
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "مساحة جاهزة لما هو قادم" }),
+    page.getByRole("heading", { name: "لا توجد بيانات لعرضها" }),
   ).toBeVisible();
-  await expect(
-    page.getByText("نموذج تطوير · دون تسجيل دخول", { exact: true }),
-  ).toBeVisible();
-  await expect(page.getByRole("status")).toContainText(
-    "دون خادم أو قاعدة بيانات",
-  );
+  await expect(page.locator("body")).not.toContainText("نبني مساحة واضحة");
+  await expect(page.locator("body")).not.toContainText("نموذج تطوير");
+  await expect(page.locator("body")).not.toContainText("نصمّم أولًا");
+  await expect(page.locator("body")).not.toContainText("نبدأ بالهيكل");
+  await expect(page.locator("body")).not.toContainText("ليست النظام الفعلي");
   await expect(page.getByLabel("كلمة المرور", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("navigation").getByRole("link")).toHaveCount(1);
   await expect(page.locator("#today")).not.toBeEmpty();
