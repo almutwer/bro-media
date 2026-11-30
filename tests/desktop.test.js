@@ -74,6 +74,8 @@ test("electron-builder validates the installer schema and includes all runtime e
   );
   assert.ok(filters.includes("server.js"));
   assert.ok(filters.includes("commerce.js"));
+  assert.ok(filters.includes("auth.js"));
+  assert.ok(filters.includes("workflow.js"));
   assert.ok(filters.includes("dist/**/*"));
   assert.equal(config.directories.output, "release");
   const pkg = JSON.parse(await readFile("package.json", "utf8"));

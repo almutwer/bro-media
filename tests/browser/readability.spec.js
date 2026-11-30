@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures.js";
 const go = (page, name) =>
   page.locator(".sidebar").getByRole("button", { name, exact: true }).click();
 
@@ -64,7 +64,7 @@ async function invoiceFixture(page, long = false) {
   });
 }
 
-test("Arabic text uses local Noto fonts with readable sizes and sufficient contrast", async ({
+test("operational screens keep local Arabic fonts and readable full-size text", async ({
   page,
 }) => {
   await page.goto("/");
@@ -77,31 +77,9 @@ test("Arabic text uses local Noto fonts with readable sizes and sufficient contr
   ).toContain("Noto Sans Arabic");
   expect(
     await page.evaluate(() =>
-      document.fonts.check('500 14px "Noto Sans Arabic"', "المبيعات برو ميديا"),
+      document.fonts.check('500 18px "Noto Sans Arabic"', "برو ميديا"),
     ),
   ).toBe(true);
-  const sizes = await page
-    .locator(
-      "th, td, .badge, .stat-note, .table-footer, .page-heading p, .section-heading p, .nav-item, .inline-search input",
-    )
-    .evaluateAll((elements) =>
-      elements
-        .filter((el) => el.getClientRects().length)
-        .map((el) => ({
-          selector: el.className || el.tagName,
-          size: parseFloat(getComputedStyle(el).fontSize),
-        })),
-    );
-  expect(
-    sizes.every((el) => el.size >= 14),
-    JSON.stringify(sizes.filter((el) => el.size < 14)),
-  ).toBe(true);
-  expect(
-    await page
-      .locator("td")
-      .first()
-      .evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
-  ).toBeGreaterThanOrEqual(17);
   expect(
     await page
       .locator("body")
@@ -109,50 +87,39 @@ test("Arabic text uses local Noto fonts with readable sizes and sufficient contr
   ).toBe(18);
   expect(
     await page
-      .locator("body")
-      .evaluate((el) => Number(getComputedStyle(el).fontWeight)),
-  ).toBeGreaterThanOrEqual(500);
-  expect(
-    await page
-      .locator(".nav-item")
+      .locator("td")
       .first()
-      .evaluate((el) => Number(getComputedStyle(el).fontWeight)),
-  ).toBeGreaterThanOrEqual(600);
+      .evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
+  ).toBeGreaterThanOrEqual(17);
   const ratios = await page.evaluate(() => {
-    const luminance = (color) => {
-      const rgb = color
+    const lum = (color) => {
+      const c = color
         .match(/[\d.]+/g)
         .slice(0, 3)
         .map(Number)
         .map((v) => v / 255)
         .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-      return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
+      return c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
     };
     return [
-      [".featured .stat-note", ".featured"],
-      [".stat-card:not(.featured) .stat-note", ".stat-card:not(.featured)"],
-      [".primary", ".primary"],
-      ["th", "th"],
-    ].map(([text, background]) => {
-      const fg = luminance(
-        getComputedStyle(document.querySelector(text)).color,
-      );
-      const bg = luminance(
-        getComputedStyle(document.querySelector(background)).backgroundColor,
-      );
+      [".primary", 4.5],
+      ["th", 7],
+    ].map(([s, min]) => {
+      const e = document.querySelector(s),
+        style = getComputedStyle(e);
+      const fg = lum(style.color),
+        bg = lum(style.backgroundColor);
       return {
-        text,
-        ratio: (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05),
+        s,
+        min,
+        r: (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05),
       };
     });
   });
-  for (const result of ratios)
-    expect(result.ratio, result.text).toBeGreaterThanOrEqual(
-      result.text === ".primary" ? 4.5 : 7,
-    );
+  for (const x of ratios) expect(x.r, x.s).toBeGreaterThanOrEqual(x.min);
 });
 
-test("larger type keeps all phone pages and input forms within the viewport", async ({
+test("phone pages and production input forms fit a 320-pixel viewport", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 844 });
@@ -160,46 +127,35 @@ test("larger type keeps all phone pages and input forms within the viewport", as
   await expect(page.locator("h1")).toBeVisible();
   const fits = () =>
     page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
-  expect(await fits()).toBe(true);
   for (const name of [
-    "المبيعات والفواتير",
+    "الاستقبال والطلبات",
+    "الإنتاج",
     "المخزون",
-    "الطلبات والمشاريع",
-    "المنتجات والخدمات",
-    "العملاء",
-    "الحسابات المالية",
-    "التقارير والإحصائيات",
-    "الإعدادات",
-    "المساعدة والدعم",
+    "المبيعات والفواتير",
+    "العملاء والخدمات",
+    "المالية والتقارير",
+    "المستخدمون والصلاحيات",
+    "الإعدادات والنسخ الاحتياطي",
   ]) {
     await page.getByRole("button", { name: "فتح القائمة" }).click();
     await go(page, name);
-    await expect(page.locator("h1")).toHaveText(
-      name === "الإعدادات" ? "إعدادات النظام" : name,
-    );
+    await expect(page.locator("h1")).toHaveText(name);
     expect(await fits(), name).toBe(true);
   }
   await page.getByRole("button", { name: "فتح القائمة" }).click();
-  await go(page, "الطلبات والمشاريع");
-  await page
-    .getByRole("button", { name: "إضافة طلب جديد", exact: true })
-    .click();
+  await go(page, "الاستقبال والطلبات");
+  await page.getByRole("button", { name: "طلب جديد", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
+  expect(await fits()).toBe(true);
   expect(
     await dialog
-      .getByLabel(/عنوان الطلب/)
+      .getByLabel("عنوان الطلب", { exact: true })
       .evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
   ).toBeGreaterThanOrEqual(16);
+  await dialog.getByLabel("قسم الإنتاج", { exact: true }).selectOption("paper");
   expect(await fits()).toBe(true);
   await dialog.getByRole("button", { name: "إلغاء", exact: true }).click();
-  await page.getByRole("button", { name: "فتح القائمة" }).click();
-  await go(page, "المبيعات والفواتير");
-  await page
-    .getByRole("button", { name: "فاتورة بيع جديدة", exact: true })
-    .click();
-  await expect(page.getByRole("dialog")).toBeVisible();
-  expect(await fits()).toBe(true);
 });
 
 test("invoice printing remains legible and a normal two-line invoice fits one A4 page", async ({

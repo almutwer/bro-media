@@ -1,3 +1,5 @@
+import { authenticatedFetch } from "./auth-helper.js";
+const authorizedFetch = authenticatedFetch();
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtemp, rm, readFile, readdir } from "node:fs/promises";
@@ -20,7 +22,7 @@ test("Electron-style imports start an explicit server and preserve data across c
       seedDemo: false,
       dev: false,
     });
-    const response = await fetch(instance.url, {
+    const response = await authorizedFetch(instance.url, {
       headers: { connection: "close" },
     });
     assert.equal(response.status, 200);
@@ -33,12 +35,13 @@ test("Electron-style imports start an explicit server and preserve data across c
       "utf8",
     );
     assert.equal(await response.text(), expected);
-    let data = await fetch(instance.url + "/api/data", {
+    await authorizedFetch.login(instance.url);
+    let data = await authorizedFetch(instance.url + "/api/data", {
       headers: { connection: "close" },
     }).then((r) => r.json());
     assert.equal(data.orders.length, 0);
     assert.equal(data.settings.demo, "false");
-    const created = await fetch(instance.url + "/api/customers", {
+    const created = await authorizedFetch(instance.url + "/api/customers", {
       method: "POST",
       headers: { "Content-Type": "application/json", connection: "close" },
       body: JSON.stringify({ name: "عميل سطح المكتب" }),
@@ -56,7 +59,7 @@ test("Electron-style imports start an explicit server and preserve data across c
       seedDemo: false,
       dev: false,
     });
-    data = await fetch(instance.url + "/api/data", {
+    data = await authorizedFetch(instance.url + "/api/data", {
       headers: { connection: "close" },
     }).then((r) => r.json());
     assert.equal(data.customers.length, 1);

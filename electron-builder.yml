@@ -12,6 +12,8 @@ files:
   - desktop/**/*
   - server.js
   - commerce.js
+  - auth.js
+  - workflow.js
   - package.json
   - "!desktop/**/*.test.*"
 win:

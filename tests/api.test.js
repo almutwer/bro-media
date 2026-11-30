@@ -1,3 +1,5 @@
+import { authenticatedFetch } from "./auth-helper.js";
+const authorizedFetch = authenticatedFetch();
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -29,6 +31,7 @@ async function start(seed = "false") {
       }
     });
   });
+  await authorizedFetch.login(base);
 }
 async function stop() {
   if (!child || child.exitCode !== null) return;
@@ -38,14 +41,14 @@ async function stop() {
   });
 }
 async function call(url, body, method = "POST") {
-  const response = await fetch(base + "/api/" + url, {
+  const response = await authorizedFetch(base + "/api/" + url, {
     method,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
   return { status: response.status, body: await response.json() };
 }
-const data = () => fetch(base + "/api/data").then((r) => r.json());
+const data = () => authorizedFetch(base + "/api/data").then((r) => r.json());
 before(async () => {
   directory = await mkdtemp(path.join(tmpdir(), "bromedia-test-"));
   await start();
@@ -201,7 +204,7 @@ test("complete local workflow, validation, backups and persistence", async (t) =
   await t.test(
     "serves a consistent and restorable SQLite snapshot",
     async () => {
-      const r = await fetch(base + "/api/backup");
+      const r = await authorizedFetch(base + "/api/backup");
       assert.equal(r.status, 200);
       assert.match(r.headers.get("content-disposition"), /bromedia-backup/);
       const backup = path.join(directory, "test-backup.sqlite");
@@ -219,10 +222,12 @@ test("complete local workflow, validation, backups and persistence", async (t) =
     },
   );
   await t.test("provides LAN discovery and JSON API errors", async () => {
-    const n = await fetch(base + "/api/network").then((r) => r.json());
+    const n = await authorizedFetch(base + "/api/network").then((r) =>
+      r.json(),
+    );
     assert.equal(n.port, 3099);
     assert.ok(Array.isArray(n.addresses));
-    const r = await fetch(base + "/api/missing");
+    const r = await authorizedFetch(base + "/api/missing");
     assert.equal(r.status, 404);
     assert.ok((await r.json()).error);
   });

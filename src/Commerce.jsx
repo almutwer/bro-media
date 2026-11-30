@@ -63,6 +63,8 @@ function useOverlay(onClose) {
     const el = ref.current;
     el?.querySelector("input,select,button")?.focus();
     const key = (e) => {
+      const dialogs = document.querySelectorAll('[role="dialog"]');
+      if (dialogs[dialogs.length - 1] !== el) return;
       if (e.key === "Escape") {
         e.stopPropagation();
         callback.current();
@@ -93,7 +95,7 @@ function useOverlay(onClose) {
   }, []);
   return ref;
 }
-function Dialog({
+export function Dialog({
   title,
   subtitle,
   close,
@@ -842,7 +844,10 @@ function InvoicePreview({ invoice, request, notify, close }) {
       const form = Object.fromEntries(new FormData(e.currentTarget));
       await request(
         `invoices/${invoice.id}${action === "void" ? "/void" : ""}`,
-        form,
+        {
+          ...form,
+          ...(invoice.order_id ? { order_version: invoice.order_version } : {}),
+        },
         action === "void" ? "POST" : "PATCH",
       );
       notify(
@@ -901,16 +906,23 @@ function InvoicePreview({ invoice, request, notify, close }) {
                 <Wallet size={16} />
                 تحديث المدفوع
               </button>
-              <button
-                className="outline danger-text"
-                onClick={() => {
-                  setAction(action === "void" ? null : "void");
-                  setError("");
-                }}
-              >
-                <RotateCcw size={15} />
-                إلغاء الفاتورة
-              </button>
+              {!invoice.order_id && (
+                <button
+                  className="outline danger-text"
+                  onClick={() => {
+                    setAction(action === "void" ? null : "void");
+                    setError("");
+                  }}
+                >
+                  <RotateCcw size={15} />
+                  إلغاء الفاتورة
+                </button>
+              )}
+              {invoice.order_id && (
+                <span>
+                  مرتبطة بالطلب #{invoice.order_id} — الإلغاء من الاستقبال
+                </span>
+              )}
             </>
           )}
           <button className="primary" onClick={print}>

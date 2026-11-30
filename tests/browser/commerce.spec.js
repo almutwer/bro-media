@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures.js";
 const go = (page, name) =>
   page.locator(".sidebar").getByRole("button", { name, exact: true }).click();
 
@@ -26,6 +26,9 @@ test("stock, branded invoices, payments, printing and voiding are connected", as
   await page.goto("/");
   await expect(page.locator(".official-logo")).toBeVisible();
   await go(page, "المخزون");
+  await page
+    .getByRole("button", { name: "أصناف البيع الجاهزة", exact: true })
+    .click();
   await page
     .getByRole("button", { name: "إضافة صنف للمخزون", exact: true })
     .click();
@@ -92,6 +95,9 @@ test("stock, branded invoices, payments, printing and voiding are connected", as
     .getByRole("button", { name: "العودة للمبيعات", exact: true })
     .click();
   await go(page, "المخزون");
+  await page
+    .getByRole("button", { name: "أصناف البيع الجاهزة", exact: true })
+    .click();
   await expect(row.locator(".stock-quantity")).toHaveText("10");
   await expect(row).toContainText("مخزون منخفض");
   await page.getByRole("button", { name: "سجل الحركات", exact: true }).click();
@@ -131,6 +137,9 @@ test("stock, branded invoices, payments, printing and voiding are connected", as
     .getByRole("button", { name: "العودة للمبيعات", exact: true })
     .click();
   await go(page, "المخزون");
+  await page
+    .getByRole("button", { name: "أصناف البيع الجاهزة", exact: true })
+    .click();
   await expect(row.locator(".stock-quantity")).toHaveText("12.5");
   expect(errors).toEqual([]);
 });
@@ -190,6 +199,9 @@ test("sales and inventory forms fit a phone and handle insufficient stock", asyn
   await dialog.getByRole("button", { name: "إلغاء", exact: true }).click();
   await page.getByRole("button", { name: "فتح القائمة" }).click();
   await go(page, "المخزون");
+  await page
+    .getByRole("button", { name: "أصناف البيع الجاهزة", exact: true })
+    .click();
   await expect(page.locator("h1")).toHaveText("المخزون");
   expect(
     await page.evaluate(

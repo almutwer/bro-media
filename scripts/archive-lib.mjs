@@ -12,6 +12,8 @@ const files = [
   "playwright.config.js",
   "server.js",
   "commerce.js",
+  "auth.js",
+  "workflow.js",
   "README.md",
   "ELECTRON-SETUP.md",
   "BUILD-WINDOWS.cmd",

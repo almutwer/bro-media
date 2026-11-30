@@ -1,5 +1,7 @@
 import express from "express";
 import { setupCommerce } from "./commerce.js";
+import { setupAuth } from "./auth.js";
+import { setupWorkflow } from "./workflow.js";
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync, unlink } from "node:fs";
 import { randomUUID } from "node:crypto";
@@ -15,7 +17,7 @@ export async function startServer(options = {}) {
   if (!Number.isInteger(port) || port < 0 || port > 65535)
     throw new Error("Invalid server port");
   const host = options.host ?? process.env.HOST ?? "0.0.0.0";
-  const seedDemo = options.seedDemo ?? process.env.SEED_DEMO !== "false";
+  const seedDemo = options.seedDemo ?? process.env.SEED_DEMO === "true";
   let vite;
   const dataDir = path.resolve(
     options.dataDir ?? process.env.DATA_DIR ?? "data",
@@ -180,6 +182,7 @@ CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
     res.set("Cache-Control", "no-store");
     next();
   });
+  const auth = setupAuth(db, app, dataDir);
   const allOrders = () =>
     db
       .prepare(
@@ -237,7 +240,14 @@ CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
     "مكتمل",
     "ملغي",
   ];
-  const commerce = setupCommerce(db, app, { required, number, date, today });
+  const commerce = setupCommerce(db, app, {
+    required,
+    number,
+    date,
+    today,
+    audit: auth.audit,
+  });
+  setupWorkflow(db, app, { required, number, date, today, ...auth });
 
   app.post("/api/customers", (req, res, next) => {
     try {
@@ -326,6 +336,18 @@ CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
         .prepare("SELECT * FROM orders WHERE id=?")
         .get(Number(req.params.id));
       if (!o) return res.status(404).json({ error: "الطلب غير موجود" });
+      if (
+        o.kind !== "legacy" ||
+        db
+          .prepare("SELECT id FROM order_events WHERE order_id=? LIMIT 1")
+          .get(o.id) ||
+        db.prepare("SELECT id FROM invoices WHERE order_id=? LIMIT 1").get(o.id)
+      )
+        throw new Error("استخدم إجراءات أمر التشغيل والتحصيل المرتبطة به");
+      if (req.user.role !== "admin" && req.body.status !== undefined)
+        return res
+          .status(403)
+          .json({ error: "تغيير حالة الطلب القديم للمدير فقط" });
       const status = req.body.status ?? o.status;
       if (!statuses.includes(status)) throw new Error("حالة الطلب غير صحيحة");
       const paid =
@@ -410,16 +432,48 @@ CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
   );
   app.use((err, req, res, next) => {
     console.error(err.message);
-    res.status(400).json({
-      error: err.message.startsWith("FOREIGN")
-        ? "هذا السجل مرتبط ببيانات أخرى"
-        : err.message,
+    res.status(err.status || 400).json({
+      error: err.message.includes("UNIQUE constraint")
+        ? "الرمز أو اسم الدخول مستخدم بالفعل"
+        : err.message.startsWith("FOREIGN")
+          ? "هذا السجل مرتبط ببيانات أخرى"
+          : err.message,
     });
+  });
+  // Development middleware must never expose the live SQLite DB or setup secret.
+  app.use((req, res, next) => {
+    let pathname;
+    try {
+      pathname = decodeURIComponent(req.path);
+    } catch {
+      return res.sendStatus(400);
+    }
+    if (
+      /\.sqlite(?:-(?:wal|shm))?(?:$|[/?])|(?:^|\/)setup-token\.txt$/i.test(
+        pathname,
+      )
+    )
+      return res.sendStatus(403);
+    next();
   });
   if (options.dev ?? process.argv.includes("--dev")) {
     const { createServer } = await import("vite");
     vite = await createServer({
-      server: { middlewareMode: true, allowedHosts: true },
+      server: {
+        middlewareMode: true,
+        allowedHosts: true,
+        fs: {
+          deny: [
+            ".env",
+            ".env.*",
+            "**/*.{crt,pem}",
+            "**/.git/**",
+            "**/*.sqlite*",
+            "**/setup-token.txt",
+            "**/.arena/**",
+          ],
+        },
+      },
       appType: "spa",
     });
     app.use(vite.middlewares);

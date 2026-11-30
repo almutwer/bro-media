@@ -1,3 +1,5 @@
+import { authenticatedFetch } from "./auth-helper.js";
+const authorizedFetch = authenticatedFetch();
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -7,9 +9,9 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 let dir, server;
 const base = "http://127.0.0.1:3098";
-const read = () => fetch(base + "/api/data").then((r) => r.json());
+const read = () => authorizedFetch(base + "/api/data").then((r) => r.json());
 async function call(url, body, method = "POST") {
-  const r = await fetch(base + "/api/" + url, {
+  const r = await authorizedFetch(base + "/api/" + url, {
     method,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
@@ -34,6 +36,7 @@ async function start() {
       }
     });
   });
+  await authorizedFetch.login(base);
 }
 async function stop() {
   if (server?.exitCode === null)
@@ -380,7 +383,7 @@ test("sales, inventory and safe migration workflow", async (t) => {
   await t.test(
     "backup and restarts preserve invoice snapshots and the movement ledger",
     async () => {
-      const r = await fetch(base + "/api/backup");
+      const r = await authorizedFetch(base + "/api/backup");
       assert.equal(r.status, 200);
       const file = path.join(dir, "backup.sqlite");
       await writeFile(file, Buffer.from(await r.arrayBuffer()));

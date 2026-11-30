@@ -1,6 +1,10 @@
 // Local sales and inventory. All stock-changing operations use a single SQLite
 // write transaction: an invoice and its movements either all commit or none do.
-export function setupCommerce(db, app, { required, number, date, today }) {
+export function setupCommerce(
+  db,
+  app,
+  { required, number, date, today, audit },
+) {
   const columns = new Set(
     db
       .prepare("PRAGMA table_info(products)")
@@ -54,6 +58,18 @@ export function setupCommerce(db, app, { required, number, date, today }) {
     CREATE INDEX IF NOT EXISTS stock_movements_product ON stock_movements(product_id,id);
     CREATE INDEX IF NOT EXISTS invoice_items_invoice ON invoice_items(invoice_id);
   `);
+  if (
+    !db
+      .prepare("PRAGMA table_info(invoices)")
+      .all()
+      .some((c) => c.name === "order_id")
+  )
+    db.exec(
+      "ALTER TABLE invoices ADD COLUMN order_id INTEGER REFERENCES orders(id)",
+    );
+  db.exec(
+    "CREATE UNIQUE INDEX IF NOT EXISTS invoice_order_active ON invoices(order_id) WHERE order_id IS NOT NULL AND status='issued'",
+  );
   const defaults = {
     tagline: "برو ميديا للدعاية والإعلان",
     address: "",
@@ -121,7 +137,9 @@ export function setupCommerce(db, app, { required, number, date, today }) {
   };
   const invoices = () =>
     db
-      .prepare("SELECT * FROM invoices ORDER BY id DESC")
+      .prepare(
+        "SELECT i.*,o.version order_version FROM invoices i LEFT JOIN orders o ON o.id=i.order_id ORDER BY i.id DESC",
+      )
       .all()
       .map((i) => ({
         ...i,
@@ -231,7 +249,38 @@ export function setupCommerce(db, app, { required, number, date, today }) {
     "/api/invoices",
     route((req, res) => {
       const id = transaction(() => {
-        const b = req.body;
+        let b = req.body;
+        let linkedOrder = null;
+        if (b.order_id) {
+          linkedOrder = db
+            .prepare("SELECT * FROM orders WHERE id=?")
+            .get(number(b.order_id, "الطلب", 1));
+          if (!linkedOrder || linkedOrder.status === "ملغي")
+            throw new Error("الطلب غير موجود أو ملغى");
+          const existing = db
+            .prepare(
+              "SELECT id FROM invoices WHERE order_id=? AND status='issued'",
+            )
+            .get(linkedOrder.id);
+          if (existing) return existing.id;
+          if (product(linkedOrder.product_id).stock_tracked)
+            throw new Error("لا تربط طلب خدمة بصنف مخزني؛ راجع الصنف أولًا");
+          b = {
+            ...b,
+            customer_id: linkedOrder.customer_id,
+            date: today(),
+            discount: 0,
+            paid: linkedOrder.paid,
+            notes: `طلب تشغيل #${linkedOrder.id} — ${linkedOrder.title}`,
+            items: [
+              {
+                product_id: linkedOrder.product_id,
+                quantity: 1,
+                price: linkedOrder.total,
+              },
+            ],
+          };
+        }
         const key = optional(b.request_id);
         if (key) {
           const existing = db
@@ -305,6 +354,11 @@ export function setupCommerce(db, app, { required, number, date, today }) {
           invoiceNumber,
           id,
         );
+        if (linkedOrder)
+          db.prepare("UPDATE invoices SET order_id=? WHERE id=?").run(
+            linkedOrder.id,
+            id,
+          );
         const insert = db.prepare(
           "INSERT INTO invoice_items(invoice_id,product_id,name,unit,quantity,price,cost,total,stock_tracked) VALUES(?,?,?,?,?,?,?,?,?)",
         );
@@ -313,8 +367,8 @@ export function setupCommerce(db, app, { required, number, date, today }) {
           insert.run(
             id,
             p.id,
-            p.name,
-            p.unit,
+            linkedOrder ? linkedOrder.title : p.name,
+            linkedOrder ? "طلب" : p.unit,
             qty,
             price / 100,
             p.cost,
@@ -324,6 +378,9 @@ export function setupCommerce(db, app, { required, number, date, today }) {
           if (p.stock_tracked)
             movement(p, -qty, "sale", `فاتورة بيع ${invoiceNumber}`, day, id);
         }
+        audit?.(req, "invoice", "invoices", id, {
+          order_id: linkedOrder?.id ?? null,
+        });
         return id;
       });
       res.status(201).json({ id });
@@ -339,9 +396,28 @@ export function setupCommerce(db, app, { required, number, date, today }) {
         if (!i) throw new Error("الفاتورة غير موجودة");
         if (i.status === "void")
           throw new Error("الفاتورة ملغاة ولا يمكن تعديلها");
+        if (i.order_id) {
+          const order = db
+            .prepare("SELECT * FROM orders WHERE id=?")
+            .get(i.order_id);
+          if (
+            Number(req.body.order_version) !== order.version ||
+            req.body.order_version === undefined
+          )
+            throw Object.assign(
+              new Error("تغير الطلب المرتبط؛ حدّث الصفحة قبل تعديل المدفوع"),
+              { status: 409 },
+            );
+          if (order.status === "ملغي") throw new Error("الطلب ملغى");
+        }
         const paid = cents(req.body.paid) / 100;
         if (paid > i.total) throw new Error("المدفوع أكبر من إجمالي الفاتورة");
         db.prepare("UPDATE invoices SET paid=? WHERE id=?").run(paid, i.id);
+        if (i.order_id)
+          db.prepare(
+            "UPDATE orders SET paid=?,version=version+1 WHERE id=?",
+          ).run(paid, i.order_id);
+        audit?.(req, "payment", "invoices", i.id, { paid });
       });
       res.json({ ok: true });
     }),
@@ -354,6 +430,10 @@ export function setupCommerce(db, app, { required, number, date, today }) {
           .prepare("SELECT * FROM invoices WHERE id=?")
           .get(number(req.params.id, "الفاتورة", 1));
         if (!i) throw new Error("الفاتورة غير موجودة");
+        if (i.order_id)
+          throw new Error(
+            "ألغِ الطلب المرتبط من الاستقبال؛ استهلاك الخامات لا يُعكس تلقائيًا",
+          );
         if (i.status === "void") throw new Error("الفاتورة ملغاة بالفعل");
         if (i.paid > 0)
           throw new Error(
