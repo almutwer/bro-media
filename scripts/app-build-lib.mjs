@@ -104,11 +104,7 @@ export async function validateWindowsApplication(directory) {
     "desktop/network.css",
     "desktop/assets/network-arabic.woff2",
     "server.js",
-    "commerce.js",
     "auth.js",
-    "employees.js",
-    "modules.js",
-    "workflow.js",
     "dist/index.html",
     "node_modules/express/package.json",
   ])

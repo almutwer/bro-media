@@ -27,12 +27,11 @@ export default defineConfig({
   },
   webServer: {
     command: "npm start",
-    url: "http://127.0.0.1:3100/api/data",
+    url: "http://127.0.0.1:3100/api/desktop-health",
     reuseExistingServer: false,
     env: {
       PORT: "3100",
       DATA_DIR: mkdtempSync(path.join(tmpdir(), "bromedia-browser-")),
-      SEED_DEMO: "true",
     },
   },
 });

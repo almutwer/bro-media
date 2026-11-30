@@ -11,11 +11,7 @@ files:
   - dist/**/*
   - desktop/**/*
   - server.js
-  - commerce.js
   - auth.js
-  - employees.js
-  - modules.js
-  - workflow.js
   - package.json
   - "!desktop/**/*.test.*"
 win:

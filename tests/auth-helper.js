@@ -9,23 +9,27 @@ export function authenticatedFetch() {
   const request = (url, options = {}) =>
     fetch(url, {
       ...options,
-      headers: { ...options.headers, ...(cookie ? { cookie } : {}) },
+      headers: {
+        connection: "close",
+        ...options.headers,
+        ...(cookie ? { cookie } : {}),
+      },
     });
   request.login = async (base) => {
-    const status = await fetch(base + "/api/auth/session").then((r) =>
-      r.json(),
-    );
+    const status = await fetch(base + "/api/auth/session", {
+      headers: { connection: "close" },
+    }).then((r) => r.json());
     if (status.setup) {
       const r = await fetch(base + "/api/auth/setup", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", connection: "close" },
         body: JSON.stringify(testAdmin),
       });
       if (!r.ok) throw new Error(await r.text());
     }
     const r = await fetch(base + "/api/auth/login", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", connection: "close" },
       body: JSON.stringify(testAdmin),
     });
     if (!r.ok) throw new Error(await r.text());

@@ -33,11 +33,7 @@ test("pharmacy package.json build configuration is copied with only documented a
     "desktop/**/*",
     "dist/**/*",
     "server.js",
-    "commerce.js",
     "auth.js",
-    "employees.js",
-    "modules.js",
-    "workflow.js",
     "package.json",
     ...reference.build.files.slice(4, 7),
     "!desktop/**/*.test.*",
@@ -77,14 +73,7 @@ test("electron-builder discovers package.json directly and validates both refere
   assert.equal(cfg.nsis.deleteAppDataOnUninstall, false);
   assert.equal(cfg.extends, undefined);
   const filters = cfg.files.flatMap((item) => item.filter || item);
-  for (const file of [
-    "employees.js",
-    "modules.js",
-    "workflow.js",
-    "server.js",
-    "dist/**/*",
-    "desktop/**/*",
-  ])
+  for (const file of ["server.js", "dist/**/*", "desktop/**/*"])
     assert.ok(filters.includes(file), file);
 });
 

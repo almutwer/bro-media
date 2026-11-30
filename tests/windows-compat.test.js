@@ -75,14 +75,7 @@ test("Windows compatibility profile is opt-in, valid, and retains runtime files 
   const filters = compat.files.flatMap((item) =>
     typeof item === "string" ? [item] : item.filter,
   );
-  for (const file of [
-    "server.js",
-    "commerce.js",
-    "auth.js",
-    "workflow.js",
-    "dist/**/*",
-    "desktop/**/*",
-  ])
+  for (const file of ["server.js", "auth.js", "dist/**/*", "desktop/**/*"])
     assert.ok(filters.includes(file), file);
   const pkg = JSON.parse(await readFile("package.json", "utf8"));
   assert.match(

@@ -1,4 +1,3 @@
-import { modulesForRole } from "./modules.js";
 import {
   randomBytes,
   scrypt as scryptCallback,
@@ -27,7 +26,6 @@ export function setupAuth(db, app, dataDir) {
     name: u.name,
     role: u.role,
     active: u.active,
-    modules: modulesForRole(u.role),
   });
   const audit = (req, action, entity, id, details = {}) =>
     db
@@ -197,23 +195,7 @@ export function setupAuth(db, app, dataDir) {
   );
   app.use("/api", (req, res, next) => {
     if (!req.user) return res.status(401).json({ error: "يرجى تسجيل الدخول" });
-    const p = req.path;
-    const role = req.user.role;
-    if (p.startsWith("/auth/")) return next();
-    if (p === "/modules" && req.method === "GET") return next();
-    if (p === "/hr" || p.startsWith("/hr/")) return next(); // HR handlers enforce admin or the linked employee.
-    if (p.startsWith("/workflow")) return next(); // Each workflow operation enforces queue and ownership below.
-    if (role === "admin") return next();
-    if (
-      role === "reception" &&
-      ((req.method === "GET" && p === "/data") ||
-        (req.method === "POST" &&
-          ["/customers", "/expenses", "/invoices"].includes(p)) ||
-        (req.method === "PATCH" && /^\/invoices\/\d+$/.test(p)) ||
-        (req.method === "POST" && /^\/invoices\/\d+\/void$/.test(p)))
-    )
-      return next();
-    return res.status(403).json({ error: "ليس لديك صلاحية لهذه العملية" });
+    next();
   });
   app.post("/api/auth/logout", (req, res) => {
     const token = /(?:^|;\s*)pm_session=([a-f0-9]{64})/.exec(
@@ -248,114 +230,6 @@ export function setupAuth(db, app, dataDir) {
       cookie(req, res, "", 0);
       res.json({ ok: true });
     }),
-  );
-  app.get("/api/modules", (req, res) =>
-    res.json(modulesForRole(req.user.role)),
-  );
-  app.get("/api/users", (req, res) =>
-    res.json(
-      db
-        .prepare("SELECT id,username,name,role,active FROM users ORDER BY id")
-        .all(),
-    ),
-  );
-  app.post(
-    "/api/users",
-    route(async (req, res) => {
-      const b = req.body;
-      const username = credentials(b);
-      if (!roles.includes(b.role)) fail("صلاحية غير صحيحة");
-      const name = String(b.name || "").trim();
-      if (!name || name.length > 100) fail("أدخل اسم الموظف");
-      const hash = await hashPassword(b.password);
-      if (
-        !db
-          .prepare(
-            "SELECT id FROM users WHERE id=? AND role='admin' AND active=1",
-          )
-          .get(req.user.id)
-      )
-        fail("انتهت صلاحية المدير", 403);
-      const r = db
-        .prepare(
-          "INSERT INTO users(username,name,role,password_hash,created_at) VALUES(?,?,?,?,?)",
-        )
-        .run(username, name, b.role, hash, new Date().toISOString());
-      audit(req, "create", "users", Number(r.lastInsertRowid), {
-        role: b.role,
-      });
-      res.status(201).json({ id: Number(r.lastInsertRowid) });
-    }),
-  );
-  app.patch(
-    "/api/users/:id",
-    route(async (req, res) => {
-      const id = Number(req.params.id),
-        b = req.body;
-      if (id === req.user.id) fail("لا تعدّل صلاحيات حسابك أو تعطّله من هنا");
-      const u = db.prepare("SELECT * FROM users WHERE id=?").get(id);
-      if (!u) fail("المستخدم غير موجود", 404);
-      const role = b.role ?? u.role,
-        active = b.active === undefined ? u.active : Number(b.active);
-      if (!roles.includes(role) || ![0, 1].includes(active))
-        fail("بيانات الصلاحيات غير صحيحة");
-      if (
-        u.role === "admin" &&
-        u.active &&
-        (role !== "admin" || !active) &&
-        db
-          .prepare(
-            "SELECT count(*) n FROM users WHERE role='admin' AND active=1",
-          )
-          .get().n <= 1
-      )
-        fail("لا يمكن تعطيل آخر مدير");
-      let hash = u.password_hash;
-      if (b.password) {
-        credentials({ username: u.username, password: b.password });
-        hash = await hashPassword(b.password);
-      }
-      if (
-        !db
-          .prepare(
-            "SELECT id FROM users WHERE id=? AND role='admin' AND active=1",
-          )
-          .get(req.user.id)
-      )
-        fail("انتهت صلاحية المدير", 403);
-      const current = db.prepare("SELECT * FROM users WHERE id=?").get(id);
-      if (
-        current.role === "admin" &&
-        current.active &&
-        (role !== "admin" || !active) &&
-        db
-          .prepare(
-            "SELECT count(*) n FROM users WHERE role='admin' AND active=1",
-          )
-          .get().n <= 1
-      )
-        fail("لا يمكن تعطيل آخر مدير");
-      db.prepare(
-        "UPDATE users SET role=?,active=?,password_hash=? WHERE id=?",
-      ).run(
-        b.role ?? current.role,
-        b.active === undefined ? current.active : active,
-        b.password ? hash : current.password_hash,
-        id,
-      );
-      db.prepare("DELETE FROM sessions WHERE user_id=?").run(id);
-      audit(req, "update", "users", id, { role, active });
-      res.json({ ok: true });
-    }),
-  );
-  app.get("/api/audit", (req, res) =>
-    res.json(
-      db
-        .prepare(
-          "SELECT a.*,u.name user_name FROM audit_log a LEFT JOIN users u ON u.id=a.user_id ORDER BY a.id DESC LIMIT 500",
-        )
-        .all(),
-    ),
   );
   return { audit, fail };
 }

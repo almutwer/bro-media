@@ -237,7 +237,7 @@ test("standalone binds loopback on an OS-selected port; server mode preserves a 
     assert.equal(captured.host, "0.0.0.0");
   }));
 
-test("real SQLite server supplies a data-free health marker while business APIs remain protected; remote client shares the same origin", async () =>
+test("real SQLite server supplies a data-free health marker while the dashboard remains protected; remote client shares the same origin", async () =>
   temporary(async (root) => {
     const server = await startServer({
       dataDir: root,
@@ -254,7 +254,7 @@ test("real SQLite server supplies a data-free health marker while business APIs 
         protocol: 1,
       });
       assert.equal(marker.headers.get("cache-control"), "no-store");
-      assert.equal((await fetch(server.url + "/api/customers")).status, 401);
+      assert.equal((await fetch(server.url + "/api/dashboard")).status, 401);
       const client = await connectDesktop({
         config: config("client", { serverURL: server.url }),
         userData: path.join(root, "client"),

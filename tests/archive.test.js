@@ -34,10 +34,9 @@ test("source ZIP contains the complete desktop project and verifies every file w
       "dist/index.html",
       "server.js",
       "auth.js",
-      "employees.js",
-      "modules.js",
-      "workflow.js",
-      "src/Operations.jsx",
+      "src/App.jsx",
+      "src/Dashboard.jsx",
+      "src/app.css",
       "package-lock.json",
       "tests/fixtures/pharmacy-packaging.json",
       "tests/pharmacy-packaging.test.js",
@@ -46,6 +45,16 @@ test("source ZIP contains the complete desktop project and verifies every file w
     ]) {
       assert.ok(manifest.files[file], file);
     }
+    for (const removed of [
+      "commerce.js",
+      "workflow.js",
+      "employees.js",
+      "modules.js",
+      "src/Operations.jsx",
+      "src/Commerce.jsx",
+      "src/Employees.jsx",
+    ])
+      assert.equal(manifest.files[removed], undefined, removed);
     assert.equal(manifest.files["electron-builder.yml"], undefined);
     assert.equal(manifest.files["scripts/build-desktop.mjs"], undefined);
     assert.ok(

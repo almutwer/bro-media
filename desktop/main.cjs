@@ -36,38 +36,6 @@ let backend;
 let quitting = false;
 const root = path.join(__dirname, "..");
 
-async function invoicePDF() {
-  if (!mainWindow || mainWindow.isDestroyed()) return;
-  const contents = mainWindow.webContents;
-  const hasInvoice = await contents.executeJavaScript(
-    'document.fonts.ready.then(() => Boolean(document.querySelector(".invoice-paper")))',
-  );
-  if (!hasInvoice) {
-    await dialog.showMessageBox(mainWindow, {
-      type: "info",
-      title: "حفظ فاتورة PDF",
-      message: "افتح الفاتورة من قسم المبيعات أولًا، ثم اختر حفظ الفاتورة PDF.",
-      buttons: ["حسنًا"],
-    });
-    return;
-  }
-  const result = await dialog.showSaveDialog(mainWindow, {
-    title: "حفظ فاتورة برو ميديا",
-    defaultPath: path.join(
-      app.getPath("documents"),
-      `PRO-MEDIA-Invoice-${new Date().toISOString().slice(0, 10)}.pdf`,
-    ),
-    filters: [{ name: "PDF", extensions: ["pdf"] }],
-  });
-  if (result.canceled || !result.filePath) return;
-  const bytes = await contents.printToPDF({
-    printBackground: true,
-    preferCSSPageSize: true,
-    pageSize: "A4",
-  });
-  await writeFile(result.filePath, bytes);
-}
-
 function action(fn) {
   return () =>
     Promise.resolve()
@@ -89,12 +57,6 @@ function installMenu() {
     {
       label: "ملف",
       submenu: [
-        {
-          label: "حفظ الفاتورة PDF…",
-          accelerator: "CmdOrCtrl+Shift+S",
-          click: action(invoicePDF),
-        },
-        { type: "separator" },
         {
           label: "فتح النظام في المتصفح",
           click: action(() => backend && shell.openExternal(backend.url)),
