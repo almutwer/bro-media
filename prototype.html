@@ -2046,6 +2046,106 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
         color: #5e758c;
         margin: 0 0 9px;
       }
+      .area-column-label {
+        display: none;
+      }
+      .line-editor.area-editor {
+        min-width: 0;
+        display: block;
+      }
+      .area-editor thead {
+        display: none;
+      }
+      .area-editor tbody {
+        display: block;
+      }
+      .area-editor [data-line] {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr 1fr 40px;
+        gap: 10px;
+        padding: 14px 0;
+        border-bottom: 1px solid #dce5ed;
+      }
+      .area-editor td {
+        min-width: 0;
+        border: 0;
+        padding: 0;
+      }
+      .area-editor td:first-child {
+        grid-column: 1/-1;
+      }
+      .area-editor .area-column-label {
+        display: block;
+        font-size: 12px;
+        color: #5e758c;
+        margin-bottom: 8px;
+      }
+      .area-editor [data-area-fields]:not([hidden]) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 12px;
+      }
+      .area-editor [data-area-fields] > .form-hint,
+      .area-editor [data-roll-choice] {
+        grid-column: 1/-1;
+        margin: 0;
+      }
+      .area-editor [data-roll-choice]:not([hidden]) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 12px;
+        align-items: start;
+      }
+      .area-editor [data-roll-result] {
+        grid-column: 2;
+        grid-row: 1/3;
+      }
+      .area-editor [data-roll-choice] > .form-hint {
+        grid-column: 1;
+        margin: 0;
+      }
+      .area-editor [data-roll-result] .roll-plan-summary {
+        margin: 0;
+      }
+      @media (max-width: 640px) {
+        .area-editor [data-line] {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .area-editor [data-area-fields]:not([hidden]),
+        .area-editor [data-roll-choice]:not([hidden]) {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .area-editor [data-roll-result] {
+          grid-column: 1;
+          grid-row: auto;
+        }
+        .area-editor [data-area-fields] > .form-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      .banner-diagram {
+        display: block;
+        width: 100%;
+        max-width: 260px;
+        height: 170px;
+        margin: 8px auto;
+      }
+      .roll-plan-summary {
+        background: #eef8f7;
+        border: 1px solid #cce5e3;
+        border-radius: 8px;
+        padding: 10px;
+        margin: 10px 0;
+        font-size: 12px;
+        overflow-wrap: anywhere;
+      }
+      .roll-plan-summary p {
+        margin: 6px 0;
+      }
+      [data-roll-choice] label {
+        display: grid;
+        gap: 8px;
+      }
       .area-pricing-toggle {
         display: flex;
         align-items: center;
@@ -3191,11 +3291,144 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           if (!body || !/^[0-9]+$/.test(String(body.copies).trim()))
             fail("عدد النسخ يجب أن يكون عددًا صحيحًا موجبًا");
           return checkedArea({
-            widthMilli: decimal(body.width, 3, "العرض بالمتر", 1000, false),
-            lengthMilli: decimal(body.length, 3, "الطول بالمتر", 1000, false),
+            widthMilli: decimal(
+              body.width,
+              3,
+              "الضلع الأول بالمتر",
+              1000,
+              false,
+            ),
+            lengthMilli: decimal(
+              body.length,
+              3,
+              "الضلع الثاني بالمتر",
+              1000,
+              false,
+            ),
             copies: Number(String(body.copies).trim()),
           });
         }
+        // Roll planning uses two interchangeable sides, uniform orientation per line,
+        // identical copies in rows, no joining/nesting between different order lines.
+        function rollWidthMicro(material) {
+          const d = material.dimensions;
+          if (!d || !Number.isSafeInteger(d.widthMilli) || d.widthMilli <= 0)
+            return 0;
+          return d.widthMilli * ({ mm: 1, cm: 10, m: 1000 }[d.unit] || 0);
+        }
+        function rollLayout(area, width, rotated) {
+          checkedArea(area);
+          if (
+            !Number.isSafeInteger(width) ||
+            width <= 0 ||
+            width > 100000000000
+          )
+            fail("عرض الرول غير صحيح");
+          const across = (rotated ? area.lengthMilli : area.widthMilli) * 1000;
+          const along = (rotated ? area.widthMilli : area.lengthMilli) * 1000;
+          const perRow = Math.min(area.copies, Math.floor(width / across));
+          if (!perRow) return null;
+          const rows = Math.ceil(area.copies / perRow),
+            linearMicro = rows * along;
+          if (linearMicro > 1000000000000) return null;
+          return {
+            rotated,
+            acrossMicro: across,
+            alongMicro: along,
+            perRow,
+            rows,
+            linearMicro,
+          };
+        }
+        function checkedRollPlan(plan, area) {
+          if (
+            !plan ||
+            !area ||
+            plan.version !== 1 ||
+            !Number.isSafeInteger(plan.materialId) ||
+            plan.materialId <= 0 ||
+            typeof plan.rotated !== "boolean" ||
+            plan.unit !== "متر طولي"
+          )
+            fail("خطة رول الطلب غير صحيحة");
+          const layout = rollLayout(area, plan.rollWidthMicro, plan.rotated);
+          if (
+            !layout ||
+            Object.entries(layout).some(([key, value]) => plan[key] !== value)
+          )
+            fail("خطة الرول لا تطابق المقاسات أو عدد النسخ");
+          return {
+            version: 1,
+            materialId: plan.materialId,
+            code: text(plan.code, "كود الرول", 40),
+            name: text(plan.name, "اسم الرول", 120),
+            unit: plan.unit,
+            family: text(plan.family, "نوع خامة الرول", 120),
+            rollWidthMicro: plan.rollWidthMicro,
+            ...layout,
+          };
+        }
+        function rollWaste(area, plan) {
+          return (
+            BigInt(plan.rollWidthMicro) * BigInt(plan.linearMicro) -
+            areaMicro(area) * 1000000n
+          );
+        }
+        function chooseRoll(area, family, materials, balances) {
+          checkedArea(area);
+          family = text(family, "نوع الخامة", 120);
+          let best = null;
+          for (const material of materials) {
+            if (
+              !material.active ||
+              material.rollFamily !== family ||
+              material.unit !== "متر طولي"
+            )
+              continue;
+            const width = rollWidthMicro(material);
+            if (!width) continue;
+            for (const rotated of [false, true]) {
+              const layout = rollLayout(area, width, rotated);
+              if (
+                !layout ||
+                layout.linearMicro > (balances.get(material.id) || 0)
+              )
+                continue;
+              const plan = checkedRollPlan(
+                {
+                  version: 1,
+                  materialId: material.id,
+                  code: material.code,
+                  name: material.name,
+                  unit: material.unit,
+                  family,
+                  rollWidthMicro: width,
+                  ...layout,
+                },
+                area,
+              );
+              const waste = rollWaste(area, plan),
+                oldWaste = best ? rollWaste(area, best) : null;
+              if (
+                !best ||
+                waste < oldWaste ||
+                (waste === oldWaste &&
+                  (plan.linearMicro < best.linearMicro ||
+                    (plan.linearMicro === best.linearMicro &&
+                      (width < best.rollWidthMicro ||
+                        (width === best.rollWidthMicro &&
+                          plan.materialId < best.materialId)))))
+              )
+                best = plan;
+            }
+          }
+          if (!best)
+            fail(
+              "لا يوجد رول من هذا النوع يتسع للمقاسين وبرصيد كافٍ. راجع عروض الرولات وأرصدتها؛ لا يتم تقسيم اللافتة أو توصيلها تلقائيًا.",
+            );
+          return best;
+        }
+
         function normalizeItems(items) {
           if (!Array.isArray(items) || items.length < 1 || items.length > 50)
             fail("أضف من بند واحد إلى 50 بندًا");
@@ -3211,6 +3444,9 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
               fail("وحدة بيع الطباعة بالمقاس يجب أن تكون متر مربع");
             return {
               ...(area ? { area } : {}),
+              ...(item.rollPlan !== undefined
+                ? { rollPlan: checkedRollPlan(item.rollPlan, area) }
+                : {}),
               ...(item.catalog !== undefined
                 ? { catalog: checkedCatalogLink(item.catalog) }
                 : {}),
@@ -3484,6 +3720,8 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
                     item.qtyMilli === areaQtyMilli(item.area),
                 );
               }
+              if (item.rollPlan !== undefined)
+                checkedRollPlan(item.rollPlan, item.area);
               text(item.description, "وصف البند", 300);
               text(item.unit, "وحدة القياس", 30);
               ok(
@@ -3641,8 +3879,21 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
             unit: text(body.unit, "وحدة استهلاك الخامة", 30),
             dimensions: catalogDimensions(body.dimensions),
             notes: text(body.notes || "", "ملاحظات الخامة", 1000, true),
+            rollFamily: text(
+              body.rollFamily ?? old?.rollFamily ?? "",
+              "نوع خامة الرول",
+              120,
+              true,
+            ),
             updatedAt: now,
           };
+          if (
+            fields.rollFamily &&
+            (fields.unit !== "متر طولي" || !rollWidthMicro(fields))
+          )
+            fail(
+              "الرول المصنف يحتاج وحدة متر طولي وعرضًا محددًا في أبعاد الخامة",
+            );
           if (old) Object.assign(old, fields, { revision: old.revision + 1 });
           else
             store.materials.push({
@@ -3831,6 +4082,13 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           for (const material of store.materials) {
             checkedDimensions(material.dimensions);
             text(material.notes, "ملاحظات الخامة", 1000, true);
+            if (material.rollFamily !== undefined) {
+              text(material.rollFamily, "نوع خامة الرول", 120, true);
+              if (material.rollFamily)
+                ok(
+                  material.unit === "متر طولي" && rollWidthMicro(material) > 0,
+                );
+            }
           }
           for (const entry of store.entries) {
             ok(
@@ -3985,6 +4243,38 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           const materials = new Map(),
             warnings = [];
           for (const [index, item] of order.items.entries()) {
+            if (item.rollPlan) {
+              const p = checkedRollPlan(item.rollPlan, item.area),
+                old = materials.get(p.materialId);
+              if (old && old.unit !== p.unit) fail("وحدات الرول غير متوافقة");
+              const plannedMicro = (old?.plannedMicro || 0) + p.linearMicro;
+              if (
+                !Number.isSafeInteger(plannedMicro) ||
+                plannedMicro > 1000000000000
+              )
+                fail("استهلاك الرول خارج النطاق");
+              materials.set(p.materialId, {
+                materialId: p.materialId,
+                code: p.code,
+                name: p.name,
+                unit: p.unit,
+                plannedMicro,
+                parts: [
+                  ...(old?.parts || []),
+                  {
+                    itemIndex: index + 1,
+                    dimensions: {
+                      unit: "m",
+                      widthMilli: item.area.widthMilli,
+                      lengthMilli: item.area.lengthMilli,
+                      thicknessMilli: 0,
+                    },
+                    quantityMicro: p.linearMicro,
+                  },
+                ],
+              });
+              continue;
+            }
             if (item.area) {
               warnings.push(
                 `البند ${index + 1}: البيع بالمتر المربع لا يحدد طول الرول المستهلك. أضف الخامة الفعلية بعد مراجعة عرض الرول واتجاه الطباعة والهالك.`,
@@ -4646,7 +4936,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           if (id && !material) fail("الخامة غير موجودة");
           catalogDialog(
             material ? `تعديل الخامة ${material.code}` : "تعريف خامة",
-            `<p class="form-hint">تعريف الخامة ووحدتها وأبعادها. بعد الحفظ سجّل الرصيد الافتتاحي أو التوريد من حركات المخزون؛ تعريف الخامة وحده لا يضيف رصيدًا.</p><div class="form-grid">${catalogCodeField("كود الخامة", material, "material")}${inputField("اسم الخامة", "name", 'required maxlength="120"', material?.name)}${inputField("وحدة استهلاك الخامة", "unit", 'required maxlength="30" list="material-units"', material?.unit)}<datalist id="material-units">${["ورقة", "قطعة", "متر مربع", "متر طولي", "ملليلتر", "لتر", "جرام", "كيلوجرام"].map((unit) => `<option>${unit}</option>`).join("")}</datalist><label class="full-width">ملاحظات الخامة<textarea name="notes" maxlength="1000">${esc(material?.notes || "")}</textarea></label></div><h3 class="form-section-title">أبعاد الخامة (اختيارية)</h3>${dimInputs(material?.dimensions)}`,
+            `<p class="form-hint">تعريف الخامة ووحدتها وأبعادها. بعد الحفظ سجّل الرصيد الافتتاحي أو التوريد من حركات المخزون؛ تعريف الخامة وحده لا يضيف رصيدًا.</p><div class="form-grid">${catalogCodeField("كود الخامة", material, "material")}${inputField("اسم الخامة", "name", 'required maxlength="120"', material?.name)}${inputField("وحدة استهلاك الخامة", "unit", 'required maxlength="30" list="material-units"', material?.unit)}${inputField("نوع خامة الرول", "rollFamily", 'maxlength="120" list="roll-families" placeholder="مثل فليكس أو بنر — نفس الاسم لكل عروض النوع نفسه"', material?.rollFamily)}<datalist id="roll-families">${[...new Set(catalog.materials.map((m) => m.rollFamily).filter(Boolean))].map((f) => `<option value="${esc(f)}"></option>`).join("")}</datalist><p class="form-hint full-width">للاختيار التلقائي: عرّف كل عرض كرول مستقل بوحدة «متر طولي»، واكتب نوع الخامة نفسه للرولات البديلة، وحدد العرض أدناه وسجّل الرصيد. افصل الأنواع/السماكات/الجودة غير القابلة للاستبدال بأسماء نوع مختلفة.</p><datalist id="material-units">${["ورقة", "قطعة", "متر مربع", "متر طولي", "ملليلتر", "لتر", "جرام", "كيلوجرام"].map((unit) => `<option>${unit}</option>`).join("")}</datalist><label class="full-width">ملاحظات الخامة<textarea name="notes" maxlength="1000">${esc(material?.notes || "")}</textarea></label></div><h3 class="form-section-title">أبعاد الخامة (اختيارية)</h3>${dimInputs(material?.dimensions)}`,
             "catalog-material",
             id,
           );
@@ -4673,7 +4963,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           recipeCounter = 0;
           catalogDialog(
             entry ? `تعديل ${entry.name}` : "إضافة خدمة أو منتج",
-            `<div class="form-grid"><label>نوع الصنف<select name="entryKind" aria-label="نوع الصنف"><option value="service">خدمة</option><option value="product" ${entry?.kind === "product" ? "selected" : ""}>منتج</option></select></label><label>طريقة التسعير<select name="pricing" aria-label="طريقة التسعير"><option value="fixed">كمية × سعر الوحدة — صنف ثابت</option><option value="area" ${entry?.pricing === "area" ? "selected" : ""}>مقاسات متغيرة — سعر المتر المربع</option></select></label><p class="form-hint full-width">للافتات اختر المقاسات المتغيرة: خدمة واحدة لكل الأطوال، والسعر أدناه لكل متر مربع. تُدخل المقاسات والنسخ في الطلب؛ لا تنشئ صنفًا لكل مقاس. لا تربط بها تركيبة رول ثابتة؛ يُحدد استهلاك الرول في المكينة حسب عرضه واتجاه الطباعة.</p>${catalogCodeField("كود الصنف", entry, "entry")}${inputField("اسم الصنف", "name", 'required maxlength="120"', entry?.name)}${inputField("وحدة البيع", "unit", 'required maxlength="30" list="sale-units"', entry?.unit)}<datalist id="sale-units">${units.map((unit) => `<option>${unit}</option>`).join("")}</datalist>${inputField("سعر البيع (ج.س)", "price", 'type="number" min="0" max="1000000" step="0.01" required inputmode="decimal"', entry ? (entry.priceMinor / 100).toFixed(2) : "")}<label class="full-width">وصف الصنف<textarea name="description" maxlength="2000">${esc(entry?.description || "")}</textarea></label></div><section data-fixed-recipe><h3 class="form-section-title">الخامات المستهلكة لكل وحدة بيع<button type="button" class="small-button" data-action="catalog-add-recipe">+ إضافة خامة</button></h3><p class="form-hint">أدخل الكمية المستهلكة، وليس المتبقية. الأبعاد تصف حجم الخامة المستخدم في الوحدة؛ لا تُحوّل إلى كمية أو مساحة تلقائيًا. يمكن ترك التركيبة فارغة.</p><div class="table-scroll"><table class="recipe-table"><thead><tr><th>الخامة / وحدة الاستهلاك</th><th>كمية الاستهلاك</th><th>أبعاد الجزء المستهلك (اختيارية)</th><th></th></tr></thead><tbody id="recipe-lines">${(entry?.recipe || []).map((line) => recipeRow(line)).join("")}</tbody></table></div><p class="form-hint">التركيبة تقدّر الاستهلاك؛ يعتمد مسؤول القسم الكميات الفعلية قبل الخصم من المخزون.</p></section>`,
+            `<div class="form-grid"><label>نوع الصنف<select name="entryKind" aria-label="نوع الصنف"><option value="service">خدمة</option><option value="product" ${entry?.kind === "product" ? "selected" : ""}>منتج</option></select></label><label>طريقة التسعير<select name="pricing" aria-label="طريقة التسعير"><option value="fixed">كمية × سعر الوحدة — صنف ثابت</option><option value="area" ${entry?.pricing === "area" ? "selected" : ""}>مقاسات متغيرة — سعر المتر المربع</option></select></label><p class="form-hint full-width">للافتات اختر المقاسات المتغيرة: خدمة واحدة لكل الأطوال، والسعر أدناه لكل متر مربع. تُدخل المقاسات والنسخ في الطلب؛ لا تنشئ صنفًا لكل مقاس. لا تربط بها تركيبة رول ثابتة؛ اختر نوع الخامة في الطلب ليحدد النظام الرول والتقدير تلقائيًا، ويراجع المشغّل الفعلي.</p>${catalogCodeField("كود الصنف", entry, "entry")}${inputField("اسم الصنف", "name", 'required maxlength="120"', entry?.name)}${inputField("وحدة البيع", "unit", 'required maxlength="30" list="sale-units"', entry?.unit)}<datalist id="sale-units">${units.map((unit) => `<option>${unit}</option>`).join("")}</datalist>${inputField("سعر البيع (ج.س)", "price", 'type="number" min="0" max="1000000" step="0.01" required inputmode="decimal"', entry ? (entry.priceMinor / 100).toFixed(2) : "")}<label class="full-width">وصف الصنف<textarea name="description" maxlength="2000">${esc(entry?.description || "")}</textarea></label></div><section data-fixed-recipe><h3 class="form-section-title">الخامات المستهلكة لكل وحدة بيع<button type="button" class="small-button" data-action="catalog-add-recipe">+ إضافة خامة</button></h3><p class="form-hint">أدخل الكمية المستهلكة، وليس المتبقية. الأبعاد تصف حجم الخامة المستخدم في الوحدة؛ لا تُحوّل إلى كمية أو مساحة تلقائيًا. يمكن ترك التركيبة فارغة.</p><div class="table-scroll"><table class="recipe-table"><thead><tr><th>الخامة / وحدة الاستهلاك</th><th>كمية الاستهلاك</th><th>أبعاد الجزء المستهلك (اختيارية)</th><th></th></tr></thead><tbody id="recipe-lines">${(entry?.recipe || []).map((line) => recipeRow(line)).join("")}</tbody></table></div><p class="form-hint">التركيبة تقدّر الاستهلاك؛ يعتمد مسؤول القسم الكميات الفعلية قبل الخصم من المخزون.</p></section>`,
             "catalog-entry",
             id,
           );
@@ -4728,7 +5018,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           });
           showModal(
             entry.name,
-            `<dl class="detail-grid"><div><dt>الكود</dt><dd>${esc(entry.code)}</dd></div><div><dt>النوع</dt><dd>${entry.kind === "service" ? "خدمة" : "منتج"}</dd></div><div><dt>وحدة البيع</dt><dd>${esc(entry.unit)}</dd></div><div><dt>سعر البيع</dt><dd>${money(entry.priceMinor)} ج.س</dd></div></dl>${entry.description ? `<p class="detail-note">${esc(entry.description)}</p>` : ""}<h3 class="form-section-title">${entry.pricing === "area" ? "مقاسات متغيرة — سعر المتر المربع" : `تركيبة الخامات لكل ${esc(entry.unit)}`}</h3>${entry.pricing === "area" ? "<p>تُدخل المقاسات والنسخ في طلب العميل، وتُراجع خامات الرول في المكينة حسب عرضه واتجاه الطباعة والهالك.</p>" : catalogRecipeTable(recipe)}<p class="form-hint">كميات مستهلكة تخطيطية، وليست أرصدة أو حركات مخزون.</p>`,
+            `<dl class="detail-grid"><div><dt>الكود</dt><dd>${esc(entry.code)}</dd></div><div><dt>النوع</dt><dd>${entry.kind === "service" ? "خدمة" : "منتج"}</dd></div><div><dt>وحدة البيع</dt><dd>${esc(entry.unit)}</dd></div><div><dt>سعر البيع</dt><dd>${money(entry.priceMinor)} ج.س</dd></div></dl>${entry.description ? `<p class="detail-note">${esc(entry.description)}</p>` : ""}<h3 class="form-section-title">${entry.pricing === "area" ? "مقاسات متغيرة — سعر المتر المربع" : `تركيبة الخامات لكل ${esc(entry.unit)}`}</h3>${entry.pricing === "area" ? "<p>تُدخل أبعاد الضلعين والنسخ ونوع الخامة في الطلب؛ يختار النظام الرول المناسب ويملأ خامة المكينة تلقائيًا، ثم يراجع المشغّل الاستهلاك الفعلي.</p>" : catalogRecipeTable(recipe)}<p class="form-hint">كميات مستهلكة تخطيطية، وليست أرصدة أو حركات مخزون.</p>`,
             `<button type="button" class="secondary-button" data-action="close-modal">إغلاق</button><button type="button" class="primary-button" data-action="catalog-edit-entry" data-id="${id}">تعديل الصنف</button>`,
           );
           modal.querySelector(".dialog-heading .eyebrow").textContent =
@@ -4769,7 +5059,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
               requirements = `<p class="error-message">${esc(error.message)}</p>`;
             }
           }
-          return `<details><summary>${esc(link.code)} · ${esc(link.name)}${link.recipe.length ? ` · ${number(link.recipe.length)} خامة` : ""}</summary><p>نسخة محفوظة من الدليل · السعر والوصف قابلان للتعديل.</p>${link.pricing === "area" ? "<p>مقاسات متغيرة · السعر لكل متر مربع. أدخل مقاسات الطلب وعدد النسخ؛ تُراجع خامات الرول في المكينة ولا تُستنتج من مساحة البيع وحدها.</p>" : requirements || "<p>لا توجد تركيبة خامات.</p>"}${link.recipe.length ? "<p>استهلاك تخطيطي لكمية البند، دون خصم مخزون.</p>" : ""}</details>`;
+          return `<details><summary>${esc(link.code)} · ${esc(link.name)}${link.recipe.length ? ` · ${number(link.recipe.length)} خامة` : ""}</summary><p>نسخة محفوظة من الدليل · السعر والوصف قابلان للتعديل.</p>${link.pricing === "area" ? "<p>مقاسات متغيرة · السعر لكل متر مربع. أدخل ضلعي اللافتة وعدد النسخ ونوع الخامة؛ يُختار الرول من عروض المخزون تلقائيًا ويُراجع الفعلي في المكينة.</p>" : requirements || "<p>لا توجد تركيبة خامات.</p>"}${link.recipe.length ? "<p>استهلاك تخطيطي لكمية البند، دون خصم مخزون.</p>" : ""}</details>`;
         }
         function catalogRequirements(items) {
           const linked = items.filter((item) => item.catalog?.recipe.length);
@@ -5229,7 +5519,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
                       limit = inventory.limits.find(
                         (limit) => limit.materialId === item.id,
                       );
-                    return `<tr><td><span class="doc-number">${esc(item.code)}</span><strong>${esc(item.name)}</strong><small>${esc(item.notes)}</small></td><td>${esc(item.unit)}<small>${esc(dimensionLabel(item.dimensions))}</small></td><td class="amount">${stockNumber(balance)}${low.some((raw) => raw.id === item.id) ? '<small class="stock-low">وصل حد التنبيه</small>' : ""}</td><td>${limit ? stockNumber(limit.minimumMicro) : "غير محدد"}</td><td>${badge(item.active ? "فعالة" : "معطلة", item.active ? "teal" : "muted")}</td><td><div class="table-actions"><button type="button" class="small-button" data-action="stock-edit-material" data-id="${item.id}">تعديل</button><button type="button" class="small-button" data-action="stock-limit" data-id="${item.id}">حد التنبيه</button>${item.active ? `<button type="button" class="small-button" data-action="stock-movement" data-id="${item.id}">حركة</button>` : ""}<button type="button" class="small-button" data-action="stock-toggle-material" data-id="${item.id}">${item.active ? "تعطيل" : "تفعيل"}</button></div></td></tr>`;
+                    return `<tr><td><span class="doc-number">${esc(item.code)}</span><strong>${esc(item.name)}</strong>${item.rollFamily ? `<small>نوع الرول: ${esc(item.rollFamily)}</small>` : ""}<small>${esc(item.notes)}</small></td><td>${esc(item.unit)}<small>${esc(dimensionLabel(item.dimensions))}</small></td><td class="amount">${stockNumber(balance)}${low.some((raw) => raw.id === item.id) ? '<small class="stock-low">وصل حد التنبيه</small>' : ""}</td><td>${limit ? stockNumber(limit.minimumMicro) : "غير محدد"}</td><td>${badge(item.active ? "فعالة" : "معطلة", item.active ? "teal" : "muted")}</td><td><div class="table-actions"><button type="button" class="small-button" data-action="stock-edit-material" data-id="${item.id}">تعديل</button><button type="button" class="small-button" data-action="stock-limit" data-id="${item.id}">حد التنبيه</button>${item.active ? `<button type="button" class="small-button" data-action="stock-movement" data-id="${item.id}">حركة</button>` : ""}<button type="button" class="small-button" data-action="stock-toggle-material" data-id="${item.id}">${item.active ? "تعطيل" : "تفعيل"}</button></div></td></tr>`;
                   })
                   .join("")}</tbody></table></div>`
               : "";
@@ -5526,7 +5816,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           summary.innerHTML = `<div class="recent-header"><h3>المكينة</h3><a class="text-button" href="#machine">فتح المكينة ←</a></div><p class="catalog-dashboard-counts">${number(counts.waiting)} بانتظار التنفيذ · ${number(counts.running)} قيد التنفيذ · ${number(counts.completed)} مكتملة</p>`;
         }
         function machineItems(order) {
-          return `<div class="table-scroll"><table class="reception-table"><thead><tr><th>البند / مواصفات الطباعة</th><th>الكمية</th><th>الوحدة</th></tr></thead><tbody>${order.items.map((item, index) => `<tr><td><strong>${index + 1} · ${esc(item.description)}</strong>${areaSummary(item)}</td><td>${number(item.qtyMilli / 1000)}</td><td>${esc(item.unit)}</td></tr>`).join("")}</tbody></table></div>`;
+          return `<div class="table-scroll"><table class="reception-table"><thead><tr><th>البند / مواصفات الطباعة</th><th>الكمية</th><th>الوحدة</th></tr></thead><tbody>${order.items.map((item, index) => `<tr><td><strong>${index + 1} · ${esc(item.description)}</strong>${areaSummary(item)}${item.rollPlan ? rollPlanDisplay(item.area, item.rollPlan) : ""}</td><td>${number(item.qtyMilli / 1000)}</td><td>${esc(item.unit)}</td></tr>`).join("")}</tbody></table></div>`;
         }
         function machineRequirements(order) {
           const estimate = stockEstimate(order);
@@ -6292,6 +6582,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
                   item.attachments || [],
                   item.catalog,
                   item.area,
+                  item.rollFamily,
                 ),
               )
               .join("");
@@ -6706,15 +6997,131 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           } else toast(error.message);
         }
         const units = ["قطعة", "ورقة", "نسخة", "متر مربع", "متر طولي", "خدمة"];
+        function bannerDiagram(area) {
+          const a = checkedArea(area),
+            scale = Math.min(180 / a.widthMilli, 100 / a.lengthMilli),
+            w = Math.max(2, a.widthMilli * scale),
+            h = Math.max(2, a.lengthMilli * scale),
+            x = (260 - w) / 2,
+            y = (160 - h) / 2 + 10;
+          return `<svg class="banner-diagram" viewBox="0 0 260 190" role="img" aria-label="شكل اللافتة: ضلع ${a.widthMilli / 1000} متر وضلع ${a.lengthMilli / 1000} متر"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1" fill="#e0f4f2" stroke="#00858d" stroke-width="2"/><text x="130" y="${y - 12}" text-anchor="middle" fill="#173b53" font-size="13">${a.widthMilli / 1000} م</text><text x="130" y="${y + h + 24}" text-anchor="middle" fill="#173b53" font-size="13">الضلع الآخر: ${a.lengthMilli / 1000} م · ${a.copies} نسخة</text></svg>`;
+        }
+        function rollPlanDisplay(area, plan) {
+          const p = checkedRollPlan(plan, area),
+            waste = Number(rollWaste(area, p)) / 1000000000000;
+          return `<div class="roll-plan-summary"><strong>الرول المختار تلقائيًا: ${esc(p.name)}</strong><p>نوع الخامة: ${esc(p.family)} · عرض الرول ${p.rollWidthMicro / 1000000} م</p><p>الضلع على عرض الرول ${p.acrossMicro / 1000000} م · الضلع باتجاه الطباعة ${p.alongMicro / 1000000} م</p><p>${p.perRow} نسخة في الصف × ${p.rows} صف · استهلاك مقدّر <b>${stockNumber(p.linearMicro)} متر طولي</b></p><p>هدر المساحة المقدّر: ${number(Math.round(waste * 1000000) / 1000000)} م²</p></div>`;
+        }
+        function planEditorRolls(strict = false) {
+          const rows = [...modal.querySelectorAll("[data-line]")];
+          if (!rows.length) return;
+          const form = $("#document-form"),
+            isBanner =
+              form.dataset.kind === "order" &&
+              form.elements.namedItem("department")?.value === "banner";
+          let materials, available, loadError;
+          try {
+            const c = readLatestCatalog(),
+              stock = latestInventory();
+            checkStockCatalog(stock, c);
+            materials = c.materials;
+            available = stockBalances(stock);
+          } catch (error) {
+            loadError = error;
+          }
+          for (const row of rows) {
+            const select = row.querySelector("[data-roll-family]"),
+              box = row.querySelector("[data-roll-choice]"),
+              enabled =
+                isBanner && row.querySelector("[data-area-toggle]").checked;
+            const selected = select.value;
+            const families = [
+              ...new Set(
+                (materials || [])
+                  .filter(
+                    (m) =>
+                      m.active &&
+                      m.unit === "متر طولي" &&
+                      rollWidthMicro(m) &&
+                      m.rollFamily,
+                  )
+                  .map((m) => m.rollFamily),
+              ),
+            ].sort((a, b) => a.localeCompare(b, "ar"));
+            select.innerHTML =
+              '<option value="">اختر نوع الخامة…</option>' +
+              [...new Set([...families, ...(selected ? [selected] : [])])]
+                .map(
+                  (f) =>
+                    `<option value="${esc(f)}" ${f === selected ? "selected" : ""}>${esc(f)}${families.includes(f) ? "" : " — غير متاح"}</option>`,
+                )
+                .join("");
+            box.hidden = !enabled;
+            select.disabled = !enabled;
+            select.required = enabled;
+            select.setCustomValidity("");
+            delete row.dataset.rollPlan;
+            const output = row.querySelector("[data-roll-result]");
+            output.innerHTML = "";
+            if (!enabled) continue;
+            try {
+              if (loadError) throw loadError;
+              const area = normalizeArea(rowArea(row));
+              if (!select.value)
+                fail(
+                  families.length
+                    ? "اختر نوع الخامة ليختار النظام الرول الأنسب"
+                    : "عرّف رولات المخزون بنوع الخامة وعرض الرول ووحدة متر طولي، ثم سجّل أرصدتها",
+                );
+              const plan = chooseRoll(area, select.value, materials, available);
+              available.set(
+                plan.materialId,
+                available.get(plan.materialId) - plan.linearMicro,
+              );
+              row.dataset.rollPlan = JSON.stringify(plan);
+              output.innerHTML = rollPlanDisplay(area, plan);
+            } catch (error) {
+              select.setCustomValidity(error.message);
+              output.innerHTML = `<p class="error-message">${esc(error.message)}</p>`;
+              if (strict) throw error;
+            }
+          }
+        }
+        function validateOrderRolls(order) {
+          const plans = order.items.filter((item) => item.rollPlan);
+          if (!plans.length) return;
+          const c = readLatestCatalog(),
+            stock = latestInventory();
+          checkStockCatalog(stock, c);
+          const available = stockBalances(stock);
+          for (const item of plans) {
+            const plan = checkedRollPlan(item.rollPlan, item.area),
+              material = c.materials.find((m) => m.id === plan.materialId);
+            if (
+              !material?.active ||
+              material.unit !== plan.unit ||
+              material.rollFamily !== plan.family ||
+              rollWidthMicro(material) !== plan.rollWidthMicro
+            )
+              fail("تغيّر تعريف رول الطلب؛ راجع الطلب قبل إرساله");
+            const balance =
+              (available.get(material.id) || 0) - plan.linearMicro;
+            if (balance < 0)
+              fail(
+                "رصيد الرول المختار لم يعد كافيًا؛ راجع الطلب أو ورّد الخامة قبل الإرسال",
+              );
+            available.set(material.id, balance);
+          }
+        }
+
         function areaSummary(item) {
           if (!item.area) return "";
           const a = checkedArea(item.area);
-          return `<small>${a.widthMilli / 1000} م عرض × ${a.lengthMilli / 1000} م طول × ${a.copies} نسخة · ${Number(areaMicro(a)) / 1000000} م²</small>`;
+          return `<small>${a.widthMilli / 1000} م × ${a.lengthMilli / 1000} م × ${a.copies} نسخة · ${Number(areaMicro(a)) / 1000000} م²</small>`;
         }
-        function areaControl(index, area, enabled) {
+        function areaControl(index, area, enabled, family = "") {
           return `<label class="area-pricing-toggle"><input type="checkbox" data-area-toggle aria-label="حساب بالمتر المربع ${index}" ${enabled ? "checked" : ""}/> حساب بالمتر المربع — مقاسات متغيرة</label><div data-area-fields ${enabled ? "" : "hidden"}><div class="form-grid">${[
-            ["width", "العرض بالمتر"],
-            ["length", "الطول بالمتر"],
+            ["width", "الضلع الأول بالمتر"],
+            ["length", "الضلع الثاني بالمتر"],
             ["copies", "عدد النسخ"],
           ]
             .map(
@@ -6723,7 +7130,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
             )
             .join(
               "",
-            )}</div><p class="form-hint">السعر لكل م². المساحة = العرض × الطول × النسخ، وليست أمتار الرول. حدّد الخامة والمستهلك الفعلي في المكينة.</p><p class="form-hint" data-area-result></p></div>`;
+            )}</div><div data-banner-diagram></div><p class="form-hint">السعر لكل م². لا يهم ترتيب الضلعين؛ يقارن النظام اتجاهَي الطباعة.</p><p class="form-hint" data-area-result></p><div data-roll-choice><label>نوع الخامة<select data-roll-family name="rollFamily" aria-label="نوع الخامة للبند ${index}"><option value="${esc(family)}" selected>${esc(family) || "اختر نوع الخامة…"}</option></select></label><div data-roll-result aria-live="polite"></div><p class="form-hint">أقل هدر بين الرولات ذات الرصيد الكافي، باتجاه موحّد وتجميع النسخ المتطابقة في صفوف. لا تقسيم/توصيل ولا هوامش أو تباعد تلقائي. التقدير ليس حجزًا للمخزون؛ يراجعه المشغّل قبل الاعتماد.</p></div></div>`;
         }
         function rowArea(row) {
           return Object.fromEntries(
@@ -6759,11 +7166,15 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
             const area = normalizeArea(rowArea(row));
             qty.value = String(areaQtyMilli(area) / 1000);
             qty.setCustomValidity("");
+            row.querySelector("[data-banner-diagram]").innerHTML =
+              bannerDiagram(area);
             row.querySelector("[data-area-result]").textContent =
               `إجمالي المساحة: ${Number(areaMicro(area)) / 1000000} م². تُعرض خانة الكمية لثلاث منازل، ويُحسب السعر من المساحة الدقيقة حتى ست منازل.`;
           } catch (error) {
             qty.value = "";
             qty.setCustomValidity(error.message);
+            row.querySelector("[data-banner-diagram]").textContent =
+              "أدخل الضلعين لعرض شكل اللافتة";
             row.querySelector("[data-area-result]").textContent = error.message;
           }
         }
@@ -6773,9 +7184,10 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           attachments = item?.attachments || [],
           catalogLink = item?.catalog,
           draftArea = undefined,
+          draftFamily = undefined,
         ) {
           const index = ++lineCounter;
-          return `<tr data-line ${catalogLink ? `data-catalog="${esc(JSON.stringify(catalogLink))}"` : ""} ${withAttachments ? `data-attachments="${esc(JSON.stringify(attachments))}"` : ""}><td>${catalogPicker(index, catalogLink)}<input aria-label="وصف البند ${index}" name="description" placeholder="وصف الخدمة أو المنتج" required maxlength="300" value="${esc(item?.description || "")}" />${areaControl(index, draftArea || (item?.area ? { width: String(item.area.widthMilli / 1000), length: String(item.area.lengthMilli / 1000), copies: String(item.area.copies) } : null), Boolean(draftArea || item?.area || catalogLink?.pricing === "area"))}${withAttachments ? fileControl(index, attachments) : ""}</td><td><input aria-label="الكمية ${index}" name="quantity" type="number" inputmode="decimal" required min="0.001" max="100000" step="0.001" value="${item ? item.qtyMilli / 1000 : 1}" /></td><td><select aria-label="الوحدة ${index}" name="unit">${[...new Set([...units, ...(item?.unit ? [item.unit] : [])])].map((unit) => `<option ${unit === item?.unit ? "selected" : ""}>${esc(unit)}</option>`).join("")}</select></td><td><input aria-label="سعر الوحدة ${index}" name="price" type="number" inputmode="decimal" required min="0" max="1000000" step="0.01" value="${item ? (item.priceMinor / 100).toFixed(2) : ""}" /></td><td class="amount"><output data-line-total>0.00</output></td><td><button class="remove-line" type="button" data-action="remove-line" aria-label="حذف البند ${index}">×</button></td></tr>`;
+          return `<tr data-line ${catalogLink ? `data-catalog="${esc(JSON.stringify(catalogLink))}"` : ""} ${withAttachments ? `data-attachments="${esc(JSON.stringify(attachments))}"` : ""}><td>${catalogPicker(index, catalogLink)}<input aria-label="وصف البند ${index}" name="description" placeholder="وصف الخدمة أو المنتج" required maxlength="300" value="${esc(item?.description || "")}" />${areaControl(index, draftArea || (item?.area ? { width: String(item.area.widthMilli / 1000), length: String(item.area.lengthMilli / 1000), copies: String(item.area.copies) } : null), Boolean(draftArea || item?.area || catalogLink?.pricing === "area"), draftFamily ?? item?.rollPlan?.family ?? "")}${withAttachments ? fileControl(index, attachments) : ""}</td><td><span class="area-column-label">الكمية / المساحة</span><input aria-label="الكمية ${index}" name="quantity" type="number" inputmode="decimal" required min="0.001" max="100000" step="0.001" value="${item ? item.qtyMilli / 1000 : 1}" /></td><td><span class="area-column-label">الوحدة</span><select aria-label="الوحدة ${index}" name="unit">${[...new Set([...units, ...(item?.unit ? [item.unit] : [])])].map((unit) => `<option ${unit === item?.unit ? "selected" : ""}>${esc(unit)}</option>`).join("")}</select></td><td><span class="area-column-label">سعر الوحدة (ج.س)</span><input aria-label="سعر الوحدة ${index}" name="price" type="number" inputmode="decimal" required min="0" max="1000000" step="0.01" value="${item ? (item.priceMinor / 100).toFixed(2) : ""}" /></td><td class="amount"><span class="area-column-label">الإجمالي (ج.س)</span><output data-line-total>0.00</output></td><td><button class="remove-line" type="button" data-action="remove-line" aria-label="حذف البند ${index}">×</button></td></tr>`;
         }
         function readItems() {
           return [...modal.querySelectorAll("[data-line]")].map((row) => ({
@@ -6788,7 +7200,13 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
             ),
             unit: row.querySelector('[name="unit"]').value,
             ...(row.querySelector("[data-area-toggle]").checked
-              ? { area: rowArea(row) }
+              ? {
+                  area: rowArea(row),
+                  rollFamily: row.querySelector("[data-roll-family]").value,
+                  ...(row.dataset.rollPlan
+                    ? { rollPlan: JSON.parse(row.dataset.rollPlan) }
+                    : {}),
+                }
               : {}),
             ...(row.dataset.catalog
               ? { catalog: checkedCatalogLink(JSON.parse(row.dataset.catalog)) }
@@ -6800,6 +7218,10 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
         }
         function updateEditorTotals() {
           const rows = [...modal.querySelectorAll("[data-line]")];
+          modal.querySelector(".line-editor")?.classList.toggle(
+            "area-editor",
+            rows.some((row) => row.querySelector("[data-area-toggle]").checked),
+          );
           for (const row of rows) {
             updateAreaRow(row);
             const info = row.querySelector("[data-catalog-info]");
@@ -6843,6 +7265,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
             }
           }
           if (!rows.length) return;
+          planEditorRolls();
           try {
             // Preview totals can be calculated before a description is filled.
             const items = normalizeItems(
@@ -6913,7 +7336,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           updateEditorTotals();
         }
         function itemsDisplay(items) {
-          return `<div class="table-scroll"><table class="reception-table"><thead><tr><th>البند</th><th>الكمية</th><th>الوحدة</th><th>سعر الوحدة (ج.س)</th><th>الإجمالي (ج.س)</th></tr></thead><tbody>${items.map((item) => `<tr><td>${esc(item.description)}${areaSummary(item)}</td><td class="amount">${number(item.qtyMilli / 1000)}</td><td>${esc(item.unit)}</td><td class="amount">${money(item.priceMinor)}</td><td class="amount">${money(lineTotal(item))}</td></tr>`).join("")}</tbody></table></div>`;
+          return `<div class="table-scroll"><table class="reception-table"><thead><tr><th>البند</th><th>الكمية</th><th>الوحدة</th><th>سعر الوحدة (ج.س)</th><th>الإجمالي (ج.س)</th></tr></thead><tbody>${items.map((item) => `<tr><td>${esc(item.description)}${areaSummary(item)}${item.rollPlan ? rollPlanDisplay(item.area, item.rollPlan) : ""}</td><td class="amount">${number(item.qtyMilli / 1000)}</td><td>${esc(item.unit)}</td><td class="amount">${money(item.priceMinor)}</td><td class="amount">${money(lineTotal(item))}</td></tr>`).join("")}</tbody></table></div>`;
         }
         function totalsDisplay(doc, isInvoice = false) {
           const result = totals(doc.items, doc.discountMinor);
@@ -6994,6 +7417,17 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           updateEditorTotals();
           saveCurrentDraft();
         });
+        modal.addEventListener(
+          "click",
+          (event) => {
+            if (
+              event.target.closest('[type="submit"]') &&
+              ["order", "direct"].includes($("#document-form")?.dataset.kind)
+            )
+              updateEditorTotals();
+          },
+          true,
+        );
         modal.addEventListener("submit", (event) => {
           event.preventDefault();
           if (saving) return;
@@ -7002,6 +7436,8 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
             return;
           }
           const form = event.target;
+          if (["order", "direct"].includes(form.dataset.kind))
+            updateEditorTotals();
           if (!form.reportValidity()) return;
           saving = true;
           const submit = form.querySelector('[type="submit"]');
@@ -7011,8 +7447,10 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
               id = Number(form.dataset.id),
               now = new Date().toISOString();
             let result;
-            if (["order", "direct"].includes(form.dataset.kind))
+            if (["order", "direct"].includes(form.dataset.kind)) {
+              planEditorRolls(true);
               body.items = readItems();
+            }
             switch (form.dataset.kind) {
               case "machine-start":
                 machineCommit(
@@ -7170,6 +7608,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
                 toast("تم إصدار فاتورة الطلب");
                 break;
               case "send":
+                validateOrderRolls(findOrder(currentReception(), id));
                 result = commit((next) =>
                   sendOrder(next, id, body.routingNote, now),
                 );
