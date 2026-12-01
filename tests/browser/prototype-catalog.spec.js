@@ -10,6 +10,11 @@ const save = (p) =>
 const close = (p) =>
   dialog(p).getByRole("button", { name: "إغلاق النافذة", exact: true }).click();
 async function material(page, { name = "ورق كوشيه", unit = "ورقة" } = {}) {
+  const originalHash = new URL(page.url()).hash;
+  await page.evaluate(() => {
+    location.hash = "inventory";
+  });
+  await expect(page.locator("#inventory-view")).toBeVisible();
   await page
     .getByRole("button", { name: "تعريف خامة", exact: true })
     .first()
@@ -28,6 +33,9 @@ async function material(page, { name = "ورق كوشيه", unit = "ورقة" } 
     .selectOption("cm");
   await save(page);
   await expect(dialog(page)).not.toBeVisible();
+  await page.evaluate((hash) => {
+    location.hash = hash;
+  }, originalHash);
 }
 async function entry(
   page,
@@ -38,6 +46,10 @@ async function entry(
     price = "150.25",
   } = {},
 ) {
+  await page.evaluate(() => {
+    location.hash = "catalog";
+  });
+  await expect(page.locator("#catalog-view")).toBeVisible();
   await page
     .getByRole("button", { name: /إضافة خدمة أو منتج/ })
     .first()
@@ -232,13 +244,20 @@ test("catalog tabs, search, multi-material editing, active filtering and depende
   await page.getByRole("tab", { name: "الخدمات", exact: true }).click();
   await expect(page.locator("#catalog-panel")).toContainText("تصميم شعار");
   await expect(page.locator("#catalog-panel")).not.toContainText("كروت شخصية");
-  await page.getByRole("tab", { name: "الخامات", exact: true }).click();
+  await page.evaluate(() => {
+    location.hash = "inventory";
+  });
+  await expect(page.locator("#inventory-view")).toBeVisible();
   page.once("dialog", (prompt) => prompt.accept());
   await page
-    .locator("#catalog-panel")
+    .locator("#inventory-panel")
     .getByRole("button", { name: "تعطيل", exact: true })
     .click();
   await expect(page.locator("#app-toast")).toContainText("الخامة مرتبطة");
+  await page.evaluate(() => {
+    location.hash = "catalog";
+  });
+  await expect(page.locator("#catalog-view")).toBeVisible();
   await page.getByRole("tab", { name: "المنتجات", exact: true }).click();
   await page
     .locator("#catalog-panel")
@@ -259,9 +278,7 @@ test("catalog tabs, search, multi-material editing, active filtering and depende
     .getByRole("button", { name: "تعطيل", exact: true })
     .click();
   await expect(page.locator("#catalog-panel")).not.toContainText("كروت شخصية");
-  await page
-    .getByLabel("حالة الصنف أو الخامة", { exact: true })
-    .selectOption("inactive");
+  await page.getByLabel("حالة الصنف", { exact: true }).selectOption("inactive");
   await expect(page.locator("#catalog-panel")).toContainText("كروت شخصية");
   await page.getByLabel("بحث في الدليل", { exact: true }).fill("0001");
   await expect(page.locator("#catalog-panel tbody tr")).toHaveCount(1);
@@ -270,9 +287,7 @@ test("catalog tabs, search, multi-material editing, active filtering and depende
     .locator("#catalog-panel")
     .getByRole("button", { name: "تفعيل", exact: true })
     .click();
-  await page
-    .getByLabel("حالة الصنف أو الخامة", { exact: true })
-    .selectOption("all");
+  await page.getByLabel("حالة الصنف", { exact: true }).selectOption("all");
   await expect(page.locator("#catalog-panel")).toContainText("كروت شخصية");
 });
 
@@ -285,6 +300,10 @@ test("corrupt catalogs are preserved and their editor does not overwrite stored 
   );
   await page.goto(file + "#catalog");
   await expect(page.locator("#catalog-warning")).toContainText("الحفظ متوقف");
+  await page.evaluate(() => {
+    location.hash = "inventory";
+  });
+  await expect(page.locator("#inventory-view")).toBeVisible();
   await page
     .getByRole("button", { name: "تعريف خامة", exact: true })
     .first()
@@ -333,8 +352,11 @@ test("catalog mobile navigation, escaped names and recipe forms work without doc
   await material(page, {
     name: "<img src=x onerror='window.badCatalog=true'>",
   });
-  await page.getByRole("tab", { name: "الخامات", exact: true }).click();
-  await expect(page.locator("#catalog-panel")).toContainText("<img src=x");
+  await page.evaluate(() => {
+    location.hash = "inventory";
+  });
+  await expect(page.locator("#inventory-view")).toBeVisible();
+  await expect(page.locator("#inventory-panel")).toContainText("<img src=x");
   expect(await page.evaluate(() => window.badCatalog)).toBeUndefined();
   await entry(page);
   expect(
@@ -432,7 +454,7 @@ test("catalogue selection and draft restoration keep an order line's attachments
 test("read-only automatic codes start separately at 0001, do not reserve on cancel, and share item numbering across services/products", async ({
   page,
 }) => {
-  await page.goto(file + "#catalog");
+  await page.goto(file + "#inventory");
   await page
     .getByRole("button", { name: "تعريف خامة", exact: true })
     .first()
