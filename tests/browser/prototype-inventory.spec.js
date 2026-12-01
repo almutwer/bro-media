@@ -356,7 +356,7 @@ test("legacy material IDs, codes and recipe links remain valid after moving thei
     catalogKey,
   );
   await page.reload();
-  await expect(page.getByRole("navigation").getByRole("link")).toHaveCount(4);
+  await expect(page.getByRole("navigation").getByRole("link")).toHaveCount(5);
   const after = await page.evaluate(
     (k) => JSON.parse(localStorage.getItem(k)),
     catalogKey,
@@ -472,7 +472,16 @@ test("custom orders without recipes can be reviewed with explicitly selected mat
     .getByLabel("تصفية المخزون", { exact: true })
     .selectOption("banner");
   await page
-    .getByRole("button", { name: "مراجعة المقدّر واعتماد الفعلي", exact: true })
+    .getByRole("button", { name: "فتح في المكينة", exact: true })
+    .click();
+  await dialog(page)
+    .getByRole("button", { name: "بدء التنفيذ", exact: true })
+    .click();
+  await dialog(page)
+    .getByRole("button", { name: "تأكيد بدء التنفيذ", exact: true })
+    .click();
+  await dialog(page)
+    .getByRole("button", { name: "مراجعة الخامات واعتماد الفعلي", exact: true })
     .click();
   await expect(dialog(page)).toContainText("لا توجد تركيبة");
   await dialog(page)

@@ -2194,6 +2194,51 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           grid-template-columns: repeat(2, minmax(0, 1fr));
         }
       }
+      #machine-stats .summary-card {
+        cursor: default;
+      }
+      .machine-table {
+        min-width: 980px;
+      }
+      .machine-job-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin: 0 0 20px;
+      }
+      .machine-job-heading h3 {
+        margin: 0;
+      }
+      .machine-history {
+        margin-top: 24px;
+        border-top: 1px solid #e0e9f0;
+        padding-top: 6px;
+      }
+      .machine-history p {
+        font-size: 13px;
+        color: #526e82;
+      }
+      .machine-confirm-check {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 14px;
+        background: #fff7eb;
+        border: 1px solid #eed9b8;
+        border-radius: 7px;
+        margin: 20px 0;
+        font-size: 13px;
+      }
+      .machine-confirm-check input {
+        width: auto;
+        min-width: 17px;
+        margin-top: 4px;
+      }
+      #dashboard-machine {
+        margin-top: 20px;
+      }
     </style>
   </head>
   <body>
@@ -2280,6 +2325,21 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
                 d="M3 21V8l9-5 9 5v13M3 9h18M7 21v-8h10v8M2 21h20M11 13v8"
               /></svg
             ><span>المخزون</span><span class="nav-active-dot"></span
+          ></a>
+          <a href="#machine" class="nav-item"
+            ><svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              aria-hidden="true"
+            >
+              <path
+                d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1"
+              /></svg
+            ><span>المكينة</span><span class="nav-active-dot"></span
           ></a>
         </nav>
         <div class="sidebar-bottom">
@@ -2450,6 +2510,12 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
               class="recent-orders"
               hidden
               aria-label="ملخص المخزون"
+            ></section>
+            <section
+              id="dashboard-machine"
+              class="recent-orders"
+              aria-label="ملخص المكينة"
+              hidden
             ></section>
           </section>
           <section id="reception-view" hidden aria-labelledby="reception-title">
@@ -2744,7 +2810,61 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
             <p class="form-hint catalog-footnote">
               تُعرض الكميات المقدّرة لطلبات الأقسام دون خصم. يراجع مسؤول القسم
               الكمية المستهلكة فعليًا ثم يؤكد الصرف مرة واحدة. هذه معاينة محلية؛
-              ربط صلاحيات وشاشات الأقسام لاحقًا.
+              طلبات اللافتات تُراجع من شاشة المكينة. ربط صلاحيات المستخدمين وشاشة
+              القسم الورقي لاحقًا.
+            </p>
+          </section>
+          <section id="machine-view" hidden aria-labelledby="machine-title">
+            <div class="page-heading reception-heading">
+              <div>
+                <span class="eyebrow">طباعة اللافتات</span>
+                <h1 id="machine-title">
+                  المكينة<span class="heading-dot">.</span>
+                </h1>
+                <p>طلبات الطباعة وتنفيذها واستهلاك الخامات</p>
+              </div>
+            </div>
+            <p
+              id="machine-warning"
+              class="storage-warning"
+              role="alert"
+              hidden
+            ></p>
+            <div
+              id="machine-stats"
+              class="reception-stats"
+              aria-label="ملخص المكينة"
+            ></div>
+            <section class="reception-panel" aria-label="طلبات المكينة">
+              <div class="reception-toolbar">
+                <label class="search-field"
+                  ><input
+                    type="search"
+                    id="machine-search"
+                    aria-label="بحث في طلبات المكينة"
+                    placeholder="بحث برقم الطلب أو اسم العميل أو العمل…" /></label
+                ><label
+                  ><span class="sr-only">حالة طلب المكينة</span
+                  ><select id="machine-filter" aria-label="حالة طلب المكينة">
+                    <option value="all">جميع الطلبات</option>
+                    <option value="waiting">بانتظار التنفيذ</option>
+                    <option value="running">قيد التنفيذ</option>
+                    <option value="completed">مكتملة</option>
+                    <option value="urgent">المستعجلة</option>
+                  </select></label
+                ><span
+                  id="machine-count"
+                  class="results-count"
+                  aria-live="polite"
+                ></span>
+              </div>
+              <div id="machine-panel"></div>
+            </section>
+            <p class="form-hint catalog-footnote">
+              تظهر طلبات طباعة اللافتات المرسلة فقط. بدء التنفيذ لا يخصم مخزونًا؛
+              يراجع المشغّل الاستهلاك الفعلي ويعتمده قبل إنهاء الطباعة. اسم
+              المشغّل عينة في هذا النموذج المحلي؛ الصلاحيات الحقيقية عند الربط
+              بالنظام.
             </p>
           </section>
         </main>
@@ -3994,6 +4114,122 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           return store;
         }
         /* Inventory model end */
+        /* Machine model start */
+        const MACHINE_KEY = "promedia.prototype.machine.v1";
+        const newMachine = () => ({ version: 1, revision: 0, jobs: [] });
+        function machineOrder(order) {
+          if (!order || order.department !== "banner" || !order.sentAt)
+            fail("المكينة تستقبل طلبات طباعة اللافتات المرسلة فقط");
+          return order;
+        }
+        function machineJob(store, id) {
+          return store.jobs.find((job) => job.orderId === id);
+        }
+        function startMachineJob(store, order, actor, now) {
+          machineOrder(order);
+          if (machineJob(store, order.id))
+            fail("بدأ تنفيذ الطلب بالفعل؛ لا يمكن بدءه مرة أخرى");
+          if (store.jobs.length >= 10000)
+            fail("بلغ سجل المكينة الحد الأقصى للنموذج");
+          const job = {
+            orderId: order.id,
+            revision: 1,
+            startedAt: now,
+            startedBy: text(actor, "اسم المشغّل", 120),
+            completedAt: null,
+            completedBy: "",
+            completionNote: "",
+            noMaterials: false,
+          };
+          store.jobs.push(job);
+          return job;
+        }
+        function completeMachineJob(store, order, stock, body, now) {
+          machineOrder(order);
+          const job = machineJob(store, order.id);
+          if (!job) fail("ابدأ تنفيذ الطلب أولًا");
+          if (job.completedAt)
+            fail("اكتمل الطلب بالفعل؛ لا يمكن إنهاؤه مرة أخرى");
+          const issued = stock.movements.find(
+            (item) =>
+              item.type === "production" &&
+              item.orderId === order.id &&
+              item.department === "banner",
+          );
+          const noMaterials =
+            !issued &&
+            body.noMaterials === true &&
+            stockEstimate(order).materials.length === 0;
+          if (!issued && !noMaterials)
+            fail(
+              "راجع استهلاك الخامات واعتمد الكمية الفعلية قبل إنهاء التنفيذ",
+            );
+          const completedBy = text(body.actor, "اسم المشغّل", 120),
+            completionNote = text(
+              body.note || "",
+              "ملاحظة الإنهاء",
+              2000,
+              !noMaterials,
+            );
+          Object.assign(job, {
+            completedAt: now,
+            completedBy,
+            completionNote,
+            noMaterials,
+            revision: job.revision + 1,
+          });
+          return job;
+        }
+        function assertMachine(store) {
+          const ok = (condition) => {
+            if (!condition) fail("صيغة سجل المكينة المحفوظ غير صحيحة");
+          };
+          const timestamp = (value) =>
+            typeof value === "string" && Number.isFinite(Date.parse(value));
+          ok(
+            store &&
+              store.version === 1 &&
+              Number.isSafeInteger(store.revision) &&
+              store.revision >= 0 &&
+              Array.isArray(store.jobs) &&
+              store.jobs.length <= 10000,
+          );
+          const ids = new Set();
+          for (const job of store.jobs) {
+            ok(
+              Number.isSafeInteger(job.orderId) &&
+                job.orderId > 0 &&
+                !ids.has(job.orderId) &&
+                Number.isSafeInteger(job.revision) &&
+                job.revision > 0,
+            );
+            ids.add(job.orderId);
+            ok(timestamp(job.startedAt));
+            text(job.startedBy, "اسم المشغّل", 120);
+            ok(typeof job.noMaterials === "boolean");
+            if (job.completedAt === null)
+              ok(
+                job.completedBy === "" &&
+                  job.completionNote === "" &&
+                  job.noMaterials === false,
+              );
+            else {
+              ok(
+                timestamp(job.completedAt) &&
+                  Date.parse(job.completedAt) >= Date.parse(job.startedAt),
+              );
+              text(job.completedBy, "اسم المشغّل", 120);
+              text(
+                job.completionNote,
+                "ملاحظة الإنهاء",
+                2000,
+                !job.noMaterials,
+              );
+            }
+          }
+          return store;
+        }
+        /* Machine model end */
 
         // The reception prototype persists only in this browser, never in the real app DB.
         const $ = (selector) => document.querySelector(selector);
@@ -4631,6 +4867,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
             }
           inventory = next;
           renderInventory();
+          renderMachine();
           return result;
         }
         function inventoryDialog(title, content, kind, id = null) {
@@ -4714,15 +4951,21 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           const index = ++issueRowCounter;
           return `<tr data-stock-issue-row data-planned="${line?.plannedMicro || 0}" ${locked ? `data-locked-id="${line.materialId}"` : ""}><td><select name="material" aria-label="خامة الصرف ${index}" required ${locked ? "disabled" : ""}>${stockMaterialOptions(line?.materialId)}</select><small data-issue-dimensions>${line?.parts?.map((part) => `بند ${part.itemIndex}: ${esc(dimensionLabel(part.dimensions))}`).join("<br>") || "خامة إضافية دون تقدير في التركيبة"}</small></td><td class="amount">${stockNumber(line?.plannedMicro || 0)}</td><td>${inputField(`الكمية الفعلية ${index}`, "actual", 'type="number" min="0" max="1000000" step="0.000001" inputmode="decimal" required', line ? stockInput(line.plannedMicro) : "")}</td><td data-issue-balance></td><td>${locked ? "" : `<button type="button" class="remove-line" data-action="stock-remove-raw" aria-label="حذف خامة الصرف ${index}">×</button>`}</td></tr>`;
         }
-        function openProductionIssue(id) {
+        function openProductionIssue(id, machineContext = false) {
           const order = findOrder(state, id);
+          if (order.department === "banner" && !machineContext) {
+            location.hash = "machine";
+            setPage("machine");
+            openMachineOrder(id);
+            return;
+          }
           if (!order.sentAt) fail("أرسل الطلب للقسم أولًا");
           if (issueStatus(order)) fail("تم اعتماد صرف الطلب بالفعل");
           const estimate = stockEstimate(order);
           issueRowCounter = 0;
           inventoryDialog(
             `اعتماد صرف ${orderNumber(id)}`,
-            `<div class="linked-order-box"><strong>${esc(order.title)}</strong><p>القسم المعني: <b>${esc(DEPARTMENTS[order.department])}</b></p><p>العميل: ${esc(order.customer.name)}</p></div><p class="form-hint">يراجع مسؤول القسم المقادير ويعدلها إلى الكميات المستهلكة فعليًا بوحدة كل خامة، ثم يؤكد الصرف. لا يُخصم شيء قبل التأكيد؛ اعتماد واحد فقط لكل طلب.</p>${estimate.warnings.length ? `<p class="storage-warning">${estimate.warnings.map(esc).join("<br>")}</p>` : ""}<h3 class="form-section-title">المقدّر والفعلـي<button class="small-button" type="button" data-action="stock-add-raw">+ إضافة خامة للصرف</button></h3><div class="table-scroll"><table class="stock-issue-table"><thead><tr><th>الخامة / أبعاد الاستهلاك</th><th>المقدر</th><th>المستهلك فعليًا</th><th>المتاح</th><th></th></tr></thead><tbody id="stock-issue-lines">${estimate.materials.map((line) => stockIssueRow(line, true)).join("")}</tbody></table></div><div class="form-grid">${inputField("اسم مسؤول القسم", "actor", 'required maxlength="120"', currentUser.name)}<label>ملاحظة اعتماد الصرف<textarea name="reason" maxlength="1000" required placeholder="سبب تعديل الكميات أو مرجع الصرف"></textarea></label></div><p class="form-hint">هذه معاينة محلية لسير الصرف، وليست تحققًا من هوية أو صلاحيات الموظف. ستُربط بشاشة القسم وصلاحياته عند بنائه.</p>`,
+            `<div class="linked-order-box"><strong>${esc(order.title)}</strong><p>القسم المعني: <b>${esc(DEPARTMENTS[order.department])}</b></p><p>العميل: ${esc(order.customer.name)}</p></div><p class="form-hint">يراجع مسؤول القسم المقادير ويعدلها إلى الكميات المستهلكة فعليًا بوحدة كل خامة، ثم يؤكد الصرف. لا يُخصم شيء قبل التأكيد؛ اعتماد واحد فقط لكل طلب.</p>${estimate.warnings.length ? `<p class="storage-warning">${estimate.warnings.map(esc).join("<br>")}</p>` : ""}<h3 class="form-section-title">المقدّر والفعلـي<button class="small-button" type="button" data-action="stock-add-raw">+ إضافة خامة للصرف</button></h3><div class="table-scroll"><table class="stock-issue-table"><thead><tr><th>الخامة / أبعاد الاستهلاك</th><th>المقدر</th><th>المستهلك فعليًا</th><th>المتاح</th><th></th></tr></thead><tbody id="stock-issue-lines">${estimate.materials.map((line) => stockIssueRow(line, true)).join("")}</tbody></table></div><div class="form-grid">${inputField("اسم مسؤول القسم", "actor", 'required maxlength="120"', currentUser.name)}<label>ملاحظة اعتماد الصرف<textarea name="reason" maxlength="1000" required placeholder="سبب تعديل الكميات أو مرجع الصرف"></textarea></label></div><p class="form-hint">هذه مراجعة محلية لسير الصرف وليست تحققًا من هوية الموظف. طلبات اللافتات تُراجع من المكينة، وربط صلاحيات المستخدمين عند الانتقال للنظام الفعلي.</p>`,
             "stock-production",
             id,
           );
@@ -4763,7 +5006,10 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
               );
             });
           const pending = state.orders.filter(
-            (order) => order.sentAt && !issueStatus(order),
+            (order) =>
+              order.sentAt &&
+              !issueStatus(order) &&
+              !machineJob(machine, order.id)?.noMaterials,
           );
           $("#inventory-stats").innerHTML = [
             ["الخامات الفعالة", active.length],
@@ -4871,8 +5117,12 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
                     order.customer.name,
                   ]) &&
                   (inventoryFilter === "all" ||
-                    (inventoryFilter === "pending" && !issueStatus(order)) ||
-                    (inventoryFilter === "approved" && issueStatus(order)) ||
+                    (inventoryFilter === "pending" &&
+                      !issueStatus(order) &&
+                      !machineJob(machine, order.id)?.noMaterials) ||
+                    (inventoryFilter === "approved" &&
+                      (issueStatus(order) ||
+                        machineJob(machine, order.id)?.noMaterials)) ||
                     inventoryFilter === order.department),
               )
               .slice()
@@ -4881,7 +5131,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
               ? `<div class="table-scroll"><table class="reception-table"><thead><tr><th>الطلب / العميل</th><th>القسم المعني</th><th>حالة الصرف</th><th>الإجراء</th></tr></thead><tbody>${rows
                   .map((order) => {
                     const movement = issueStatus(order);
-                    return `<tr><td><span class="doc-number">${orderNumber(order.id)}</span><strong>${esc(order.title)}</strong><small>${esc(order.customer.name)}</small></td><td>${esc(DEPARTMENTS[order.department])}</td><td>${badge(movement ? "تم اعتماد الصرف" : "بانتظار مسؤول القسم", movement ? "teal" : "orange")}</td><td><button type="button" class="small-button" data-action="${movement ? "stock-movement-details" : "stock-production"}" data-id="${movement ? movement.id : order.id}">${movement ? "عرض الصرف" : "مراجعة المقدّر واعتماد الفعلي"}</button></td></tr>`;
+                    return `<tr><td><span class="doc-number">${orderNumber(order.id)}</span><strong>${esc(order.title)}</strong><small>${esc(order.customer.name)}</small></td><td>${esc(DEPARTMENTS[order.department])}</td><td>${badge(movement ? "تم اعتماد الصرف" : machineJob(machine, order.id)?.noMaterials ? "بلا استهلاك خامات" : "بانتظار مسؤول القسم", movement || machineJob(machine, order.id)?.noMaterials ? "teal" : "orange")}</td><td><button type="button" class="small-button" data-action="${movement ? "stock-movement-details" : order.department === "banner" ? "machine-open" : "stock-production"}" data-id="${movement ? movement.id : order.id}">${movement ? "عرض الصرف" : order.department === "banner" ? "فتح في المكينة" : "مراجعة المقدّر واعتماد الفعلي"}</button></td></tr>`;
                   })
                   .join("")}</tbody></table></div>`
               : "";
@@ -4946,12 +5196,265 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
                 ? assertInventory(JSON.parse(event.newValue))
                 : newInventory();
               renderInventory();
+              renderMachine();
             } catch {
               inventoryReadOnly = true;
               inventoryWarning(
                 "تغيّرت صيغة المخزون المحفوظ؛ الحفظ متوقف لحماية السجلات.",
               );
             }
+          }
+        });
+
+        let machine = newMachine(),
+          machineMode = "persistent",
+          machineReadOnly = false,
+          machineSearch = "",
+          machineFilter = "all";
+        function machineWarning(message) {
+          const box = $("#machine-warning");
+          box.textContent = message;
+          box.hidden = false;
+        }
+        try {
+          const raw = localStorage.getItem(MACHINE_KEY);
+          if (raw) {
+            try {
+              machine = assertMachine(JSON.parse(raw));
+            } catch {
+              machineReadOnly = true;
+              machineWarning(
+                "تعذر قراءة سجل المكينة؛ الحفظ متوقف لحمايته ولم تتغير البيانات.",
+              );
+            }
+          }
+        } catch {
+          machineMode = "memory";
+          machineWarning("سجل المكينة مؤقت في هذه الصفحة ويُفقد عند تحديثها.");
+        }
+        function latestMachine() {
+          if (machineReadOnly) fail("الحفظ متوقف لحماية سجل المكينة");
+          if (machineMode === "memory") return machine;
+          const raw = localStorage.getItem(MACHINE_KEY);
+          return raw ? assertMachine(JSON.parse(raw)) : newMachine();
+        }
+        function machineProductionCheck(order) {
+          machineOrder(order);
+          const job = machineJob(latestMachine(), order.id);
+          if (!job) fail("ابدأ تنفيذ الطلب من شاشة المكينة قبل اعتماد الخامات");
+          if (job.completedAt)
+            fail("اكتمل طلب المكينة؛ لا يمكن اعتماد صرف جديد له");
+        }
+        function machineState(order) {
+          const job = machineJob(machine, order.id);
+          return job?.completedAt ? "completed" : job ? "running" : "waiting";
+        }
+        const machineLabels = {
+          waiting: "بانتظار التنفيذ",
+          running: "قيد التنفيذ",
+          completed: "مكتمل",
+        };
+        function machineBadge(order) {
+          const status = machineState(order);
+          return badge(
+            machineLabels[status],
+            status === "completed"
+              ? "teal"
+              : status === "running"
+                ? "orange"
+                : "muted",
+          );
+        }
+        function machineDate(value) {
+          return value
+            ? new Intl.DateTimeFormat("ar-SD", {
+                dateStyle: "medium",
+                timeStyle: "short",
+                timeZone: "Africa/Khartoum",
+              }).format(new Date(value))
+            : "—";
+        }
+        function machineCommit(change, form) {
+          const latest = latestMachine(),
+            reception = currentReception(),
+            stock = latestInventory(),
+            order = machineOrder(findOrder(reception, Number(form.dataset.id)));
+          if (
+            latest.revision !== Number(form.dataset.machineRevision) ||
+            JSON.stringify(order) !== form.dataset.orderSource
+          ) {
+            machine = latest;
+            state = reception;
+            renderAll();
+            fail(
+              "تغيّر الطلب أو سجل المكينة في نافذة أخرى؛ أغلق النافذة وأعد فتحها قبل الحفظ",
+            );
+          }
+          if (
+            machineMode === "persistent" &&
+            (storageMode === "memory" || inventoryMode === "memory")
+          )
+            fail(
+              "لا يمكن حفظ تنفيذ دائم مع طلبات أو مخزون مؤقت؛ تحقّق من التخزين",
+            );
+          const next = clone(latest),
+            result = change(next, order, stock);
+          next.revision++;
+          assertMachine(next);
+          if (machineMode === "persistent")
+            try {
+              localStorage.setItem(MACHINE_KEY, JSON.stringify(next));
+            } catch {
+              fail(
+                "تعذر حفظ عملية المكينة؛ لم تُسجل العملية. أبقِ النافذة مفتوحة وأعد المحاولة",
+              );
+            }
+          machine = next;
+          state = reception;
+          inventory = stock;
+          renderAll();
+          return result;
+        }
+        function renderMachine() {
+          const all = state.orders.filter(
+            (order) => order.department === "banner" && order.sentAt,
+          );
+          const counts = Object.fromEntries(
+            ["waiting", "running", "completed"].map((status) => [
+              status,
+              all.filter((order) => machineState(order) === status).length,
+            ]),
+          );
+          $("#machine-stats").innerHTML = [
+            ["بانتظار التنفيذ", counts.waiting],
+            ["قيد التنفيذ", counts.running],
+            ["مكتملة", counts.completed],
+            [
+              "بانتظار اعتماد الخامات",
+              all.filter(
+                (order) =>
+                  machineState(order) !== "completed" && !issueStatus(order),
+              ).length,
+            ],
+          ]
+            .map(
+              ([label, count]) =>
+                `<div class="summary-card"><span>${label}</span><strong>${number(count)}</strong></div>`,
+            )
+            .join("");
+          const query = machineSearch.trim().toLocaleLowerCase("ar");
+          const rows = all
+            .filter(
+              (order) =>
+                (machineFilter === "all" ||
+                  (machineFilter === "urgent" && order.priority === "urgent") ||
+                  machineFilter === machineState(order)) &&
+                (!query ||
+                  [
+                    orderNumber(order.id),
+                    order.title,
+                    order.customer.name,
+                    order.specifications,
+                    order.routingNote,
+                  ]
+                    .join(" ")
+                    .toLocaleLowerCase("ar")
+                    .includes(query)),
+            )
+            .sort((a, b) => {
+              const rank = { waiting: 0, running: 1, completed: 2 };
+              return (
+                rank[machineState(a)] - rank[machineState(b)] ||
+                (a.priority === "urgent" ? -1 : 0) -
+                  (b.priority === "urgent" ? -1 : 0) ||
+                (a.dueDate || "9999").localeCompare(b.dueDate || "9999") ||
+                a.id - b.id
+              );
+            });
+          $("#machine-count").textContent = `${number(rows.length)} طلب`;
+          $("#machine-panel").innerHTML = rows.length
+            ? `<div class="table-scroll"><table class="reception-table machine-table"><thead><tr><th>الطلب / العمل</th><th>العميل</th><th>التسليم / الأولوية</th><th>التنفيذ</th><th>الخامات</th><th>المرفقات</th><th></th></tr></thead><tbody>${rows.map((order) => `<tr><td><span class="doc-number">${orderNumber(order.id)}</span><strong>${esc(order.title)}</strong></td><td>${esc(order.customer.name)}</td><td>${dateLabel(order.dueDate)}${order.priority === "urgent" ? '<small class="priority-urgent">مستعجل</small>' : "<small>عادي</small>"}</td><td>${machineBadge(order)}</td><td>${badge(issueStatus(order) ? "تم اعتماد الصرف" : machineJob(machine, order.id)?.noMaterials ? "بلا استهلاك خامات" : "لم يُعتمد", issueStatus(order) ? "teal" : "muted")}</td><td>${number(order.items.reduce((sum, item) => sum + (item.attachments?.length || 0), 0))} ملف</td><td><button type="button" class="small-button" data-action="machine-open" data-id="${order.id}">فتح الطلب</button></td></tr>`).join("")}</tbody></table></div>`
+            : `<div class="reception-empty"><strong>${query || machineFilter !== "all" ? "لا توجد نتائج مطابقة" : "لا توجد طلبات مرسلة للمكينة"}</strong><p>تظهر هنا طلبات قسم طباعة اللافتات بعد إرسالها من الاستقبال.</p></div>`;
+          const summary = $("#dashboard-machine");
+          summary.hidden = !all.length;
+          summary.innerHTML = `<div class="recent-header"><h3>المكينة</h3><a class="text-button" href="#machine">فتح المكينة ←</a></div><p class="catalog-dashboard-counts">${number(counts.waiting)} بانتظار التنفيذ · ${number(counts.running)} قيد التنفيذ · ${number(counts.completed)} مكتملة</p>`;
+        }
+        function machineItems(order) {
+          return `<div class="table-scroll"><table class="reception-table"><thead><tr><th>البند / مواصفات الطباعة</th><th>الكمية</th><th>الوحدة</th></tr></thead><tbody>${order.items.map((item, index) => `<tr><td><strong>${index + 1} · ${esc(item.description)}</strong></td><td>${number(item.qtyMilli / 1000)}</td><td>${esc(item.unit)}</td></tr>`).join("")}</tbody></table></div>`;
+        }
+        function machineRequirements(order) {
+          const estimate = stockEstimate(order);
+          return `<section class="order-requirements"><h3 class="form-section-title">الخامات المقدّرة للطباعة</h3><p class="form-hint">للمراجعة فقط؛ اعتماد الاستهلاك الفعلي هو الذي يخصم المخزون.</p>${estimate.warnings.length ? `<p class="storage-warning">${estimate.warnings.map(esc).join("<br>")}</p>` : ""}${estimate.materials.map((line) => `<div class="order-file-group"><h4>${esc(line.code)} · ${esc(line.name)}</h4><p>المقدّر: <b>${stockNumber(line.plannedMicro)}</b> ${esc(line.unit)}</p>${line.parts.map((part) => `<p class="form-hint">البند ${part.itemIndex} · ${esc(dimensionLabel(part.dimensions))}</p>`).join("")}</div>`).join("")}</section>`;
+        }
+        function openMachineOrder(id) {
+          const order = machineOrder(findOrder(state, id)),
+            job = machineJob(machine, id),
+            issue = issueStatus(order);
+          showModal(
+            `طلب المكينة ${orderNumber(id)}`,
+            `<div class="machine-job-heading"><h3 class="order-detail-title">${esc(order.title)}</h3>${machineBadge(order)}</div><dl class="detail-grid"><div><dt>العميل</dt><dd>${esc(order.customer.name)}</dd></div><div><dt>القسم</dt><dd>طباعة اللافتات</dd></div><div><dt>التسليم</dt><dd>${dateLabel(order.dueDate)}</dd></div><div><dt>الأولوية</dt><dd>${order.priority === "urgent" ? "مستعجل" : "عادي"}</dd></div><div><dt>أُرسل إلى المكينة</dt><dd>${esc(machineDate(order.sentAt))}</dd></div><div><dt>صرف الخامات</dt><dd>${issue ? "تم الاعتماد" : job?.noMaterials ? "أُقرّ عدم وجود استهلاك" : "لم يُعتمد بعد"}</dd></div></dl>${order.specifications ? `<h3 class="form-section-title">مواصفات العمل</h3><p class="detail-note">${esc(order.specifications)}</p>` : ""}${order.routingNote ? `<h3 class="form-section-title">تعليمات الاستقبال</h3><p class="detail-note">${esc(order.routingNote)}</p>` : ""}<h3 class="form-section-title">بنود الطباعة</h3>${machineItems(order)}${orderFilesDisplay(order)}${machineRequirements(order)}${job ? `<section class="machine-history"><h3 class="form-section-title">سجل التنفيذ</h3><p>بدء التنفيذ: <b>${esc(job.startedBy)}</b> · ${esc(machineDate(job.startedAt))}</p>${issue ? `<p>اعتماد الخامات: <b>${esc(issue.createdBy)}</b> · ${esc(machineDate(issue.createdAt))}</p>` : ""}${job.completedAt ? `<p>إنهاء التنفيذ: <b>${esc(job.completedBy)}</b> · ${esc(machineDate(job.completedAt))}</p>${job.completionNote ? `<p class="detail-note">${esc(job.completionNote)}</p>` : ""}` : ""}</section>` : ""}`,
+            `<button type="button" class="secondary-button" data-action="close-modal">إغلاق</button>${issue ? `<button type="button" class="secondary-button" data-action="stock-movement-details" data-id="${issue.id}">عرض الصرف المعتمد</button>` : ""}${!job ? `<button type="button" class="primary-button" data-action="machine-start" data-id="${id}">بدء التنفيذ</button>` : !job.completedAt ? `${!issue ? `<button type="button" class="secondary-button" data-action="machine-consumption" data-id="${id}">مراجعة الخامات واعتماد الفعلي</button>` : ""}<button type="button" class="primary-button" data-action="machine-finish" data-id="${id}">إنهاء التنفيذ</button>` : ""}`,
+          );
+          modal.dataset.orderId = id;
+          modal.querySelector(".dialog-heading .eyebrow").textContent =
+            "المكينة";
+        }
+        function openMachineAction(id, finish = false) {
+          const order = machineOrder(findOrder(state, id)),
+            job = machineJob(machine, id);
+          if (finish && (!job || job.completedAt))
+            fail("الطلب ليس قيد التنفيذ");
+          if (!finish && job) fail("بدأ تنفيذ الطلب بالفعل");
+          const issue = issueStatus(order),
+            estimate = stockEstimate(order),
+            noMaterials = finish && !issue && !estimate.materials.length;
+          if (finish && !issue && !noMaterials)
+            fail(
+              "اعتمد استهلاك الخامات الفعلي أولًا، أو سجّل صفرًا للخامة المقدرة التي لم تُستهلك",
+            );
+          showModal(
+            finish
+              ? `إنهاء تنفيذ ${orderNumber(id)}`
+              : `بدء تنفيذ ${orderNumber(id)}`,
+            `<div class="linked-order-box"><strong>${esc(order.title)}</strong><p>العميل: ${esc(order.customer.name)}</p></div><div class="form-grid">${inputField("اسم المشغّل", "actor", 'required maxlength="120"', currentUser.name)}${finish ? `<label class="full-width">ملاحظة الإنهاء<textarea name="note" maxlength="2000" ${noMaterials ? "required" : ""}></textarea></label>` : ""}</div>${noMaterials ? '<label class="machine-confirm-check"><input type="checkbox" name="noMaterials" required /> أؤكد أن الطلب لم يستهلك خامات من المخزون</label><p class="form-hint">لا توجد تركيبة مقدرة لهذا الطلب. إن استُهلكت خامة، ارجع إلى مراجعة الخامات وأضفها واعتمد صرفها بدل هذا الإقرار.</p>' : `<p class="form-hint">${finish ? "إنهاء الطباعة لا ينشئ فاتورة أو يسجل تسليمًا للعميل، ولا يخصم الخامات مرة ثانية." : "بدء التنفيذ يسجل المشغّل والوقت فقط؛ لا يخصم خامات ولا يغيّر قيمة الطلب."}</p>`}`,
+            `<button type="button" class="secondary-button" data-action="close-modal">إلغاء</button><button type="submit" class="primary-button">${finish ? "تأكيد إنهاء التنفيذ" : "تأكيد بدء التنفيذ"}</button>`,
+            true,
+          );
+          modal.querySelector(".dialog-heading .eyebrow").textContent =
+            "المكينة";
+          const form = $("#document-form");
+          form.dataset.kind = finish ? "machine-finish" : "machine-start";
+          form.dataset.id = id;
+          form.dataset.machineRevision = machine.revision;
+          form.dataset.orderSource = JSON.stringify(order);
+        }
+        function openMachineConsumption(id) {
+          const order = machineOrder(findOrder(state, id));
+          machineProductionCheck(order);
+          openProductionIssue(id, true);
+          modal.querySelector(".dialog-heading .eyebrow").textContent =
+            "المكينة";
+          $("#document-form").dataset.machineContext = "true";
+        }
+        $("#machine-search").addEventListener("input", (event) => {
+          machineSearch = event.target.value;
+          renderMachine();
+        });
+        $("#machine-filter").addEventListener("change", (event) => {
+          machineFilter = event.target.value;
+          renderMachine();
+        });
+        window.addEventListener("storage", (event) => {
+          if (event.key !== MACHINE_KEY) return;
+          try {
+            machine = event.newValue
+              ? assertMachine(JSON.parse(event.newValue))
+              : newMachine();
+            renderMachine();
+            renderInventory();
+          } catch {
+            machineReadOnly = true;
+            machineWarning("تغيّرت صيغة سجل المكينة؛ الحفظ متوقف لحمايته.");
           }
         });
 
@@ -5932,14 +6435,23 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           renderReception();
           renderCatalog();
           renderInventory();
+          renderMachine();
         }
         function pageFromHash(hash = location.hash) {
-          return ["#reception", "#catalog", "#inventory"].includes(hash)
+          return ["#reception", "#catalog", "#inventory", "#machine"].includes(
+            hash,
+          )
             ? hash.slice(1)
             : "dashboard";
         }
         function setPage(page, focus = false) {
-          for (const name of ["dashboard", "reception", "catalog", "inventory"])
+          for (const name of [
+            "dashboard",
+            "reception",
+            "catalog",
+            "inventory",
+            "machine",
+          ])
             $(`#${name}-view`).hidden = name !== page;
           document.querySelectorAll("nav .nav-item").forEach((link) => {
             if (link.hash === `#${page}`)
@@ -5951,6 +6463,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
             reception: "الاستقبال",
             catalog: "الخدمات والمنتجات",
             inventory: "المخزون",
+            machine: "المكينة",
           }[page];
           $("#page-title").textContent = title;
           document.title = `برو ميديا | ${title}`;
@@ -6273,6 +6786,36 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
             if (["order", "direct"].includes(form.dataset.kind))
               body.items = readItems();
             switch (form.dataset.kind) {
+              case "machine-start":
+                machineCommit(
+                  (next, order) =>
+                    startMachineJob(next, order, body.actor, now),
+                  form,
+                );
+                closeModal(true);
+                openMachineOrder(id);
+                toast("بدأ تنفيذ الطلب في المكينة");
+                break;
+              case "machine-finish":
+                machineCommit(
+                  (next, order, stock) =>
+                    completeMachineJob(
+                      next,
+                      order,
+                      stock,
+                      {
+                        actor: body.actor,
+                        note: body.note,
+                        noMaterials: body.noMaterials === "on",
+                      },
+                      now,
+                    ),
+                  form,
+                );
+                closeModal(true);
+                openMachineOrder(id);
+                toast("تم إنهاء طباعة الطلب");
+                break;
               case "stock-movement":
                 commitInventory(
                   (next, materials) =>
@@ -6303,6 +6846,8 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
                     order = findOrder(latest, id);
                   if (JSON.stringify(order) !== form.dataset.orderSource)
                     fail("تغيّر الطلب؛ أعد فتح مراجعة الصرف قبل الاعتماد");
+                  if (order.department === "banner")
+                    machineProductionCheck(order);
                   return recordProductionIssue(
                     next,
                     materials,
@@ -6323,7 +6868,11 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
                     now,
                   );
                 }, form);
-                closeModal(true);
+                {
+                  const machineContext = form.dataset.machineContext === "true";
+                  closeModal(true);
+                  if (machineContext) openMachineOrder(id);
+                }
                 toast("تم اعتماد الكمية الفعلية وخصمها من المخزون");
                 break;
               case "catalog-material":
@@ -6422,6 +6971,20 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           const id = Number(button.dataset.id);
           try {
             switch (button.dataset.action) {
+              case "machine-open":
+                location.hash = "machine";
+                setPage("machine");
+                openMachineOrder(id);
+                break;
+              case "machine-start":
+                openMachineAction(id);
+                break;
+              case "machine-finish":
+                openMachineAction(id, true);
+                break;
+              case "machine-consumption":
+                openMachineConsumption(id);
+                break;
               case "catalog-new-entry":
                 openCatalogEditor();
                 break;
