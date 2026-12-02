@@ -2404,6 +2404,137 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
       #dashboard-machine {
         margin-top: 20px;
       }
+      .text-input {
+        font: inherit;
+        width: 100%;
+        min-width: 0;
+        border: 1px solid #cfdbe4;
+        border-radius: 7px;
+        padding: 9px 11px;
+        background: #fff;
+        color: #1f3e58;
+        font-size: 14px;
+        min-height: 44px;
+      }
+      .pricing-rate-panel {
+        margin: 18px 22px;
+        padding: 18px 20px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 18px;
+        flex-wrap: wrap;
+        background: #f4f8fc;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+      }
+      .pricing-rate-panel h2 {
+        font-size: 17px;
+        margin: 0 0 4px;
+      }
+      .rate-actions {
+        display: flex;
+        align-items: flex-end;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .rate-actions .field-label {
+        min-width: 190px;
+      }
+      .rate-actions .text-input {
+        width: 180px;
+      }
+      .pricing-tabs {
+        border-top: 0;
+        padding-top: 0;
+      }
+      .pricing-tabs [role="tab"][aria-selected="true"] {
+        background: #1f6feb;
+        color: #fff;
+        border-color: #1f6feb;
+      }
+      .attendance-screen {
+        margin: 18px 22px;
+        display: grid;
+        grid-template-columns: minmax(280px, 1fr) minmax(320px, 1.4fr);
+        gap: 18px;
+      }
+      .attendance-form,
+      .attendance-log-panel,
+      .settings-form,
+      .settings-info {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+        background: #fff;
+      }
+      .attendance-form label,
+      .settings-form label {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        font-size: 14px;
+        margin-bottom: 14px;
+      }
+      .attendance-form .action-group,
+      .settings-form .action-group {
+        margin-top: 4px;
+      }
+      .pin-input {
+        letter-spacing: 0.35em;
+        text-align: center;
+        font-size: 20px;
+      }
+      #attendance-result {
+        min-height: 20px;
+        margin: 12px 0 0;
+      }
+      .settings-panel {
+        margin: 18px 22px;
+        display: grid;
+        grid-template-columns: minmax(280px, 1fr) minmax(320px, 1.4fr);
+        gap: 18px;
+      }
+      #settings-status {
+        min-height: 20px;
+        margin: 12px 0 0;
+      }
+      .settings-info dl {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 8px 16px;
+        margin: 0;
+        font-size: 14px;
+      }
+      .settings-info dt {
+        color: #5a7188;
+      }
+      .settings-info dd {
+        margin: 0;
+        text-align: right;
+      }
+      .rate-input {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .rate-input input {
+        font: inherit;
+        width: 150px;
+        border: 1px solid #cfdbe4;
+        border-radius: 7px;
+        padding: 8px 10px;
+        background: #fff;
+        color: #1f3e58;
+        font-size: 13px;
+        min-height: 42px;
+      }
+      @media (max-width: 900px) {
+        .attendance-screen,
+        .settings-panel {
+          grid-template-columns: 1fr;
+        }
+      }
     </style>
   </head>
   <body>
@@ -2518,6 +2649,94 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
             >
               <path d="M7 9V4h10v5M7 18H5V9h14v9h-2M7 15h10v5H7zM17 6h1" /></svg
             ><span>الطباعة</span><span class="nav-active-dot"></span
+          ></a>
+          <a href="#employees" class="nav-item"
+            ><svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              aria-hidden="true"
+            >
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></svg
+            ><span>الموظفين</span><span class="nav-active-dot"></span
+          ></a>
+          <a href="#customers" class="nav-item"
+            ><svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              aria-hidden="true"
+            >
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87M14 3.13a4 4 0 0 1 0 7.75" /></svg
+            ><span>العملاء</span><span class="nav-active-dot"></span
+          ></a>
+          <a href="#purchases" class="nav-item"
+            ><svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              aria-hidden="true"
+            >
+              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+              <path d="M3 6h18M16 10a4 4 0 0 1-8 0" /></svg
+            ><span>المشتريات</span><span class="nav-active-dot"></span
+          ></a>
+          <a href="#pricing" class="nav-item"
+            ><svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              aria-hidden="true"
+            >
+              <path d="M20.59 13.41 13.42 20.6a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z" />
+              <path d="M7 7h.01" /></svg
+            ><span>التسعير</span><span class="nav-active-dot"></span
+          ></a>
+          <a href="#attendance" class="nav-item"
+            ><svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 6v6l4 2" /></svg
+            ><span>الحضور والانصراف</span><span class="nav-active-dot"></span
+          ></a>
+          <a href="#settings" class="nav-item"
+            ><svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="3" />
+              <path
+                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"
+              /></svg
+            ><span>الاعدادات</span><span class="nav-active-dot"></span
           ></a>
         </nav>
         <div class="sidebar-bottom">
@@ -2700,6 +2919,42 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
               class="recent-orders"
               aria-label="ملخص الطباعة"
               hidden
+            ></section>
+            <section
+              id="dashboard-employees"
+              class="recent-orders"
+              hidden
+              aria-label="ملخص الموظفين"
+            ></section>
+            <section
+              id="dashboard-customers"
+              class="recent-orders"
+              hidden
+              aria-label="ملخص العملاء"
+            ></section>
+            <section
+              id="dashboard-purchases"
+              class="recent-orders"
+              hidden
+              aria-label="ملخص المشتريات"
+            ></section>
+            <section
+              id="dashboard-pricing"
+              class="recent-orders"
+              hidden
+              aria-label="ملخص التسعير"
+            ></section>
+            <section
+              id="dashboard-attendance"
+              class="recent-orders"
+              hidden
+              aria-label="ملخص الحضور والانصراف"
+            ></section>
+            <section
+              id="dashboard-settings"
+              class="recent-orders"
+              hidden
+              aria-label="ملخص الاعدادات"
             ></section>
           </section>
           <section id="reception-view" hidden aria-labelledby="reception-title">
@@ -3110,6 +3365,290 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
               اسم المشغّل عينة في هذا النموذج المحلي؛ الصلاحيات الحقيقية عند
               الربط بالنظام.
             </p>
+          <section id="employees-view" hidden aria-labelledby="employees-title">
+            <div class="page-heading">
+              <div>
+                <span class="eyebrow">إدارة الأفراد</span>
+                <h1 id="employees-title">
+                  الموظفين<span class="heading-dot">.</span>
+                </h1>
+                <p>بيانات الموظفين وأيام حضورهم</p>
+              </div>
+              <div class="action-group">
+                <button
+                  type="button"
+                  class="primary-button"
+                  data-action="new-employee"
+                >
+                  إضافة موظف
+                </button>
+              </div>
+            </div>
+            <div class="reception-toolbar">
+              <label class="search-field"
+                  ><span class="sr-only">بحث في سجلات الموظفين</span
+                  ><input
+                    id="employees-search"
+                    type="search"
+                    placeholder="ابحث بالاسم أو المسمى الوظيفي"
+                    autocomplete="off"
+                  /></label>
+              <span id="employees-count" class="results-count" aria-live="polite"></span>
+            </div>
+            <div id="employees-panel"></div>
+          </section>
+          <section id="customers-view" hidden aria-labelledby="customers-title">
+            <div class="page-heading">
+              <div>
+                <span class="eyebrow">القاعدة التجارية</span>
+                <h1 id="customers-title">
+                  العملاء<span class="heading-dot">.</span>
+                </h1>
+                <p>سجل العملاء وبيانات التواصل</p>
+              </div>
+              <div class="action-group">
+                <button
+                  type="button"
+                  class="primary-button"
+                  data-action="new-customer"
+                >
+                  إضافة عميل
+                </button>
+              </div>
+            </div>
+            <div class="reception-toolbar">
+              <label class="search-field"
+                  ><span class="sr-only">بحث في سجلات العملاء</span
+                  ><input
+                    id="customers-search"
+                    type="search"
+                    placeholder="ابحث بالاسم أو الرقم"
+                    autocomplete="off"
+                  /></label>
+              <span id="customers-count" class="results-count" aria-live="polite"></span>
+            </div>
+            <div id="customers-panel"></div>
+          </section>
+          <section id="purchases-view" hidden aria-labelledby="purchases-title">
+            <div class="page-heading">
+              <div>
+                <span class="eyebrow">تأمين المواد</span>
+                <h1 id="purchases-title">
+                  المشتريات<span class="heading-dot">.</span>
+                </h1>
+                <p>أوامر الشراء المربطة بالمخزون</p>
+              </div>
+              <div class="action-group">
+                <button
+                  type="button"
+                  class="primary-button"
+                  data-action="new-purchase"
+                >
+                  شراء جديد
+                </button>
+              </div>
+            </div>
+            <div class="reception-toolbar">
+              <label class="search-field"
+                  ><span class="sr-only">بحث في سجلات المشتريات</span
+                  ><input
+                    id="purchases-search"
+                    type="search"
+                    placeholder="ابحث برقم الشراء أو المورد"
+                    autocomplete="off"
+                  /></label>
+              <span id="purchases-count" class="results-count" aria-live="polite"></span>
+            </div>
+            <p class="form-hint catalog-footnote">
+              إدخال المشتريات إلى المخزون يضيف حركة توريد لكل خامة تلقائيًا.
+            </p>
+            <div id="purchases-panel"></div>
+          </section>
+          <section id="pricing-view" hidden aria-labelledby="pricing-title">
+            <div class="page-heading">
+              <div>
+                <span class="eyebrow">الأسعار</span>
+                <h1 id="pricing-title">
+                  التسعير<span class="heading-dot">.</span>
+                </h1>
+                <p>تسعير الخامات والخدمات والمنتجات بسعر صرف الدولار</p>
+              </div>
+            </div>
+            <div class="pricing-rate-panel" aria-labelledby="pricing-rate-title">
+              <div>
+                <h2 id="pricing-rate-title">سعر صرف الدولار</h2>
+                <p class="form-hint">
+                  تغير سعر الصرف يغير أسعار المنتجات والخدمات تلقائيًا.
+                </p>
+              </div>
+              <div class="rate-actions">
+                <label class="field-label" for="pricing-rate">سعر الصرف (ج.س)</label>
+                <input
+                  type="number"
+                  min="1"
+                  step="0.0001"
+                  id="pricing-rate"
+                  class="text-input"
+                />
+                <button
+                  type="button"
+                  class="primary-button"
+                  data-action="save-dollar-rate"
+                >
+                  تحديث السعر
+                </button>
+              </div>
+            </div>
+            <div class="reception-toolbar pricing-tabs" role="tablist" aria-label="تبويبات التسعير">
+              <button
+                type="button"
+                role="tab"
+                aria-selected="true"
+                class="secondary-button"
+                data-pricing-tab="materials"
+              >
+                تسعير الخامات
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                class="secondary-button"
+                data-pricing-tab="services"
+              >
+                تسعير الخدمات والمنتجات
+              </button>
+              <button
+                type="button"
+                class="primary-button"
+                data-action="new-service-price"
+              >
+                إضافة خدمة أو منتج
+              </button>
+            </div>
+            <div id="pricing-panel" role="tabpanel" aria-labelledby="pricing-title"></div>
+          </section>
+          <section id="attendance-view" hidden aria-labelledby="attendance-title">
+            <div class="page-heading">
+              <div>
+                <span class="eyebrow">الدوام</span>
+                <h1 id="attendance-title">
+                  الحضور والانصراف<span class="heading-dot">.</span>
+                </h1>
+                <p>تسجيل الحضور بإدخال رمز PIN الخاص بالموظف</p>
+              </div>
+            </div>
+            <div class="attendance-screen" aria-labelledby="attendance-title">
+              <div class="attendance-form">
+                <label class="field-label" for="attendance-pin">رمز PIN الخاص بالموظف</label>
+                <input
+                  type="password"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  id="attendance-pin"
+                  class="text-input pin-input"
+                  placeholder="أدخل الرمز"
+                />
+                <label class="field-label" for="attendance-date">تاريخ الحضور</label>
+                <input type="date" id="attendance-date" class="text-input" />
+                <div class="action-group">
+                  <button
+                    type="button"
+                    class="primary-button"
+                    data-action="attendance-present"
+                  >
+                    تسجيل حضور
+                  </button>
+                  <button
+                    type="button"
+                    class="secondary-button"
+                    data-action="attendance-late"
+                  >
+                    حضور متأخر
+                  </button>
+                  <button
+                    type="button"
+                    class="secondary-button"
+                    data-action="attendance-absent"
+                  >
+                    غياب
+                  </button>
+                </div>
+                <p id="attendance-result" class="form-hint" role="status" aria-live="polite"></p>
+              </div>
+              <div class="attendance-log-panel">
+                <div class="section-heading">
+                  <div>
+                    <span class="section-icon"
+                      ><svg
+                        width="21"
+                        height="21"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M12 6v6l4 2" /></svg
+                      ></span>
+                    <h2>آخر التسجيلات</h2>
+                  </div>
+                  <span class="subtle-label">الحضور والانصراف</span>
+                </div>
+                <div id="attendance-log"></div>
+              </div>
+            </div>
+          </section>
+          <section id="settings-view" hidden aria-labelledby="settings-title">
+            <div class="page-heading">
+              <div>
+                <span class="eyebrow">تفضيلات النظام</span>
+                <h1 id="settings-title">
+                  الاعدادات<span class="heading-dot">.</span>
+                </h1>
+                <p>بيانات الشركة والنسخ الاحتياطي المحلي</p>
+              </div>
+            </div>
+            <div class="settings-panel">
+              <div class="settings-form">
+                <label class="field-label" for="settings-company">اسم الشركة</label>
+                <input type="text" id="settings-company" class="text-input" />
+                <label class="field-label" for="settings-department">القسم الافتراضي للطلبات</label>
+                <select id="settings-department" class="text-input">
+                  <option value="banner">طباعة اللافتات</option>
+                  <option value="paper">طباعة</option>
+                </select>
+                <div class="action-group">
+                  <button
+                    type="button"
+                    class="primary-button"
+                    data-action="save-settings"
+                  >
+                    حفظ الاعدادات
+                  </button>
+                  <button
+                    type="button"
+                    class="secondary-button"
+                    data-action="backup-settings"
+                  >
+                    نسخ احتياطي محلي
+                  </button>
+                </div>
+                <p id="settings-status" class="form-hint" role="status" aria-live="polite"></p>
+              </div>
+              <div class="settings-info">
+                <div class="section-heading">
+                  <div>
+                    <h2>حالة البيانات</h2>
+                  </div>
+                  <span class="subtle-label">الاعدادات</span>
+                </div>
+                <div id="settings-info"></div>
+              </div>
+            </div>
           </section>
         </main>
         <footer class="workspace-footer">
@@ -3121,6 +3660,11 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
       id="reception-dialog"
       class="reception-dialog"
       aria-labelledby="dialog-title"
+    ></dialog>
+    <dialog
+      id="sections-dialog"
+      class="reception-dialog"
+      aria-labelledby="sections-dialog-title"
     ></dialog>
     <div
       id="app-toast"
@@ -4956,6 +5500,538 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           return store;
         }
         /* Inventory model end */
+        /* System sections model start */
+        const okS = (condition) => {
+          if (!condition) fail("صيغة سجلات أقسام النظام المحفوظة غير صحيحة");
+        };
+        const positiveSid = (value) =>
+          (Number.isSafeInteger(value) && value > 0) ||
+          (typeof value === "string" && /^[A-Z]\d+$/.test(value));
+        function nextSid(list, prefix) {
+          const used = new Set(list.map((item) => String(item.id)));
+          let candidate = 1;
+          while (used.has(`${prefix}${candidate}`)) candidate += 1;
+          return `${prefix}${candidate}`;
+        }
+        /* ---------- الموظفون (Employees) ---------- */
+        const EMPLOYEES_KEY = "promedia.prototype.employees.v1";
+        const newEmployees = () => ({ version: 1, revision: 0, employees: [] });
+        function employeePinDigits(store, employee) {
+          const pin = String(employee.pin || "").replace(/\D/g, "");
+          if (pin.length < 4 || pin.length > 6)
+            fail("رقم الموظف يجب أن يحمل رمزًا من 4 إلى 6 أرقام");
+          return pin;
+        }
+        function assertEmployees(store) {
+          okS(store.employees.every((employee) =>
+            positiveSid(employee.id) &&
+            String(employee.name || "").trim() &&
+            String(employee.pin || "").replace(/\D/g, "").length >= 4 &&
+            String(employee.pin || "").replace(/\D/g, "").length <= 6 &&
+            typeof employee.role === "string" &&
+            typeof employee.phone === "string" &&
+            Number.isInteger(employee.salaryMinor) && employee.salaryMinor >= 0 &&
+            Number.isInteger(employee.attendanceDays) && employee.attendanceDays >= 0 &&
+            Array.isArray(employee.attendance) &&
+            employee.attendance.every((entry) =>
+              typeof entry.date === "string" &&
+              /^\d{4}-\d{2}-\d{2}$/.test(entry.date) &&
+              ["present", "absent", "late"].includes(entry.status))
+          ));
+          const ids = new Set();
+          for (const employee of store.employees) {
+            if (ids.has(employee.id)) fail("تتكرر بيانات موظف في السجل");
+            ids.add(employee.id);
+          }
+          const pins = new Map();
+          for (const employee of store.employees) {
+            const pin = employeePinDigits(store, employee);
+            if (pins.has(pin))
+              fail("يتشارك موظفان رمز PIN نفسه؛ يجب أن يكون الرمز فريدًا");
+            pins.set(pin, employee.name);
+          }
+          return store;
+        }
+        function addEmployee(store, catalog, body, now) {
+          if (store.employees.length >= 2000) fail("بلغ سجل الموظفين الحد الأقصى للنموذج");
+          const name = text(body.name, "اسم الموظف", 120);
+          const pin = text(body.pin, "رمز PIN الخاص بالموظف", 20)
+            .replace(/\D/g, "");
+          if (pin.length < 4 || pin.length > 6)
+            fail("رمز PIN يجب أن يكون من 4 إلى 6 أرقام");
+          if (store.employees.some((item) => item.pin === pin))
+            fail("رمز PIN مستخدم من قبل؛ اختر رمزًا آخر");
+          const employee = {
+            id: nextSid(store.employees, "E"),
+            name,
+            pin,
+            role: text(body.role, "المسمى الوظيفي", 80),
+            phone: text(body.phone, "رقم التواصل", 40, true),
+            salaryMinor: Math.round(
+              decimal(body.salary, 2, "الراتب", 1000000000),
+            ),
+            attendanceDays: 0,
+            attendance: [],
+            createdAt: now,
+          };
+          const next = { ...store, employees: [...store.employees, employee] };
+          assertEmployees(next);
+          store.employees.push(employee);
+          return employee;
+        }
+        function updateEmployee(store, employeeId, body, now) {
+          const index = store.employees.findIndex((item) => item.id === employeeId);
+          if (index < 0) fail("الموظف غير موجود");
+          const pin = text(body.pin, "رمز PIN الخاص بالموظف", 20)
+            .replace(/\D/g, "");
+          if (pin.length < 4 || pin.length > 6)
+            fail("رمز PIN يجب أن يكون من 4 إلى 6 أرقام");
+          if (
+            store.employees.some(
+              (item) => item.id !== employeeId && item.pin === pin,
+            )
+          )
+            fail("رمز PIN مستخدم من قبل؛ اختر رمزًا آخر");
+          const next = {
+            ...store,
+            employees: store.employees.map((item) =>
+              item.id === employeeId
+                ? {
+                    ...item,
+                    name: text(body.name, "اسم الموظف", 120),
+                    pin,
+                    role: text(body.role, "المسمى الوظيفي", 80),
+                    phone: text(body.phone, "رقم التواصل", 40, true),
+                    salaryMinor: Math.round(
+                      decimal(body.salary, 2, "الراتب", 1000000000),
+                    ),
+                    updatedAt: now,
+                  }
+                : item,
+            ),
+          };
+          assertEmployees(next);
+          store.employees = next.employees;
+        }
+        function recordAttendanceEntry(store, employeeId, date, status, now) {
+          const employee = store.employees.find((item) => item.id === employeeId);
+          if (!employee) fail("الموظف غير موجود");
+          employee.attendance = employee.attendance.filter(
+            (entry) => entry.date !== date,
+          );
+          employee.attendance.push({ date, status, recordedAt: now });
+          employee.attendance.sort((left, right) =>
+            left.date.localeCompare(right.date),
+          );
+          employee.attendanceDays = employee.attendance.filter(
+            (entry) => entry.status === "present",
+          ).length;
+          const next = { ...store };
+          assertEmployees(next);
+          return employee;
+        }
+        function employeeByPin(store, pin) {
+          const digits = String(pin || "").replace(/\D/g, "");
+          return store.employees.find((item) => item.pin === digits);
+        }
+
+        /* ---------- العملاء (Customers) ---------- */
+        const CUSTOMERS_KEY = "promedia.prototype.customers.v1";
+        const newCustomers = () => ({ version: 1, revision: 0, customers: [] });
+        function assertCustomers(store) {
+          okS(store.customers.every((customer) =>
+            positiveSid(customer.id) &&
+            String(customer.name || "").trim() &&
+            typeof customer.phone === "string" &&
+            typeof customer.notes === "string" &&
+            typeof customer.createdAt === "string"
+          ));
+          const ids = new Set();
+          for (const customer of store.customers) {
+            if (ids.has(customer.id)) fail("تتكرر بيانات عميل في السجل");
+            ids.add(customer.id);
+          }
+          return store;
+        }
+        function customerReference(customer) {
+          return {
+            customerId: customer.id,
+            name: customer.name,
+            phone: customer.phone,
+          };
+        }
+        function addCustomer(store, body, now) {
+          if (store.customers.length >= 5000) fail("بلغ سجل العملاء الحد الأقصى للنموذج");
+          const name = text(body.name, "اسم العميل", 120);
+          if (store.customers.some((item) => item.name === name))
+            fail("العميل مسجل مسبقًا");
+          const customer = {
+            id: nextSid(store.customers, "C"),
+            name,
+            phone: text(body.phone, "رقم التواصل", 40, true),
+            notes: text(body.notes, "ملاحظات", 500, true),
+            createdAt: now,
+          };
+          const next = { ...store, customers: [...store.customers, customer] };
+          assertCustomers(next);
+          store.customers.push(customer);
+          return customer;
+        }
+        function updateCustomer(store, customerId, body, now) {
+          const index = store.customers.findIndex((item) => item.id === customerId);
+          if (index < 0) fail("العميل غير موجود");
+          const name = text(body.name, "اسم العميل", 120);
+          if (store.customers.some((item) => item.id !== customerId && item.name === name))
+            fail("العميل مسجل مسبقًا");
+          const next = {
+            ...store,
+            customers: store.customers.map((item) =>
+              item.id === customerId
+                ? {
+                    ...item,
+                    name,
+                    phone: text(body.phone, "رقم التواصل", 40, true),
+                    notes: text(body.notes, "ملاحظات", 500, true),
+                    updatedAt: now,
+                  }
+                : item,
+            ),
+          };
+          assertCustomers(next);
+          store.customers = next.customers;
+        }
+        function customerLookup(store, value) {
+          const query = String(value || "").trim().toLocaleLowerCase("ar");
+          if (!query) return null;
+          return (
+            store.customers.find(
+              (item) =>
+                item.name.toLocaleLowerCase("ar") === query ||
+                item.phone === value,
+            ) || null
+          );
+        }
+
+        /* ---------- المشتريات (Purchases, linked to inventory) ---------- */
+        const PURCHASES_KEY = "promedia.prototype.purchases.v1";
+        const newPurchases = () => ({
+          version: 1,
+          revision: 0,
+          nextPurchase: 1,
+          purchases: [],
+        });
+        function assertPurchases(store, catalog, employees) {
+          okS(store.purchases.every((purchase) =>
+            positiveSid(purchase.id) &&
+            /^P-\d{4}$/.test(purchase.number) &&
+            Number.isInteger(purchase.purchaseDate) &&
+            typeof purchase.supplier === "string" &&
+            typeof purchase.notes === "string" &&
+            Array.isArray(purchase.lines) &&
+            purchase.lines.length > 0 &&
+            purchase.lines.every((line) =>
+              catalog.materials.some((item) => item.id === line.materialId) &&
+              Number.isInteger(line.quantityMicro) && line.quantityMicro > 0 &&
+              Number.isInteger(line.unitPriceMinor) && line.unitPriceMinor >= 0
+            )
+          ));
+          const numbers = new Set();
+          for (const purchase of store.purchases) {
+            if (numbers.has(purchase.number)) fail("يتكرر رقم الشراء في السجل");
+            numbers.add(purchase.number);
+          }
+          const ids = new Set();
+          for (const purchase of store.purchases) {
+            if (ids.has(purchase.id)) fail("تتكرر بيانات شراء في السجل");
+            ids.add(purchase.id);
+          }
+          if (employees) {
+            for (const purchase of store.purchases)
+              if (
+                purchase.employeeId !== null &&
+                !employees.some((item) => item.id === purchase.employeeId)
+              )
+                fail("مسجل الشراء غير موجود في الموظفين");
+          }
+          return store;
+        }
+        function purchaseTotals(purchase) {
+          return purchase.lines.reduce(
+            (sum, line) => sum + line.quantityMicro / 1000000 * line.unitPriceMinor,
+            0,
+          );
+        }
+        function recordPurchase(store, catalog, inventory, body, now, actor) {
+          if (store.purchases.length >= 5000) fail("بلغ سجل المشتريات الحد الأقصى للنموذج");
+          const lines = parsePurchaseLines(catalog, body.lines);
+          if (!lines.length) fail("أضف خانة مشتريات واحدة على الأقل");
+          const priceSum = lines.reduce(
+            (sum, line) => sum + line.quantityMicro / 1000000 * line.unitPriceMinor,
+            0,
+          );
+          const purchase = {
+            id: store.nextPurchase,
+            number: `P-${String(store.nextPurchase).padStart(4, "0")}`,
+            purchaseDate: Date.parse(text(body.purchaseDate, "تاريخ الشراء", 20)),
+            supplier: text(body.supplier, "المورد", 120),
+            notes: text(body.notes, "ملاحظات", 500, true),
+            employeeId: null,
+            lines,
+            totalMinor: Math.round(priceSum),
+            stockedAt: now,
+            stocked: false,
+            createdAt: now,
+            createdBy: actor,
+          };
+          const next = {
+            ...store,
+            nextPurchase: store.nextPurchase + 1,
+            purchases: [...store.purchases, purchase],
+          };
+          assertPurchases(next, catalog);
+          store.nextPurchase = next.nextPurchase;
+          store.purchases.push(purchase);
+          return purchase;
+        }
+        function parsePurchaseLines(catalog, raw) {
+          if (typeof raw !== "string" || !raw.trim()) return [];
+          const lines = [];
+          for (const [index, row] of raw.trim().split("\n").entries()) {
+            const cells = row.split(/[,،]/).map((cell) => cell.trim());
+            if (cells.length < 4)
+              fail(`سطر ${index + 1}: أدخل (الخامة، الكمية، سعر الوحدة، التكلفة)`);
+            const material = catalog.materials.find(
+              (item) =>
+                item.active &&
+                (item.id === Number(cells[0]) || item.name === cells[0]),
+            );
+            if (!material) fail(`سطر ${index + 1}: الخامة غير موجودة في المخزون`);
+            const quantity = decimal(cells[1], 6, `كمية سطر ${index + 1}`, 1000000);
+            const unitPrice = Math.round(
+              decimal(cells[2], 2, `سعر الوحدة لسطر ${index + 1}`, 100000000),
+            );
+            lines.push({
+              materialId: material.id,
+              code: material.code,
+              name: material.name,
+              unit: material.unit,
+              quantityMicro: Math.round(quantity),
+              unitPriceMinor: unitPrice,
+            });
+          }
+          return lines;
+        }
+        function stockPurchase(store, catalog, inventory, purchase, now, actor) {
+          if (purchase.stocked) fail("تم إدخال هذه المشتريات إلى المخزون مسبقًا");
+          for (const line of purchase.lines) {
+            const material = catalog.materials.find((item) => item.id === line.materialId);
+            if (!material || !material.active)
+              fail(`الخامة «${line.name}» غير فعالة في المخزون`);
+          }
+          purchase.stocked = true;
+          purchase.stockedAt = now;
+          const next = { ...store };
+          assertPurchases(next, catalog);
+          for (const line of purchase.lines)
+            recordStockMovement(inventory, catalog, {
+              materialId: line.materialId,
+              type: "receipt",
+              quantity: (line.quantityMicro / 1000000).toFixed(6),
+              reason: `شراء ${purchase.number}`,
+            }, now, actor);
+          return purchase;
+        }
+
+        /* ---------- التسعير (Pricing, two tabs, dollar exchange rate) ---------- */
+        const PRICING_KEY = "promedia.prototype.pricing.v1";
+        const newPricing = () => ({
+          version: 1,
+          revision: 0,
+          dollarRate: 1500,
+          materials: [],
+          services: [],
+        });
+        function assertPricing(store, catalog) {
+          okS(typeof store.dollarRate === "number" && store.dollarRate > 0 &&
+            store.dollarRate <= 100000000);
+          okS(store.materials.every((item) =>
+            catalog.materials.some((material) => material.id === item.materialId) &&
+            Number.isInteger(item.saleDollarsMicro) && item.saleDollarsMicro >= 0
+          ));
+          okS(store.services.every((item) =>
+            String(item.name || "").trim() &&
+            typeof item.category === "string" &&
+            Number.isInteger(item.baseDollarsMicro) && item.baseDollarsMicro >= 0 &&
+            typeof item.notes === "string"
+          ));
+          const names = new Set();
+          for (const item of store.services) {
+            if (names.has(item.name)) fail("يتكرر اسم خدمة أو منتج في التسعير");
+            names.add(item.name);
+          }
+          return store;
+        }
+        function dollarPrice(store, dollarsMicro) {
+          return Math.round((dollarsMicro / 1000000) * store.dollarRate * 100);
+        }
+        function servicePrice(store, service) {
+          return dollarPrice(store, service.baseDollarsMicro);
+        }
+        function materialSalePrice(store, materialId) {
+          const entry = store.materials.find((item) => item.materialId === materialId);
+          return entry ? dollarPrice(store, entry.saleDollarsMicro) : null;
+        }
+        function setMaterialPrice(store, catalog, materialId, dollarAmount, now) {
+          if (!catalog.materials.some((item) => item.id === materialId))
+            fail("الخامة غير موجودة في الخدمات والمنتجات");
+          const amount = decimal(dollarAmount, 4, "سعر البيع بالدولار", 100000000);
+          const entry = {
+            materialId,
+            saleDollarsMicro: Math.round(amount * 100),
+          };
+          const others = store.materials.filter(
+            (item) => item.materialId !== materialId,
+          );
+          store.materials = [...others, entry];
+          store.revision += 1;
+          store.updatedAt = now;
+          assertPricing(store, catalog);
+          return entry;
+        }
+        function addServicePrice(store, catalog, body, now) {
+          if (store.services.length >= 2000) fail("بلغ سجل تسعير الخدمات الحد الأقصى للنموذج");
+          const name = text(body.name, "اسم الخدمة أو المنتج", 120);
+          if (store.services.some((item) => item.name === name))
+            fail("الخدمة أو المنتج مسجل مسبقًا");
+          const baseDollarsMicro = Math.round(
+            decimal(body.baseDollars, 4, "السعر الأساسي بالدولار", 100000000) *
+              100,
+          );
+          const entry = {
+            id: nextSid(store.services, "S"),
+            name,
+            category: text(body.category, "التصنيف", 80, true) || "خدمات",
+            baseDollarsMicro,
+            notes: text(body.notes, "ملاحظات", 500, true),
+            createdAt: now,
+          };
+          store.services.push(entry);
+          store.revision += 1;
+          store.updatedAt = now;
+          assertPricing(store, catalog);
+          return entry;
+        }
+        function updateServicePrice(store, catalog, serviceId, body, now) {
+          const index = store.services.findIndex((item) => item.id === serviceId);
+          if (index < 0) fail("الخدمة أو المنتج غير موجود");
+          const name = text(body.name, "اسم الخدمة أو المنتج", 120);
+          if (store.services.some((item) => item.id !== serviceId && item.name === name))
+            fail("الخدمة أو المنتج مسجل مسبقًا");
+          const baseDollarsMicro = Math.round(
+            decimal(body.baseDollars, 4, "السعر الأساسي بالدولار", 100000000) *
+              100,
+          );
+          const entry = {
+            ...store.services[index],
+            name,
+            category: text(body.category, "التصنيف", 80, true) || "خدمات",
+            baseDollarsMicro,
+            notes: text(body.notes, "ملاحظات", 500, true),
+            updatedAt: now,
+          };
+          store.services = store.services.map((item) =>
+            item.id === serviceId ? entry : item,
+          );
+          store.revision += 1;
+          assertPricing(store, catalog);
+          return entry;
+        }
+        function removeServicePrice(store, serviceId) {
+          store.services = store.services.filter((item) => item.id !== serviceId);
+        }
+        function setDollarRate(store, catalog, value, now) {
+          const rate = decimal(value, 4, "سعر صرف الدولار", 100000000) / 10000;
+          store.dollarRate = Math.round(rate * 10000) / 10000;
+          store.revision += 1;
+          store.updatedAt = now;
+          assertPricing(store, catalog);
+          return store;
+        }
+
+        /* ---------- الحضور والانصراف (Attendance via employee PIN) ---------- */
+        const ATTENDANCE_KEY = "promedia.prototype.attendance.v1";
+        const newAttendance = () => ({
+          version: 1,
+          revision: 0,
+          logs: [],
+        });
+        function assertAttendance(store, employees) {
+          okS(store.logs.every((log) =>
+            positiveSid(log.id) &&
+            Number.isInteger(log.timestamp) &&
+            employees.some((employee) => employee.id === log.employeeId) &&
+            ["present", "absent", "late"].includes(log.status)
+          ));
+          return store;
+        }
+        function appendAttendanceLog(store, employee, date, status, now) {
+          const entry = {
+            id: nextSid(store.logs, "A"),
+            timestamp: Date.parse(now),
+            employeeId: employee.id,
+            employeeName: employee.name,
+            date,
+            status,
+          };
+          const next = { ...store, logs: [...store.logs, entry] };
+          assertAttendance(next, [employee]);
+          store.logs.push(entry);
+          return entry;
+        }
+
+        /* ---------- الاعدادات (Settings) ---------- */
+        const SETTINGS_KEY = "promedia.prototype.settings.v1";
+        const newSettings = () => ({
+          version: 1,
+          revision: 0,
+          companyName: "برو ميديا",
+          defaultDepartment: "banner",
+          lastBackupAt: null,
+          lastBackupBytes: 0,
+        });
+        function assertSettings(store) {
+          okS(typeof store.companyName === "string" && store.companyName.trim());
+          okS(["banner", "paper"].includes(store.defaultDepartment));
+          okS(store.lastBackupAt === null || typeof store.lastBackupAt === "string");
+          return store;
+        }
+        function saveSettings(store, body, now) {
+          const next = {
+            ...store,
+            companyName: text(body.companyName, "اسم الشركة", 120),
+            defaultDepartment: (() => {
+              if (!["banner", "paper"].includes(body.defaultDepartment))
+                fail("القسم الافتراضي للطلبات غير صالح");
+              return body.defaultDepartment;
+            })(),
+            updatedAt: now,
+          };
+          assertSettings(next);
+          Object.assign(store, next);
+        }
+        function backupSnapshot(state) {
+          return JSON.stringify({
+            employees: state.employees,
+            customers: state.customers,
+            purchases: state.purchases,
+            pricing: state.pricing,
+            attendance: state.attendance,
+            settings: state.settings,
+            inventory: state.inventory,
+            catalog: state.catalog,
+          });
+        }
+        /* System sections model end */
         /* Machine model start */
         const MACHINE_KEY = "promedia.prototype.machine.v1";
         const newMachine = () => ({ version: 1, revision: 0, jobs: [] });
@@ -7723,6 +8799,872 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
             )
           );
         }
+        /* System sections runtime start */
+        let employees = newEmployees(),
+          customers = newCustomers(),
+          purchases = newPurchases(),
+          pricing = newPricing(),
+          attendance = newAttendance(),
+          settings = newSettings();
+        let sectionsMode = "persistent";
+        let pricingTab = "materials";
+        let employeesSearch = "",
+          customersSearch = "",
+          purchasesSearch = "";
+        let sectionDialogKind = null,
+          sectionDialogId = null;
+        function bootSections() {
+          const load = (key, fallback, assert) => {
+            try {
+              const raw = localStorage.getItem(key);
+              if (raw) {
+                const parsed = JSON.parse(raw);
+                assert(parsed);
+                return parsed;
+              }
+            } catch {
+              sectionsMode = "memory";
+            }
+            return fallback();
+          };
+          employees = load(EMPLOYEES_KEY, () => newEmployees(), assertEmployees);
+          customers = load(CUSTOMERS_KEY, () => newCustomers(), assertCustomers);
+          purchases = load(PURCHASES_KEY, () => newPurchases(), (store) =>
+            assertPurchases(store, catalog, employees.employees),
+          );
+          pricing = load(PRICING_KEY, () => newPricing(), (store) =>
+            assertPricing(store, catalog),
+          );
+          attendance = load(ATTENDANCE_KEY, () => newAttendance(), (store) =>
+            assertAttendance(store, employees.employees),
+          );
+          settings = load(SETTINGS_KEY, () => newSettings(), assertSettings);
+          if (sectionsMode === "memory" && storageWarning)
+            storageWarning.textContent =
+              "التخزين الدائم غير متاح؛ تغييرات أقسام النظام مؤقتة وتُفقد عند تحديث الصفحة.";
+        }
+        bootSections();
+        function persistSection(key, store) {
+          if (sectionsMode !== "persistent") return;
+          try {
+            localStorage.setItem(key, JSON.stringify(store));
+          } catch {
+            fail(
+              "تعذر حفظ البيانات في التخزين المحلي؛ لم تُحفظ التغييرات. تحقّق من التخزين وأعد المحاولة",
+            );
+          }
+        }
+        function guardSection(form, field, revision) {
+          if (
+            form &&
+            form.dataset[field] !== undefined &&
+            Number(form.dataset[field]) !== revision
+          ) {
+            fail("تغيّر السجل في نافذة أخرى؛ أغلق النافذة وأعد فتحها قبل الحفظ");
+          }
+        }
+        function commitEmployees(change, form = null) {
+          guardSection(form, "employeesRevision", employees.revision);
+          const next = clone(employees);
+          const result = change(next);
+          next.revision += 1;
+          assertEmployees(next);
+          persistSection(EMPLOYEES_KEY, next);
+          employees = next;
+          renderEmployees();
+          renderSectionSummaries();
+          return result;
+        }
+        function commitCustomers(change, form = null) {
+          guardSection(form, "customersRevision", customers.revision);
+          const next = clone(customers);
+          const result = change(next);
+          next.revision += 1;
+          assertCustomers(next);
+          persistSection(CUSTOMERS_KEY, next);
+          customers = next;
+          renderCustomers();
+          renderSectionSummaries();
+          return result;
+        }
+        function commitPurchases(change, form = null) {
+          guardSection(form, "purchasesRevision", purchases.revision);
+          const next = clone(purchases);
+          const result = change(next);
+          next.revision += 1;
+          assertPurchases(next, catalog, employees.employees);
+          persistSection(PURCHASES_KEY, next);
+          purchases = next;
+          renderPurchases();
+          renderSectionSummaries();
+          return result;
+        }
+        function commitPricing(change, form = null) {
+          guardSection(form, "pricingRevision", pricing.revision);
+          const next = clone(pricing);
+          const result = change(next);
+          next.revision += 1;
+          assertPricing(next, catalog);
+          persistSection(PRICING_KEY, next);
+          pricing = next;
+          renderPricing();
+          renderSectionSummaries();
+          return result;
+        }
+        function commitAttendance(change, form = null) {
+          guardSection(form, "attendanceRevision", attendance.revision);
+          const next = clone(attendance);
+          const result = change(next, employees);
+          next.revision += 1;
+          assertAttendance(next, employees.employees);
+          persistSection(ATTENDANCE_KEY, next);
+          persistSection(EMPLOYEES_KEY, employees);
+          attendance = next;
+          renderAttendance();
+          renderEmployees();
+          renderSectionSummaries();
+          return result;
+        }
+        function commitSettings(change, form = null) {
+          guardSection(form, "settingsRevision", settings.revision);
+          const next = clone(settings);
+          const result = change(next);
+          next.revision += 1;
+          assertSettings(next);
+          persistSection(SETTINGS_KEY, next);
+          Object.assign(settings, next);
+          renderSettings();
+          return result;
+        }
+        const ATTENDANCE_STATUS = {
+          present: "حضور",
+          late: "حضور متأخر",
+          absent: "غياب",
+        };
+        function emptyBlock(message, action = "") {
+          return `<div class="reception-empty"><strong>${esc(message)}</strong>${action}</div>`;
+        }
+        function sectionCount(value, label) {
+          return `${number(value)} ${label}`;
+        }
+        function renderEmployees() {
+          const query = employeesSearch.trim().toLocaleLowerCase("ar");
+          const rows = employees.employees
+            .filter(
+              (employee) =>
+                !query ||
+                [employee.name, employee.role, employee.phone]
+                  .join(" ")
+                  .toLocaleLowerCase("ar")
+                  .includes(query),
+            )
+            .reverse();
+          $(
+            "#employees-count",
+          ).textContent = `${number(rows.length)} موظف`;
+          $(
+            "#employees-panel",
+          ).innerHTML = rows.length
+            ? `<div class="table-scroll"><table class="reception-table"><thead><tr><th>الموظف</th><th>المسمى الوظيفي</th><th>رقم التواصل</th><th>الراتب (ج.س)</th><th>أيام الحضور</th><th>الإجراءات</th></tr></thead><tbody>${rows
+                .map(
+                  (employee) => `<tr><td><strong>${esc(employee.name)}</strong><small>${esc(
+                    employee.pin,
+                  )}</small></td><td>${esc(employee.role)}</td><td>${esc(
+                    employee.phone,
+                  )}</td><td class="amount">${money(employee.salaryMinor)}</td><td>${number(
+                    employee.attendanceDays,
+                  )}</td><td><div class="table-actions"><button type="button" class="small-button" data-action="edit-employee" data-id="${esc(
+                    employee.id,
+                  )}">تعديل</button></div></td></tr>`,
+                )
+                .join("")}</tbody></table></div>`
+            : emptyBlock(
+                "لا يوجد موظفون بعد",
+                '<button class="primary-button" type="button" data-action="new-employee">إضافة موظف</button>',
+              );
+        }
+        function renderCustomers() {
+          const query = customersSearch.trim().toLocaleLowerCase("ar");
+          const rows = customers.customers
+            .filter(
+              (customer) =>
+                !query ||
+                [customer.name, customer.phone]
+                  .join(" ")
+                  .toLocaleLowerCase("ar")
+                  .includes(query),
+            )
+            .reverse();
+          $(
+            "#customers-count",
+          ).textContent = `${number(rows.length)} عميل`;
+          $(
+            "#customers-panel",
+          ).innerHTML = rows.length
+            ? `<div class="table-scroll"><table class="reception-table"><thead><tr><th>العميل</th><th>رقم التواصل</th><th>ملاحظات</th><th>تاريخ الإضافة</th><th>الإجراءات</th></tr></thead><tbody>${rows
+                .map(
+                  (customer) => `<tr><td><strong>${esc(customer.name)}</strong></td><td>${esc(
+                    customer.phone,
+                  )}</td><td>${esc(customer.notes)}</td><td><small>${dateLabel(
+                    customer.createdAt,
+                  )}</small></td><td><div class="table-actions"><button type="button" class="small-button" data-action="edit-customer" data-id="${esc(
+                    customer.id,
+                  )}">تعديل</button></div></td></tr>`,
+                )
+                .join("")}</tbody></table></div>`
+            : emptyBlock(
+                "لا يوجد عملاء بعد",
+                '<button class="primary-button" type="button" data-action="new-customer">إضافة عميل</button>',
+              );
+        }
+        function purchaseStatus(purchase) {
+          return badge(purchase.stocked ? "تم إدخالها للمخزون" : "بانتظار الإدخال", purchase.stocked ? "teal" : "orange");
+        }
+        function renderPurchases() {
+          const query = purchasesSearch.trim().toLocaleLowerCase("ar");
+          const rows = purchases.purchases
+            .filter(
+              (purchase) =>
+                !query ||
+                [purchase.number, purchase.supplier, purchase.notes]
+                  .join(" ")
+                  .toLocaleLowerCase("ar")
+                  .includes(query),
+            )
+            .reverse();
+          $(
+            "#purchases-count",
+          ).textContent = `${number(rows.length)} شراء`;
+          $(
+            "#purchases-panel",
+          ).innerHTML = rows.length
+            ? `<div class="table-scroll"><table class="reception-table"><thead><tr><th>رقم الشراء</th><th>التاريخ</th><th>المورد</th><th>البنود</th><th>الإجمالي (ج.س)</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody>${rows
+                .map(
+                  (purchase) => `<tr><td><span class="doc-number">${esc(
+                    purchase.number,
+                  )}</span><small>${dateLabel(purchase.purchaseDate)}</small></td><td>${esc(
+                    purchase.supplier,
+                  )}</td><td>${number(
+                    purchase.lines.length,
+                  )}<small>${esc(
+                    purchase.lines[0].name,
+                  )}${purchase.lines.length > 1 ? ` +${purchase.lines.length - 1}` : ""}</small></td><td class="amount">${money(
+                    purchase.totalMinor,
+                  )}</td><td>${purchaseStatus(
+                    purchase,
+                  )}</td><td><div class="table-actions">${
+                    purchase.stocked
+                      ? ""
+                      : `<button type="button" class="small-button" data-action="stock-purchase" data-id="${esc(
+                          purchase.id,
+                        )}">إدخال للمخزون</button>`
+                  }</div></td></tr>`,
+                )
+                .join("")}</tbody></table></div>`
+            : emptyBlock(
+                "لا توجد مشتريات بعد",
+                '<button class="primary-button" type="button" data-action="new-purchase">شراء جديد</button>',
+              );
+        }
+        function materialPriceRow(material) {
+          const entry = pricing.materials.find(
+            (item) => item.materialId === material.id,
+          );
+          const dollars = entry
+            ? entry.saleDollarsMicro / 1000000
+            : "";
+          return `<tr><td><strong>${esc(material.name)}</strong><small>${esc(
+            material.code,
+          )} · ${esc(material.unit)}</small></td><td class="amount">${
+            materialSalePrice(pricing, material.id) !== null
+              ? money(materialSalePrice(pricing, material.id))
+              : "—"
+          }</td><td><label class="rate-input"><input type="number" min="0" step="0.0001" data-material-price="${esc(
+            material.id,
+          )}" value="${
+            entry ? number(dollars) : ""
+          }" placeholder="سعر بالدولار" /><span class="sr-only">سعر بيع ${esc(
+            material.name,
+          )} بالدولار</span></label></td><td><button type="button" class="small-button" data-action="save-material-price" data-id="${esc(
+            material.id,
+          )}">حفظ</button></td></tr>`;
+        }
+        function renderPricing() {
+          const rateInput = $("#pricing-rate");
+          if (rateInput) rateInput.value = String(pricing.dollarRate);
+          document.querySelectorAll('[data-pricing-tab]').forEach((button) => {
+            const selected = button.dataset.pricingTab === pricingTab;
+            button.setAttribute("aria-selected", String(selected));
+          });
+          const activeMaterials = catalog.materials.filter((item) => item.active);
+          if (pricingTab === "materials") {
+            const priced = pricing.materials.length;
+            $("#pricing-panel").innerHTML = activeMaterials.length
+              ? `<div class="table-scroll"><table class="reception-table"><thead><tr><th>الخامة</th><th>سعر البيع (ج.س)</th><th>سعر البيع بالدولار</th><th>الإجراءات</th></tr></thead><tbody>${activeMaterials
+                  .map(materialPriceRow)
+                  .join("")}</tbody></table></div><p class="form-hint catalog-footnote">سعر البيع بالدولار مضروب في سعر الصرف يعطي سعر البيع بالجنيه؛ تغيير سعر الصرف يغير الأسعار تلقائيًا.</p>`
+              : emptyBlock("لا توجد خامات فعالة لتسعيرها");
+            return;
+          }
+          const rows = pricing.services;
+          $("#pricing-panel").innerHTML = rows.length
+            ? `<div class="table-scroll"><table class="reception-table"><thead><tr><th>الخدمة أو المنتج</th><th>التصنيف</th><th>السعر الأساسي (دولار)</th><th>السعر الحالي (ج.س)</th><th>ملاحظات</th><th>الإجراءات</th></tr></thead><tbody>${rows
+                .map(
+                  (service) => `<tr><td><strong>${esc(service.name)}</strong></td><td>${esc(
+                    service.category,
+                  )}</td><td class="amount">${number(
+                    service.baseDollarsMicro / 1000000,
+                  )}</td><td class="amount">${money(
+                    servicePrice(pricing, service),
+                  )}</td><td>${esc(service.notes)}</td><td><div class="table-actions"><button type="button" class="small-button" data-action="edit-service-price" data-id="${esc(
+                    service.id,
+                  )}">تعديل</button><button type="button" class="small-button" data-action="delete-service-price" data-id="${esc(
+                    service.id,
+                  )}">حذف</button></div></td></tr>`,
+                )
+                .join("")}</tbody></table></div>`
+            : emptyBlock(
+                "لا توجد خدمات أو منتجات تسعير بعد",
+                '<button class="primary-button" type="button" data-action="new-service-price">إضافة خدمة أو منتج</button>',
+              );
+        }
+        function renderAttendance() {
+          const dateInput = $("#attendance-date");
+          if (dateInput && !dateInput.value)
+            dateInput.value = new Date().toLocaleDateString("sv-SE");
+          const rows = [...attendance.logs].reverse().slice(0, 10);
+          $("#attendance-log").innerHTML = rows.length
+            ? `<div class="table-scroll"><table class="reception-table"><thead><tr><th>الموظف</th><th>التاريخ</th><th>الحالة</th><th>التوقيت</th></tr></thead><tbody>${rows
+                .map(
+                  (log) => `<tr><td><strong>${esc(log.employeeName)}</strong></td><td><small>${dateLabel(
+                    log.date,
+                  )}</small></td><td>${badge(
+                    ATTENDANCE_STATUS[log.status],
+                    log.status === "absent" ? "muted" : "teal",
+                  )}</td><td><small>${dateLabel(log.timestamp)}</small></td></tr>`,
+                )
+                .join("")}</tbody></table></div>`
+            : emptyBlock("لا توجد تسجيلات حضور بعد");
+        }
+        function renderSettings() {
+          $("#settings-company").value = settings.companyName;
+          $("#settings-department").value = settings.defaultDepartment;
+          $("#settings-info").innerHTML = `<dl><dt>الموظفون</dt><dd>${number(
+            employees.employees.length,
+          )}</dd><dt>العملاء</dt><dd>${number(customers.customers.length)}</dd><dt>المشتريات</dt><dd>${number(
+            purchases.purchases.length,
+          )}</dd><dt>سعر صرف الدولار</dt><dd>${number(pricing.dollarRate)}</dd><dt>آخر نسخ احتياطي</dt><dd>${
+            settings.lastBackupAt ? dateLabel(settings.lastBackupAt) : "لم يُجرَ"
+          }</dd></dl>`;
+        }
+        function renderSectionSummaries() {
+          const fill = (id, inner) => {
+            const block = $(`#${id}`);
+            if (!block) return;
+            block.hidden = !inner;
+            block.innerHTML = inner;
+          };
+          fill(
+            "dashboard-employees",
+            employees.employees.length
+              ? `<div class="recent-header"><h3>الموظفين</h3><a class="text-button" href="#employees">فتح الموظفين ←</a></div><p class="catalog-dashboard-counts">${sectionCount(
+                  employees.employees.length,
+                  "موظف",
+                )} · ${sectionCount(
+                  employees.employees.filter((employee) => employee.attendanceDays > 0).length,
+                  "بحضور مسجل",
+                )}</p>`
+              : "",
+          );
+          fill(
+            "dashboard-customers",
+            customers.customers.length
+              ? `<div class="recent-header"><h3>العملاء</h3><a class="text-button" href="#customers">فتح العملاء ←</a></div><p class="catalog-dashboard-counts">${sectionCount(
+                  customers.customers.length,
+                  "عميل",
+                )}</p>`
+              : "",
+          );
+          fill(
+            "dashboard-purchases",
+            purchases.purchases.length
+              ? `<div class="recent-header"><h3>المشتريات</h3><a class="text-button" href="#purchases">فتح المشتريات ←</a></div><p class="catalog-dashboard-counts">${sectionCount(
+                  purchases.purchases.length,
+                  "شراء",
+                )} · ${sectionCount(
+                  purchases.purchases.filter((purchase) => !purchase.stocked).length,
+                  "بانتظار الإدخال",
+                )}</p>`
+              : "",
+          );
+          fill(
+            "dashboard-pricing",
+            pricing.materials.length || pricing.services.length
+              ? `<div class="recent-header"><h3>التسعير</h3><a class="text-button" href="#pricing">فتح التسعير ←</a></div><p class="catalog-dashboard-counts">سعر الصرف ${number(
+                  pricing.dollarRate,
+                )} ج.س · ${sectionCount(
+                  pricing.materials.length,
+                  "خامة مسعرة",
+                )} · ${sectionCount(pricing.services.length, "خدمة أو منتج")}</p>`
+              : "",
+          );
+          fill(
+            "dashboard-attendance",
+            attendance.logs.length
+              ? `<div class="recent-header"><h3>الحضور والانصراف</h3><a class="text-button" href="#attendance">فتح الحضور والانصراف ←</a></div><p class="catalog-dashboard-counts">${sectionCount(
+                  attendance.logs.length,
+                  "تسجيل",
+                )}</p>`
+              : "",
+          );
+          fill(
+            "dashboard-settings",
+            `<div class="recent-header"><h3>الاعدادات</h3><a class="text-button" href="#settings">فتح الاعدادات ←</a></div><p class="catalog-dashboard-counts">${esc(
+              settings.companyName,
+            )} · القسم الافتراضي ${
+              DEPARTMENTS[settings.defaultDepartment]
+            }</p>`,
+          );
+        }
+        function sectionsModalEl() {
+          return $("#sections-dialog");
+        }
+        function sectionsDialogError(error) {
+          const box = $("#sections-dialog-error");
+          if (box) {
+            box.textContent = error.message;
+            box.hidden = false;
+          }
+        }
+        function closeSectionsModal() {
+          const dialog = sectionsModalEl();
+          if (dialog && dialog.open) dialog.close();
+          sectionDialogKind = null;
+          sectionDialogId = null;
+        }
+        function openSectionsDialog(kind, id = null) {
+          sectionDialogKind = kind;
+          sectionDialogId = id;
+        }
+        function fieldValue(form, name) {
+          const field = form.querySelector(`[data-field="${name}"]`);
+          return field ? field.value : "";
+        }
+        function dialogField(label, field, input, full = false) {
+          return `<label class="${full ? "field-label full-width" : "field-label"}">${esc(
+            label,
+          )}${input}</label>`;
+        }
+        function employeeDialog(employee = null) {
+          openSectionsDialog("employee", employee ? employee.id : null);
+          const pin = employee ? employee.pin : "";
+          const content = `<div class="form-grid">
+            ${dialogField("اسم الموظف", "name", `<input type="text" data-field="name" value="${esc(employee ? employee.name : "")}" required />`)}
+            ${dialogField("رمز PIN الخاص بالموظف", "pin", `<input type="text" inputmode="numeric" data-field="pin" value="${esc(pin)}" required />`)}
+            ${dialogField("المسمى الوظيفي", "role", `<input type="text" data-field="role" value="${esc(employee ? employee.role : "")}" />`)}
+            ${dialogField("رقم التواصل", "phone", `<input type="text" data-field="phone" value="${esc(employee ? employee.phone : "")}" />`)}
+            ${dialogField("الراتب (ج.س)", "salary", `<input type="number" min="0" step="0.01" data-field="salary" value="${employee ? money(employee.salaryMinor) : ""}" />`)}
+          </div><p class="form-hint">رمز PIN من 4 إلى 6 أرقام، يجب أن يكون فريدًا بين الموظفين، ويُستخدم في شاشة الحضور والانصراف.</p>`;
+          const footer = employee
+            ? '<button type="button" class="secondary-button" data-action="close-sections-modal">إلغاء</button><button type="submit" class="primary-button">حفظ التعديلات</button>'
+            : '<button type="button" class="secondary-button" data-action="close-sections-modal">إلغاء</button><button type="submit" class="primary-button">إضافة الموظف</button>';
+          const dialog = sectionsModalEl();
+          dialog.innerHTML = `<form id="sections-form" novalidate>
+            <div class="dialog-heading"><div><span class="eyebrow">الموظفين</span><h2 id="sections-dialog-title">${employee ? "تعديل موظف" : "إضافة موظف"}</h2></div><button class="icon-button" type="button" data-action="close-sections-modal" aria-label="إغلاق النافذة">✕</button></div>
+            <div class="dialog-content">${content}</div>
+            <p id="sections-dialog-error" class="error-message dialog-error" role="alert" hidden></p>
+            <div class="dialog-footer">${footer}</div>
+          </form>`;
+          const form = $("#sections-form");
+          form.dataset.employeesRevision = String(employees.revision);
+          if (!dialog.open) dialog.showModal();
+        }
+        function customerDialog(customer = null) {
+          openSectionsDialog("customer", customer ? customer.id : null);
+          const content = `<div class="form-grid">
+            ${dialogField("اسم العميل", "name", `<input type="text" data-field="name" value="${esc(customer ? customer.name : "")}" required />`)}
+            ${dialogField("رقم التواصل", "phone", `<input type="text" data-field="phone" value="${esc(customer ? customer.phone : "")}" />`)}
+            ${dialogField("ملاحظات", "notes", `<textarea data-field="notes">${esc(
+              customer ? customer.notes : "",
+            )}</textarea>`, true)}
+          </div>`;
+          const footer = customer
+            ? '<button type="button" class="secondary-button" data-action="close-sections-modal">إلغاء</button><button type="submit" class="primary-button">حفظ التعديلات</button>'
+            : '<button type="button" class="secondary-button" data-action="close-sections-modal">إلغاء</button><button type="submit" class="primary-button">إضافة العميل</button>';
+          const dialog = sectionsModalEl();
+          dialog.innerHTML = `<form id="sections-form" novalidate>
+            <div class="dialog-heading"><div><span class="eyebrow">العملاء</span><h2 id="sections-dialog-title">${customer ? "تعديل عميل" : "إضافة عميل"}</h2></div><button class="icon-button" type="button" data-action="close-sections-modal" aria-label="إغلاق النافذة">✕</button></div>
+            <div class="dialog-content">${content}</div>
+            <p id="sections-dialog-error" class="error-message dialog-error" role="alert" hidden></p>
+            <div class="dialog-footer">${footer}</div>
+          </form>`;
+          const form = $("#sections-form");
+          form.dataset.customersRevision = String(customers.revision);
+          if (!dialog.open) dialog.showModal();
+        }
+        function purchaseDialog() {
+          openSectionsDialog("purchase");
+          const employeeOptions = employees.employees
+            .map(
+              (employee) =>
+                `<option value="${esc(employee.id)}">${esc(employee.name)}</option>`,
+            )
+            .join("");
+          const content = `<div class="form-grid">
+            ${dialogField("تاريخ الشراء", "purchaseDate", `<input type="date" data-field="purchaseDate" value="${new Date().toLocaleDateString("sv-SE")}" required />`)}
+            ${dialogField("المورد", "supplier", `<input type="text" data-field="supplier" required />`)}
+            ${dialogField("مسجل الشراء", "employeeId", `<select data-field="employeeId"><option value="">—</option>${employeeOptions}</select>`)}
+            ${dialogField("ملاحظات", "notes", `<input type="text" data-field="notes" />`)}
+            ${dialogField("بنود الشراء", "lines", `<textarea data-field="lines" required placeholder="الخامة (الرقم أو الاسم)، الكمية، سعر الوحدة، التكلفة&#10;مثال: 1, 10, 150, 1500"></textarea>`, true)}
+          </div><p class="form-hint">سطر لكل خامة؛ فاصل بين الحقول بفاصلة. اختيار «إدخال للمخزون» يضيف حركة توريد لكل خامة.</p>`;
+          const footer = '<button type="button" class="secondary-button" data-action="close-sections-modal">إلغاء</button><button type="submit" class="primary-button">تسجيل الشراء</button>';
+          const dialog = sectionsModalEl();
+          dialog.innerHTML = `<form id="sections-form" novalidate>
+            <div class="dialog-heading"><div><span class="eyebrow">المشتريات</span><h2 id="sections-dialog-title">شراء جديد</h2></div><button class="icon-button" type="button" data-action="close-sections-modal" aria-label="إغلاق النافذة">✕</button></div>
+            <div class="dialog-content">${content}</div>
+            <p id="sections-dialog-error" class="error-message dialog-error" role="alert" hidden></p>
+            <div class="dialog-footer">${footer}</div>
+          </form>`;
+          const form = $("#sections-form");
+          form.dataset.purchasesRevision = String(purchases.revision);
+          if (!dialog.open) dialog.showModal();
+        }
+        function servicePriceDialog(service = null) {
+          openSectionsDialog("service-price", service ? service.id : null);
+          const content = `<div class="form-grid">
+            ${dialogField("اسم الخدمة أو المنتج", "name", `<input type="text" data-field="name" value="${esc(service ? service.name : "")}" required />`)}
+            ${dialogField("التصنيف", "category", `<input type="text" data-field="category" value="${esc(service ? service.category : "")}" />`)}
+            ${dialogField("السعر الأساسي (دولار)", "baseDollars", `<input type="number" min="0" step="0.0001" data-field="baseDollars" value="${service ? number(service.baseDollarsMicro / 1000000) : ""}" required />`)}
+            ${dialogField("ملاحظات", "notes", `<input type="text" data-field="notes" value="${esc(service ? service.notes : "")}" />`)}
+          </div><p class="form-hint">السعر بالجنيه = السعر الأساسي بالدولار × سعر صرف الدولار؛ يتغير تلقائيًا عند تحديث سعر الصرف.</p>`;
+          const footer = service
+            ? '<button type="button" class="secondary-button" data-action="close-sections-modal">إلغاء</button><button type="submit" class="primary-button">حفظ التعديلات</button>'
+            : '<button type="button" class="secondary-button" data-action="close-sections-modal">إلغاء</button><button type="submit" class="primary-button">إضافة الخدمة</button>';
+          const dialog = sectionsModalEl();
+          dialog.innerHTML = `<form id="sections-form" novalidate>
+            <div class="dialog-heading"><div><span class="eyebrow">التسعير</span><h2 id="sections-dialog-title">${service ? "تعديل خدمة أو منتج" : "إضافة خدمة أو منتج"}</h2></div><button class="icon-button" type="button" data-action="close-sections-modal" aria-label="إغلاق النافذة">✕</button></div>
+            <div class="dialog-content">${content}</div>
+            <p id="sections-dialog-error" class="error-message dialog-error" role="alert" hidden></p>
+            <div class="dialog-footer">${footer}</div>
+          </form>`;
+          const form = $("#sections-form");
+          form.dataset.pricingRevision = String(pricing.revision);
+          if (!dialog.open) dialog.showModal();
+        }
+        document.addEventListener("click", (event) => {
+          const button = event.target.closest("[data-action]");
+          if (!button) return;
+          try {
+            switch (button.dataset.action) {
+              case "close-sections-modal":
+                closeSectionsModal();
+                break;
+              case "new-employee":
+                employeeDialog();
+                break;
+              case "edit-employee":
+                employeeDialog(
+                  employees.employees.find((item) => item.id === button.dataset.id),
+                );
+                break;
+              case "new-customer":
+                customerDialog();
+                break;
+              case "edit-customer":
+                customerDialog(
+                  customers.customers.find((item) => item.id === button.dataset.id),
+                );
+                break;
+              case "new-purchase":
+                purchaseDialog();
+                break;
+              case "stock-purchase": {
+                const purchase = purchases.purchases.find(
+                  (item) => String(item.id) === button.dataset.id,
+                );
+                if (!purchase) fail("الشراء غير موجود");
+                if (
+                  window.confirm(
+                    `إدخال شراء ${purchase.number} إلى المخزون؟ يضاف توريد لكل خامة.`,
+                  )
+                ) {
+                  const invClone = clone(inventory);
+                  commitPurchases((next) => {
+                    const target = next.purchases.find(
+                      (item) => String(item.id) === button.dataset.id,
+                    );
+                    if (!target) fail("الشراء غير موجود");
+                    stockPurchase(
+                      next,
+                      catalog,
+                      invClone,
+                      target,
+                      new Date().toISOString(),
+                      currentUser.name,
+                    );
+                    if (inventoryMode === "persistent") {
+                      try {
+                        localStorage.setItem(
+                          INVENTORY_KEY,
+                          JSON.stringify(invClone),
+                        );
+                      } catch {
+                        fail(
+                          "تعذر حفظ حركة المخزون؛ لم تُدخل المشتريات إلى المخزون. تحقّق من التخزين وأعد المحاولة",
+                        );
+                      }
+                    }
+                  });
+                  inventory = invClone;
+                  renderInventory();
+                }
+                break;
+              }
+              case "new-service-price":
+                servicePriceDialog();
+                break;
+              case "edit-service-price":
+                servicePriceDialog(
+                  pricing.services.find(
+                    (item) => String(item.id) === button.dataset.id,
+                  ),
+                );
+                break;
+              case "delete-service-price":
+                if (
+                  window.confirm(
+                    "حذف هذه الخدمة أو المنتج من التسعير؟ لا تمس الطلبات السابقة.",
+                  )
+                ) {
+                  commitPricing((next) =>
+                    removeServicePrice(next, button.dataset.id),
+                  );
+                }
+                break;
+              case "save-dollar-rate": {
+                const value = $("#pricing-rate").value;
+                commitPricing((next) =>
+                  setDollarRate(next, catalog, value, new Date().toISOString()),
+                );
+                toast(`تم تحديث سعر صرف الدولار إلى ${number(pricing.dollarRate)} ج.س`);
+                break;
+              }
+              case "save-material-price": {
+                const input = button
+                  .closest("tr")
+                  .querySelector("[data-material-price]");
+                commitPricing((next) =>
+                  setMaterialPrice(
+                    next,
+                    catalog,
+                    Number(button.dataset.id),
+                    input.value,
+                    new Date().toISOString(),
+                  ),
+                );
+                toast("تم حفظ سعر البيع للخامة");
+                break;
+              }
+              case "save-settings": {
+                const form = {
+                  dataset: {
+                    settingsRevision: String(settings.revision),
+                  },
+                  companyName: $("#settings-company").value,
+                  defaultDepartment: $("#settings-department").value,
+                };
+                commitSettings(
+                  (next) =>
+                    saveSettings(next, form, new Date().toISOString()),
+                  form,
+                );
+                toast("تم حفظ الاعدادات");
+                break;
+              }
+              case "backup-settings": {
+                const snapshot = backupSnapshot({
+                  employees,
+                  customers,
+                  purchases,
+                  pricing,
+                  attendance,
+                  settings,
+                  inventory,
+                  catalog,
+                });
+                const blob = new Blob([snapshot], {
+                  type: "application/json",
+                });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = `promedia-backup-${new Date()
+                  .toISOString()
+                  .slice(0, 10)}.json`;
+                link.click();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                settings.lastBackupAt = new Date().toISOString();
+                settings.lastBackupBytes = snapshot.length;
+                persistSection(SETTINGS_KEY, settings);
+                renderSettings();
+                toast("تم إنشاء النسخ الاحتياطي المحلي");
+                break;
+              }
+              case "attendance-present":
+                submitAttendance("present");
+                break;
+              case "attendance-late":
+                submitAttendance("late");
+                break;
+              case "attendance-absent":
+                submitAttendance("absent");
+                break;
+            }
+          } catch (error) {
+            if (sectionsModalEl().open) sectionsDialogError(error);
+            else toast(error.message);
+          }
+        });
+        function submitAttendance(status) {
+          const pinField = $("#attendance-pin");
+          const dateField = $("#attendance-date");
+          const pin = text(pinField.value, "رمز PIN الخاص بالموظف", 20);
+          const date = text(dateField.value, "تاريخ الحضور", 20);
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(date))
+            fail("أدخل تاريخ الحضور بشكل صحيح");
+          let recordedName = "";
+          commitAttendance((next, empStore) => {
+            const employee = employeeByPin(empStore, pin);
+            if (!employee) fail("رمز PIN غير صحيح أو غير مربوط بموظف");
+            recordedName = employee.name;
+            const now = new Date().toISOString();
+            recordAttendanceEntry(empStore, employee.id, date, status, now);
+            appendAttendanceLog(next, employee, date, status, now);
+          });
+          pinField.value = "";
+          $("#attendance-result").textContent = `تم تسجيل ${
+            ATTENDANCE_STATUS[status]
+          } للموظف ${recordedName} بتاريخ ${date}`;
+          toast(`تم تسجيل ${ATTENDANCE_STATUS[status]} لـ ${recordedName}`);
+        }
+        document.addEventListener("submit", (event) => {
+          const form = event.target;
+          if (form.id !== "sections-form") return;
+          event.preventDefault();
+          try {
+            const now = new Date().toISOString();
+            switch (sectionDialogKind) {
+              case "employee": {
+                const body = {
+                  name: fieldValue(form, "name"),
+                  pin: fieldValue(form, "pin"),
+                  role: fieldValue(form, "role"),
+                  phone: fieldValue(form, "phone"),
+                  salary: fieldValue(form, "salary"),
+                };
+                commitEmployees(
+                  (next) =>
+                    sectionDialogId
+                      ? updateEmployee(next, sectionDialogId, body, now)
+                      : addEmployee(next, catalog, body, now),
+                  form,
+                );
+                closeSectionsModal();
+                toast(sectionDialogId ? "تم تحديث بيانات الموظف" : "تم إضافة الموظف");
+                break;
+              }
+              case "customer": {
+                const body = {
+                  name: fieldValue(form, "name"),
+                  phone: fieldValue(form, "phone"),
+                  notes: fieldValue(form, "notes"),
+                };
+                commitCustomers(
+                  (next) =>
+                    sectionDialogId
+                      ? updateCustomer(next, sectionDialogId, body, now)
+                      : addCustomer(next, body, now),
+                  form,
+                );
+                closeSectionsModal();
+                toast(sectionDialogId ? "تم تحديث بيانات العميل" : "تم إضافة العميل");
+                break;
+              }
+              case "purchase": {
+                const employeeId = fieldValue(form, "employeeId");
+                const body = {
+                  purchaseDate: fieldValue(form, "purchaseDate"),
+                  supplier: fieldValue(form, "supplier"),
+                  employeeId: employeeId ? Number(employeeId) : null,
+                  notes: fieldValue(form, "notes"),
+                  lines: fieldValue(form, "lines"),
+                };
+                commitPurchases(
+                  (next) =>
+                    recordPurchase(
+                      next,
+                      catalog,
+                      inventory,
+                      body,
+                      now,
+                      currentUser.name,
+                    ),
+                  form,
+                );
+                closeSectionsModal();
+                toast("تم تسجيل الشراء");
+                break;
+              }
+              case "service-price": {
+                const body = {
+                  name: fieldValue(form, "name"),
+                  category: fieldValue(form, "category"),
+                  baseDollars: fieldValue(form, "baseDollars"),
+                  notes: fieldValue(form, "notes"),
+                };
+                commitPricing(
+                  (next) =>
+                    sectionDialogId
+                      ? updateServicePrice(next, catalog, sectionDialogId, body, now)
+                      : addServicePrice(next, catalog, body, now),
+                  form,
+                );
+                closeSectionsModal();
+                toast(
+                  sectionDialogId
+                    ? "تم تحديث سعر الخدمة أو المنتج"
+                    : "تم إضافة الخدمة أو المنتج",
+                );
+                break;
+              }
+            }
+          } catch (error) {
+            sectionsDialogError(error);
+          }
+        });
+        $("#employees-search").addEventListener("input", (event) => {
+          employeesSearch = event.target.value;
+          renderEmployees();
+        });
+        $("#customers-search").addEventListener("input", (event) => {
+          customersSearch = event.target.value;
+          renderCustomers();
+        });
+        $("#purchases-search").addEventListener("input", (event) => {
+          purchasesSearch = event.target.value;
+          renderPurchases();
+        });
+        document.querySelectorAll("[data-pricing-tab]").forEach((button) => {
+          button.addEventListener("click", () => {
+            pricingTab = button.dataset.pricingTab;
+            renderPricing();
+          });
+        });
+        sectionsModalEl().addEventListener("cancel", (event) => {
+          event.preventDefault();
+          closeSectionsModal();
+        });
+        /* System sections runtime end */
         function renderDashboard() {
           $("#dashboard-reception-summary").innerHTML =
             `<div class="dashboard-metrics">${summaryCards()}</div>`;
@@ -7871,6 +9813,12 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           renderInventory();
           renderMachine();
           renderPrinting();
+          renderEmployees();
+          renderCustomers();
+          renderPurchases();
+          renderPricing();
+          renderAttendance();
+          renderSettings();
         }
         function pageFromHash(hash = location.hash) {
           return [
@@ -7879,6 +9827,12 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
             "#inventory",
             "#machine",
             "#printing",
+            "#employees",
+            "#customers",
+            "#purchases",
+            "#pricing",
+            "#attendance",
+            "#settings",
           ].includes(hash)
             ? hash.slice(1)
             : "dashboard";
@@ -7891,6 +9845,12 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
             "inventory",
             "machine",
             "printing",
+            "employees",
+            "customers",
+            "purchases",
+            "pricing",
+            "attendance",
+            "settings",
           ])
             $(`#${name}-view`).hidden = name !== page;
           document.querySelectorAll("nav .nav-item").forEach((link) => {
@@ -7905,6 +9865,12 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
             inventory: "المخزون",
             machine: "المكينة",
             printing: "الطباعة",
+            employees: "الموظفين",
+            customers: "العملاء",
+            purchases: "المشتريات",
+            pricing: "التسعير",
+            attendance: "الحضور والانصراف",
+            settings: "الاعدادات",
           }[page];
           $("#page-title").textContent = title;
           document.title = `برو ميديا | ${title}`;
