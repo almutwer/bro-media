@@ -65,9 +65,7 @@ test("open order, issue one linked invoice, collect its balance, route it once a
   });
   await openReception(page);
   let dialog = await saveOrder(page);
-  await expect(
-    dialog.getByText("الطباعة الورقية", { exact: true }),
-  ).toBeVisible();
+  await expect(dialog.getByText("طباعة", { exact: true })).toBeVisible();
   await expect(
     dialog.getByText("300.50", { exact: true }).last(),
   ).toBeVisible();

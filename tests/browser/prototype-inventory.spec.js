@@ -179,7 +179,7 @@ test("a department receives estimated usage, changes it to actual and approves o
   await page
     .getByRole("button", { name: "مراجعة المقدّر واعتماد الفعلي", exact: true })
     .click();
-  await expect(dialog(page)).toContainText("الطباعة الورقية");
+  await expect(dialog(page)).toContainText("طباعة");
   await expect(
     dialog(page).getByLabel("الكمية الفعلية 1", { exact: true }),
   ).toHaveValue("1.25");

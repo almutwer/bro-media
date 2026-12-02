@@ -3089,8 +3089,8 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
         }
         /* Reception model start */
         const DEPARTMENTS = {
-          paper: "الطباعة الورقية",
           banner: "طباعة اللافتات",
+          paper: "طباعة",
         };
         const PAYMENT_METHODS = ["نقدي", "تحويل بنكي"];
         const STORAGE_KEY = "promedia.prototype.reception.v1";
@@ -5766,8 +5766,8 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
                       ["all", "جميع الطلبات المرسلة"],
                       ["pending", "بانتظار الاعتماد"],
                       ["approved", "تم الصرف"],
-                      ["paper", "الطباعة الورقية"],
                       ["banner", "طباعة اللافتات"],
+                      ["paper", "طباعة"],
                     ];
           if (!options.some(([value]) => value === inventoryFilter))
             inventoryFilter = "all";
@@ -7120,15 +7120,15 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
                 : activeTab === "routed"
                   ? [
                       ["all", "جميع الأقسام"],
-                      ["paper", "الطباعة الورقية"],
                       ["banner", "طباعة اللافتات"],
+                      ["paper", "طباعة"],
                     ]
                   : [
                       ["all", "جميع الطلبات"],
                       ["new", "الطلبات الجديدة"],
                       ["sent", "الطلبات المرسلة"],
-                      ["paper", "الطباعة الورقية"],
                       ["banner", "طباعة اللافتات"],
+                      ["paper", "طباعة"],
                     ];
           if (!filterOptions.some(([value]) => value === activeFilter))
             activeFilter = "all";
