@@ -356,7 +356,7 @@ test("legacy material IDs, codes and recipe links remain valid after moving thei
     catalogKey,
   );
   await page.reload();
-  await expect(page.getByRole("navigation").getByRole("link")).toHaveCount(5);
+  await expect(page.getByRole("navigation").getByRole("link")).toHaveCount(6);
   const after = await page.evaluate(
     (k) => JSON.parse(localStorage.getItem(k)),
     catalogKey,

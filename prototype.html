@@ -2491,6 +2491,19 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
               /></svg
             ><span>المكينة</span><span class="nav-active-dot"></span
           ></a>
+          <a href="#printing" class="nav-item"
+            ><svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              aria-hidden="true"
+            >
+              <path d="M7 9V4h10v5M7 18H5V9h14v9h-2M7 15h10v5H7zM17 6h1" /></svg
+            ><span>الطباعة</span><span class="nav-active-dot"></span
+          ></a>
         </nav>
         <div class="sidebar-bottom">
           <img
@@ -2665,6 +2678,12 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
               id="dashboard-machine"
               class="recent-orders"
               aria-label="ملخص المكينة"
+              hidden
+            ></section>
+            <section
+              id="dashboard-printing"
+              class="recent-orders"
+              aria-label="ملخص الطباعة"
               hidden
             ></section>
           </section>
@@ -3015,6 +3034,59 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
               يراجع المشغّل الاستهلاك الفعلي ويعتمده قبل إنهاء الطباعة. اسم
               المشغّل عينة في هذا النموذج المحلي؛ الصلاحيات الحقيقية عند الربط
               بالنظام.
+            </p>
+          </section>
+          <section id="printing-view" hidden aria-labelledby="printing-title">
+            <div class="page-heading reception-heading">
+              <div>
+                <span class="eyebrow">الطباعة الورقية</span>
+                <h1 id="printing-title">
+                  الطباعة<span class="heading-dot">.</span>
+                </h1>
+                <p>طلبات الطباعة الورقية وتنفيذها واستهلاك الخامات</p>
+              </div>
+            </div>
+            <p
+              id="printing-warning"
+              class="storage-warning"
+              role="alert"
+              hidden
+            ></p>
+            <div
+              id="printing-stats"
+              class="reception-stats"
+              aria-label="ملخص الطباعة"
+            ></div>
+            <section class="reception-panel" aria-label="طلبات الطباعة">
+              <div class="reception-toolbar">
+                <label class="search-field"
+                  ><input
+                    type="search"
+                    id="printing-search"
+                    aria-label="بحث في طلبات الطباعة"
+                    placeholder="بحث برقم الطلب أو اسم العميل أو العمل…" /></label
+                ><label
+                  ><span class="sr-only">حالة طلب الطباعة</span
+                  ><select id="printing-filter" aria-label="حالة طلب الطباعة">
+                    <option value="all">جميع الطلبات</option>
+                    <option value="waiting">بانتظار التنفيذ</option>
+                    <option value="running">قيد التنفيذ</option>
+                    <option value="completed">مكتملة</option>
+                    <option value="urgent">المستعجلة</option>
+                  </select></label
+                ><span
+                  id="printing-count"
+                  class="results-count"
+                  aria-live="polite"
+                ></span>
+              </div>
+              <div id="printing-panel"></div>
+            </section>
+            <p class="form-hint catalog-footnote">
+              تظهر طلبات الطباعة الورقية المرسلة فقط. بدء التنفيذ لا يخصم
+              مخزونًا؛ يراجع المشغّل الاستهلاك الفعلي ويعتمده قبل إنهاء الطباعة.
+              اسم المشغّل عينة في هذا النموذج المحلي؛ الصلاحيات الحقيقية عند
+              الربط بالنظام.
             </p>
           </section>
         </main>
@@ -4856,6 +4928,122 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           return store;
         }
         /* Machine model end */
+        /* Printing model start */
+        const PRINTING_KEY = "promedia.prototype.printing.v1";
+        const newPrinting = () => ({ version: 1, revision: 0, jobs: [] });
+        function printingOrder(order) {
+          if (!order || order.department !== "paper" || !order.sentAt)
+            fail("قسم الطباعة يستقبل طلبات الطباعة الورقية المرسلة فقط");
+          return order;
+        }
+        function printingJob(store, id) {
+          return store.jobs.find((job) => job.orderId === id);
+        }
+        function startPrintingJob(store, order, actor, now) {
+          printingOrder(order);
+          if (printingJob(store, order.id))
+            fail("بدأ تنفيذ الطلب بالفعل؛ لا يمكن بدءه مرة أخرى");
+          if (store.jobs.length >= 10000)
+            fail("بلغ سجل الطباعة الحد الأقصى للنموذج");
+          const job = {
+            orderId: order.id,
+            revision: 1,
+            startedAt: now,
+            startedBy: text(actor, "اسم المشغّل", 120),
+            completedAt: null,
+            completedBy: "",
+            completionNote: "",
+            noMaterials: false,
+          };
+          store.jobs.push(job);
+          return job;
+        }
+        function completePrintingJob(store, order, stock, body, now) {
+          printingOrder(order);
+          const job = printingJob(store, order.id);
+          if (!job) fail("ابدأ تنفيذ الطلب أولًا");
+          if (job.completedAt)
+            fail("اكتمل الطلب بالفعل؛ لا يمكن إنهاؤه مرة أخرى");
+          const issued = stock.movements.find(
+            (item) =>
+              item.type === "production" &&
+              item.orderId === order.id &&
+              item.department === "paper",
+          );
+          const noMaterials =
+            !issued &&
+            body.noMaterials === true &&
+            stockEstimate(order).materials.length === 0;
+          if (!issued && !noMaterials)
+            fail(
+              "راجع استهلاك الخامات واعتمد الكمية الفعلية قبل إنهاء التنفيذ",
+            );
+          const completedBy = text(body.actor, "اسم المشغّل", 120),
+            completionNote = text(
+              body.note || "",
+              "ملاحظة الإنهاء",
+              2000,
+              !noMaterials,
+            );
+          Object.assign(job, {
+            completedAt: now,
+            completedBy,
+            completionNote,
+            noMaterials,
+            revision: job.revision + 1,
+          });
+          return job;
+        }
+        function assertPrinting(store) {
+          const ok = (condition) => {
+            if (!condition) fail("صيغة سجل الطباعة المحفوظ غير صحيحة");
+          };
+          const timestamp = (value) =>
+            typeof value === "string" && Number.isFinite(Date.parse(value));
+          ok(
+            store &&
+              store.version === 1 &&
+              Number.isSafeInteger(store.revision) &&
+              store.revision >= 0 &&
+              Array.isArray(store.jobs) &&
+              store.jobs.length <= 10000,
+          );
+          const ids = new Set();
+          for (const job of store.jobs) {
+            ok(
+              Number.isSafeInteger(job.orderId) &&
+                job.orderId > 0 &&
+                !ids.has(job.orderId) &&
+                Number.isSafeInteger(job.revision) &&
+                job.revision > 0,
+            );
+            ids.add(job.orderId);
+            ok(timestamp(job.startedAt));
+            text(job.startedBy, "اسم المشغّل", 120);
+            ok(typeof job.noMaterials === "boolean");
+            if (job.completedAt === null)
+              ok(
+                job.completedBy === "" &&
+                  job.completionNote === "" &&
+                  job.noMaterials === false,
+              );
+            else {
+              ok(
+                timestamp(job.completedAt) &&
+                  Date.parse(job.completedAt) >= Date.parse(job.startedAt),
+              );
+              text(job.completedBy, "اسم المشغّل", 120);
+              text(
+                job.completionNote,
+                "ملاحظة الإنهاء",
+                2000,
+                !job.noMaterials,
+              );
+            }
+          }
+          return store;
+        }
+        /* Printing model end */
 
         // The reception prototype persists only in this browser, never in the real app DB.
         const $ = (selector) => document.querySelector(selector);
@@ -6220,6 +6408,253 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           }
         });
 
+        /* Printing department state */
+        let printing = newPrinting(),
+          printingMode = "persistent",
+          printingReadOnly = false,
+          printingSearch = "",
+          printingFilter = "all";
+        function printingWarning(message) {
+          const box = $("#printing-warning");
+          box.textContent = message;
+          box.hidden = false;
+        }
+        try {
+          const raw = localStorage.getItem(PRINTING_KEY);
+          if (raw) {
+            try {
+              printing = assertPrinting(JSON.parse(raw));
+            } catch {
+              printingReadOnly = true;
+              printingWarning(
+                "تعذر قراءة سجل الطباعة؛ الحفظ متوقف لحمايته ولم تتغير البيانات.",
+              );
+            }
+          }
+        } catch {
+          printingMode = "memory";
+          printingWarning("سجل الطباعة مؤقت في هذه الصفحة ويُفقد عند تحديثها.");
+        }
+        function latestPrinting() {
+          if (printingReadOnly) fail("الحفظ متوقف لحماية سجل الطباعة");
+          if (printingMode === "memory") return printing;
+          const raw = localStorage.getItem(PRINTING_KEY);
+          return raw ? assertPrinting(JSON.parse(raw)) : newPrinting();
+        }
+        function printingState(order) {
+          const job = printingJob(printing, order.id);
+          return job?.completedAt ? "completed" : job ? "running" : "waiting";
+        }
+        const printingLabels = {
+          waiting: "بانتظار التنفيذ",
+          running: "قيد التنفيذ",
+          completed: "مكتمل",
+        };
+        function printingBadge(order) {
+          const status = printingState(order);
+          return badge(
+            printingLabels[status],
+            status === "completed"
+              ? "teal"
+              : status === "running"
+                ? "orange"
+                : "muted",
+          );
+        }
+        function printingCommit(change, form) {
+          const latest = latestPrinting(),
+            reception = currentReception(),
+            stock = latestInventory(),
+            order = printingOrder(
+              findOrder(reception, Number(form.dataset.id)),
+            );
+          if (
+            latest.revision !== Number(form.dataset.printingRevision) ||
+            JSON.stringify(order) !== form.dataset.orderSource
+          ) {
+            printing = latest;
+            state = reception;
+            renderAll();
+            fail(
+              "تغيّر الطلب أو سجل الطباعة في نافذة أخرى؛ أغلق النافذة وأعد فتحها قبل الحفظ",
+            );
+          }
+          if (
+            printingMode === "persistent" &&
+            (storageMode === "memory" || inventoryMode === "memory")
+          )
+            fail(
+              "لا يمكن حفظ تنفيذ دائم مع طلبات أو مخزون مؤقت؛ تحقّق من التخزين",
+            );
+          const next = clone(latest),
+            result = change(next, order, stock);
+          next.revision++;
+          assertPrinting(next);
+          if (printingMode === "persistent")
+            try {
+              localStorage.setItem(PRINTING_KEY, JSON.stringify(next));
+            } catch {
+              fail(
+                "تعذر حفظ عملية الطباعة؛ لم تُسجل العملية. أبقِ النافذة مفتوحة وأعد المحاولة",
+              );
+            }
+          printing = next;
+          renderPrinting();
+          renderInventory();
+          return result;
+        }
+        function printingItems(order) {
+          return `<div class="table-scroll"><table class="reception-table"><thead><tr><th>البند / مواصفات الطباعة</th><th>الكمية</th><th>الوحدة</th></tr></thead><tbody>${order.items.map((item, index) => `<tr><td><strong>${index + 1} · ${esc(item.description)}</strong>${areaSummary(item)}</td><td>${number(item.qtyMilli / 1000)}</td><td>${esc(item.unit)}</td></tr>`).join("")}</tbody></table></div>`;
+        }
+        function printingRequirements(order) {
+          const estimate = stockEstimate(order);
+          return `<section class="order-requirements"><h3 class="form-section-title">الخامات المقدّرة للطباعة</h3><p class="form-hint">للمراجعة فقط؛ اعتماد الاستهلاك الفعلي هو الذي يخصم المخزون.</p>${estimate.warnings.length ? `<p class="storage-warning">${estimate.warnings.map(esc).join("<br>")}</p>` : ""}${estimate.materials.map((line) => `<div class="order-file-group"><h4>${esc(line.code)} · ${esc(line.name)}</h4><p>المقدّر: <b>${stockNumber(line.plannedMicro)}</b> ${esc(line.unit)}</p>${line.parts.map((part) => `<p class="form-hint">البند ${part.itemIndex} · ${esc(dimensionLabel(part.dimensions))}</p>`).join("")}</div>`).join("")}</section>`;
+        }
+        function renderPrinting() {
+          const all = state.orders.filter(
+            (order) => order.department === "paper" && order.sentAt,
+          );
+          const counts = Object.fromEntries(
+            ["waiting", "running", "completed"].map((status) => [
+              status,
+              all.filter((order) => printingState(order) === status).length,
+            ]),
+          );
+          $("#printing-stats").innerHTML = [
+            ["بانتظار التنفيذ", counts.waiting],
+            ["قيد التنفيذ", counts.running],
+            ["مكتملة", counts.completed],
+            [
+              "بانتظار اعتماد الخامات",
+              all.filter(
+                (order) =>
+                  printingState(order) !== "completed" && !issueStatus(order),
+              ).length,
+            ],
+          ]
+            .map(
+              ([label, count]) =>
+                `<div class="summary-card"><span>${label}</span><strong>${number(count)}</strong></div>`,
+            )
+            .join("");
+          const query = printingSearch.trim().toLocaleLowerCase("ar");
+          const rows = all
+            .filter(
+              (order) =>
+                (printingFilter === "all" ||
+                  (printingFilter === "urgent" &&
+                    order.priority === "urgent") ||
+                  printingFilter === printingState(order)) &&
+                (!query ||
+                  [
+                    orderNumber(order.id),
+                    order.title,
+                    order.customer.name,
+                    order.specifications,
+                    order.routingNote,
+                  ]
+                    .join(" ")
+                    .toLocaleLowerCase("ar")
+                    .includes(query)),
+            )
+            .sort((a, b) => {
+              const rank = { waiting: 0, running: 1, completed: 2 };
+              return (
+                rank[printingState(a)] - rank[printingState(b)] ||
+                (a.priority === "urgent" ? -1 : 0) -
+                  (b.priority === "urgent" ? -1 : 0) ||
+                (a.dueDate || "9999").localeCompare(b.dueDate || "9999") ||
+                a.id - b.id
+              );
+            });
+          $("#printing-count").textContent = `${number(rows.length)} طلب`;
+          $("#printing-panel").innerHTML = rows.length
+            ? `<div class="table-scroll"><table class="reception-table machine-table"><thead><tr><th>الطلب / العمل</th><th>العميل</th><th>التسليم / الأولوية</th><th>التنفيذ</th><th>الخامات</th><th>المرفقات</th><th></th></tr></thead><tbody>${rows.map((order) => `<tr><td><span class="doc-number">${orderNumber(order.id)}</span><strong>${esc(order.title)}</strong></td><td>${esc(order.customer.name)}</td><td>${dateLabel(order.dueDate)}${order.priority === "urgent" ? '<small class="priority-urgent">مستعجل</small>' : "<small>عادي</small>"}</td><td>${printingBadge(order)}</td><td>${badge(issueStatus(order) ? "تم اعتماد الصرف" : printingJob(printing, order.id)?.noMaterials ? "بلا استهلاك خامات" : "لم يُعتمد", issueStatus(order) ? "teal" : "muted")}</td><td>${number(order.items.reduce((sum, item) => sum + (item.attachments?.length || 0), 0))} ملف</td><td><button type="button" class="small-button" data-action="printing-open" data-id="${order.id}">فتح الطلب</button></td></tr>`).join("")}</tbody></table></div>`
+            : `<div class="reception-empty"><strong>${query || printingFilter !== "all" ? "لا توجد نتائج مطابقة" : "لا توجد طلبات مرسلة للطباعة"}</strong><p>تظهر هنا طلبات قسم الطباعة بعد إرسالها من الاستقبال.</p></div>`;
+          const summary = $("#dashboard-printing");
+          summary.hidden = !all.length;
+          summary.innerHTML = `<div class="recent-header"><h3>الطباعة</h3><a class="text-button" href="#printing">فتح الطباعة ←</a></div><p class="catalog-dashboard-counts">${number(counts.waiting)} بانتظار التنفيذ · ${number(counts.running)} قيد التنفيذ · ${number(counts.completed)} مكتملة</p>`;
+        }
+        function openPrintingOrder(id) {
+          const order = printingOrder(findOrder(state, id)),
+            job = printingJob(printing, id),
+            issue = issueStatus(order);
+          showModal(
+            `طلب الطباعة ${orderNumber(id)}`,
+            `<div class="machine-job-heading"><h3 class="order-detail-title">${esc(order.title)}</h3>${printingBadge(order)}</div><dl class="detail-grid"><div><dt>العميل</dt><dd>${esc(order.customer.name)}</dd></div><div><dt>القسم</dt><dd>الطباعة</dd></div><div><dt>التسليم</dt><dd>${dateLabel(order.dueDate)}</dd></div><div><dt>الأولوية</dt><dd>${order.priority === "urgent" ? "مستعجل" : "عادي"}</dd></div><div><dt>أُرسل إلى الطباعة</dt><dd>${esc(printingDate(order.sentAt))}</dd></div><div><dt>صرف الخامات</dt><dd>${issue ? "تم الاعتماد" : job?.noMaterials ? "أُقرّ عدم وجود استهلاك" : "لم يُعتمد بعد"}</dd></div></dl>${order.specifications ? `<h3 class="form-section-title">مواصفات العمل</h3><p class="detail-note">${esc(order.specifications)}</p>` : ""}${order.routingNote ? `<h3 class="form-section-title">تعليمات الاستقبال</h3><p class="detail-note">${esc(order.routingNote)}</p>` : ""}<h3 class="form-section-title">بنود الطباعة</h3>${printingItems(order)}${orderFilesDisplay(order)}${printingRequirements(order)}${job ? `<section class="machine-history"><h3 class="form-section-title">سجل التنفيذ</h3><p>بدء التنفيذ: <b>${esc(job.startedBy)}</b> · ${esc(printingDate(job.startedAt))}</p>${issue ? `<p>اعتماد الخامات: <b>${esc(issue.createdBy)}</b> · ${esc(printingDate(issue.createdAt))}</p>` : ""}${job.completedAt ? `<p>إنهاء التنفيذ: <b>${esc(job.completedBy)}</b> · ${esc(printingDate(job.completedAt))}</p>${job.completionNote ? `<p class="detail-note">${esc(job.completionNote)}</p>` : ""}` : ""}</section>` : ""}`,
+            `<button type="button" class="secondary-button" data-action="close-modal">إغلاق</button>${issue ? `<button type="button" class="secondary-button" data-action="stock-movement-details" data-id="${issue.id}">عرض الصرف المعتمد</button>` : ""}${!job ? `<button type="button" class="primary-button" data-action="printing-start" data-id="${id}">بدء التنفيذ</button>` : !job.completedAt ? `${!issue ? `<button type="button" class="secondary-button" data-action="printing-consumption" data-id="${id}">مراجعة الخامات واعتماد الفعلي</button>` : ""}<button type="button" class="primary-button" data-action="printing-finish" data-id="${id}">إنهاء التنفيذ</button>` : ""}`,
+          );
+          modal.dataset.orderId = id;
+          modal.querySelector(".dialog-heading .eyebrow").textContent =
+            "الطباعة";
+        }
+        function openPrintingAction(id, finish = false) {
+          const order = printingOrder(findOrder(state, id)),
+            job = printingJob(printing, id);
+          if (finish && (!job || job.completedAt))
+            fail("الطلب ليس قيد التنفيذ");
+          if (!finish && job) fail("بدأ تنفيذ الطلب بالفعل");
+          const issue = issueStatus(order),
+            estimate = stockEstimate(order),
+            noMaterials = finish && !issue && !estimate.materials.length;
+          if (finish && !issue && !noMaterials)
+            fail(
+              "اعتمد استهلاك الخامات الفعلي أولًا، أو سجّل صفرًا للخامة المقدرة التي لم تُستهلك",
+            );
+          showModal(
+            finish
+              ? `إنهاء تنفيذ ${orderNumber(id)}`
+              : `بدء تنفيذ ${orderNumber(id)}`,
+            `<div class="linked-order-box"><strong>${esc(order.title)}</strong><p>العميل: ${esc(order.customer.name)}</p></div><div class="form-grid">${inputField("اسم المشغّل", "actor", 'required maxlength="120"', currentUser.name)}${finish ? `<label class="full-width">ملاحظة الإنهاء<textarea name="note" maxlength="2000" ${noMaterials ? "required" : ""}></textarea></label>` : ""}</div>${noMaterials ? '<label class="machine-confirm-check"><input type="checkbox" name="noMaterials" required /> أؤكد أن الطلب لم يستهلك خامات من المخزون</label><p class="form-hint">لا توجد تركيبة مقدرة لهذا الطلب. إن استُهلكت خامة، ارجع إلى مراجعة الخامات وأضفها واعتمد صرفها بدل هذا الإقرار.</p>' : `<p class="form-hint">${finish ? "إنهاء الطباعة لا ينشئ فاتورة أو يسجل تسليمًا للعميل، ولا يخصم الخامات مرة ثانية." : "بدء التنفيذ يسجل المشغّل والوقت فقط؛ لا يخصم خامات ولا يغيّر قيمة الطلب."}</p>`}`,
+            `<button type="button" class="secondary-button" data-action="close-modal">إلغاء</button><button type="submit" class="primary-button">${finish ? "تأكيد إنهاء التنفيذ" : "تأكيد بدء التنفيذ"}</button>`,
+            true,
+          );
+          modal.querySelector(".dialog-heading .eyebrow").textContent =
+            "الطباعة";
+          const form = $("#document-form");
+          form.dataset.kind = finish ? "printing-finish" : "printing-start";
+          form.dataset.id = id;
+          form.dataset.printingRevision = printing.revision;
+          form.dataset.orderSource = JSON.stringify(order);
+        }
+        function openPrintingConsumption(id) {
+          const order = printingOrder(findOrder(state, id));
+          openProductionIssue(id, true);
+          modal.querySelector(".dialog-heading .eyebrow").textContent =
+            "الطباعة";
+          $("#document-form").dataset.printingContext = "true";
+        }
+        function printingDate(value) {
+          return value
+            ? new Intl.DateTimeFormat("ar-SD", {
+                dateStyle: "medium",
+                timeStyle: "short",
+                timeZone: "Africa/Khartoum",
+              }).format(new Date(value))
+            : "—";
+        }
+        $("#printing-search").addEventListener("input", (event) => {
+          printingSearch = event.target.value;
+          renderPrinting();
+        });
+        $("#printing-filter").addEventListener("change", (event) => {
+          printingFilter = event.target.value;
+          renderPrinting();
+        });
+        window.addEventListener("storage", (event) => {
+          if (event.key !== PRINTING_KEY) return;
+          try {
+            printing = event.newValue
+              ? assertPrinting(JSON.parse(event.newValue))
+              : newPrinting();
+            renderPrinting();
+            renderInventory();
+          } catch {
+            printingReadOnly = true;
+            printingWarning("تغيّرت صيغة سجل الطباعة؛ الحفظ متوقف لحمايته.");
+          }
+        });
+
         // Binary files live in IndexedDB; only small immutable references enter documents/drafts.
         const FILE_DB = "promedia.prototype.order-files.v1";
         let fileDatabase,
@@ -7208,11 +7643,16 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           renderCatalog();
           renderInventory();
           renderMachine();
+          renderPrinting();
         }
         function pageFromHash(hash = location.hash) {
-          return ["#reception", "#catalog", "#inventory", "#machine"].includes(
-            hash,
-          )
+          return [
+            "#reception",
+            "#catalog",
+            "#inventory",
+            "#machine",
+            "#printing",
+          ].includes(hash)
             ? hash.slice(1)
             : "dashboard";
         }
@@ -7223,6 +7663,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
             "catalog",
             "inventory",
             "machine",
+            "printing",
           ])
             $(`#${name}-view`).hidden = name !== page;
           document.querySelectorAll("nav .nav-item").forEach((link) => {
@@ -7236,6 +7677,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
             catalog: "الخدمات والمنتجات",
             inventory: "المخزون",
             machine: "المكينة",
+            printing: "الطباعة",
           }[page];
           $("#page-title").textContent = title;
           document.title = `برو ميديا | ${title}`;
@@ -7811,6 +8253,36 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
                 openMachineOrder(id);
                 toast("تم إنهاء طباعة الطلب");
                 break;
+              case "printing-start":
+                printingCommit(
+                  (next, order) =>
+                    startPrintingJob(next, order, body.actor, now),
+                  form,
+                );
+                closeModal(true);
+                openPrintingOrder(id);
+                toast("بدأ تنفيذ الطلب في الطباعة");
+                break;
+              case "printing-finish":
+                printingCommit(
+                  (next, order, stock) =>
+                    completePrintingJob(
+                      next,
+                      order,
+                      stock,
+                      {
+                        actor: body.actor,
+                        note: body.note,
+                        noMaterials: body.noMaterials === "on",
+                      },
+                      now,
+                    ),
+                  form,
+                );
+                closeModal(true);
+                openPrintingOrder(id);
+                toast("تم إنهاء طباعة الطلب الورقية");
+                break;
               case "stock-movement":
                 commitInventory(
                   (next, materials) =>
@@ -7865,8 +8337,11 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
                 }, form);
                 {
                   const machineContext = form.dataset.machineContext === "true";
+                  const printingContext =
+                    form.dataset.printingContext === "true";
                   closeModal(true);
                   if (machineContext) openMachineOrder(id);
+                  if (printingContext) openPrintingOrder(id);
                 }
                 toast("تم اعتماد الكمية الفعلية وخصمها من المخزون");
                 break;
@@ -8053,6 +8528,20 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
                 break;
               case "machine-consumption":
                 openMachineConsumption(id);
+                break;
+              case "printing-open":
+                location.hash = "printing";
+                setPage("printing");
+                openPrintingOrder(id);
+                break;
+              case "printing-start":
+                openPrintingAction(id);
+                break;
+              case "printing-finish":
+                openPrintingAction(id, true);
+                break;
+              case "printing-consumption":
+                openPrintingConsumption(id);
                 break;
               case "catalog-new-entry":
                 openCatalogEditor();
