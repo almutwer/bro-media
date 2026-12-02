@@ -4118,6 +4118,8 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
         function migrateCatalog(store) {
           rollGroupsOf(store);
           catalogCategoriesOf(store);
+          for (const material of store.materials)
+            if (!Array.isArray(material.sizes)) material.sizes = [];
           if (!Number.isSafeInteger(store.nextCategory))
             store.nextCategory =
               Math.max(0, ...catalogCategoriesOf(store).map((c) => c.id)) + 1;
@@ -4208,6 +4210,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
             rollGroupId,
             rollFamily,
             categoryId: resolveCategoryId(store, body.categoryId),
+            sizes: Array.isArray(body.sizes) ? body.sizes : [],
             updatedAt: now,
           };
           if (
@@ -4473,6 +4476,22 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
               material.categoryId !== null
             )
               ok(categoryIds.has(material.categoryId));
+            if (Array.isArray(material.sizes)) {
+              ok(material.sizes.length <= 50);
+              for (const size of material.sizes) {
+                text(size.name, "اسم الحجم", 40);
+                ok(
+                  typeof size.width === "number" &&
+                    size.width > 0 &&
+                    size.width <= 100000,
+                );
+                ok(
+                  typeof size.length === "number" &&
+                    size.length > 0 &&
+                    size.length <= 100000,
+                );
+              }
+            }
             if (material.rollFamily !== undefined) {
               text(material.rollFamily, "نوع خامة الرول", 120, true);
               if (material.rollFamily)
@@ -5257,7 +5276,8 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
         let catalogTab = "all",
           catalogSearch = "",
           catalogStatus = "active",
-          recipeCounter = 0;
+          recipeCounter = 0,
+          sizeCounter = 0;
         function catalogWarning(message) {
           const box = $("#catalog-warning");
           box.textContent = message;
@@ -5549,9 +5569,10 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
             openRollGroupEditor(material.rollGroupId);
             return;
           }
+          sizeCounter = 0;
           catalogDialog(
             material ? `تعديل الخامة ${material.code}` : "تعريف خامة",
-            `<p class="form-hint">تعريف الخامة تعريفًا واحدًا: الاسم والوحدة والملاحظات. للخامات التي تأتي على عروض (رولات) مختلفة، اختر «خامة رول» لتعريف واحد تدير الرولات المتوفرة من داخله.</p><label class="area-pricing-toggle"><input type="checkbox" data-material-roll ${material?.rollFamily ? "checked" : ""}/> تعريف خامة رول — نوع واحد بعروض متعددة</label><div class="form-grid">${catalogCodeField("كود الخامة", material, "material")}${inputField("اسم الخامة", "name", 'required maxlength="120"', material?.rollFamily || material?.name)}${inputField("وحدة استهلاك الخامة", "unit", 'required maxlength="30" list="material-units"', material?.rollFamily ? "متر طولي" : material?.unit)}${categorySelect(material?.categoryId)}<datalist id="material-units">${["ورقة", "قطعة", "متر مربع", "متر طولي", "ملليلتر", "لتر", "جرام", "كيلوجرام"].map((unit) => `<option>${unit}</option>`).join("")}</datalist><label class="full-width">ملاحظات الخامة<textarea name="notes" maxlength="1000">${esc(material?.notes || "")}</textarea></label></div><div data-plain-material ${material?.rollFamily ? "hidden" : ""}><h3 class="form-section-title">أبعاد الخامة (اختيارية)</h3>${dimInputs(material?.dimensions)}</div><div data-roll-material ${material?.rollFamily ? "" : "hidden"}><p class="form-hint">الوحدة ثابتة «متر طولي». بعد الحفظ افتح التعريف من المخزون وأدر الرولات (العروض) من داخله: أضف كل عرض بعرضه ورصيده، ويستخدم النظام العرض الأقل هدرا تلقائيًا.</p></div>`,
+            `<p class="form-hint">تعريف الخامة تعريفًا واحدًا: الاسم والوحدة والملاحظات. للخامات التي تأتي على عروض (رولات) مختلفة، اختر «خامة رول» لتعريف واحد تدير الرولات المتوفرة من داخله.</p><label class="area-pricing-toggle"><input type="checkbox" data-material-roll ${material?.rollFamily ? "checked" : ""}/> تعريف خامة رول — نوع واحد بعروض متعددة</label><div class="form-grid">${catalogCodeField("كود الخامة", material, "material")}${inputField("اسم الخامة", "name", 'required maxlength="120"', material?.rollFamily || material?.name)}${inputField("وحدة استهلاك الخامة", "unit", 'required maxlength="30" list="material-units"', material?.rollFamily ? "متر طولي" : material?.unit)}${categorySelect(material?.categoryId)}<datalist id="material-units">${["ورقة", "قطعة", "متر مربع", "متر طولي", "ملليلتر", "لتر", "جرام", "كيلوجرام"].map((unit) => `<option>${unit}</option>`).join("")}</datalist><label class="full-width">ملاحظات الخامة<textarea name="notes" maxlength="1000">${esc(material?.notes || "")}</textarea></label></div><div data-plain-material ${material?.rollFamily ? "hidden" : ""}><h3 class="form-section-title">أبعاد الخامة (اختيارية)</h3>${dimInputs(material?.dimensions)}${sizesEditor(material)}</div><div data-roll-material ${material?.rollFamily ? "" : "hidden"}><p class="form-hint">الوحدة ثابتة «متر طولي». بعد الحفظ افتح التعريف من المخزون وأدر الرولات (العروض) من داخله: أضف كل عرض بعرضه ورصيده، ويستخدم النظام العرض الأقل هدرا تلقائيًا.</p></div>`,
             "catalog-material",
             id,
           );
@@ -5625,6 +5646,39 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
               quantity: values.consumed,
               dimensions: dimensionsFrom(values, "cut-"),
             };
+          });
+        }
+        function sizeLabel(size) {
+          if (!size) return "";
+          const w = Number(size.width) || 0,
+            l = Number(size.length) || 0;
+          return w && l ? `${w} × ${l} مم` : "";
+        }
+        function sizeRow(size = null) {
+          const counter = ++sizeCounter;
+          return `<tr data-size><td><input type="text" name="size-name" aria-label="اسم الحجم ${counter}" maxlength="40" required value="${esc(size?.name || "")}"/></td><td><input type="number" name="size-width" aria-label="عرض الحجم ${counter} (مم)" min="0.1" step="0.1" inputmode="decimal" required value="${size?.width ?? ""}"/></td><td><input type="number" name="size-length" aria-label="طول الحجم ${counter} (مم)" min="0.1" step="0.1" inputmode="decimal" required value="${size?.length ?? ""}"/></td><td><button type="button" class="small-button danger-button" data-action="stock-size-remove" aria-label="حذف الحجم ${counter}">×</button></td></tr>`;
+        }
+        function sizesEditor(material) {
+          const sizes = material?.sizes || [];
+          return `<h3 class="form-section-title">الأحجام المتوفرة<button type="button" class="small-button" data-action="stock-size-add">+ حجم</button></h3><p class="form-hint">تسجّل الأحجام المتاحة للخامة داخل تعريفها (مثل A4 و A5 للورق، أو الرولات لخامات اللافتات). لا تظهر الأحجام كسجلات مستقلة في شاشة «الخامات والأرصدة»؛ تُدار من داخل تعريف الخامة.</p><div class="table-scroll"><table class="reception-table size-table"><thead><tr><th>الحجم</th><th>العرض (مم)</th><th>الطول (مم)</th><th></th></tr></thead><tbody id="size-lines">${sizes.map((size) => sizeRow(size)).join("")}</tbody></table></div>`;
+        }
+        function sizesFromForm() {
+          return [...modal.querySelectorAll("[data-size]")].map((row) => {
+            const values = Object.fromEntries(
+              [...row.querySelectorAll("input")].map((input) => [
+                input.name,
+                input.value,
+              ]),
+            );
+            const name = values["size-name"]?.trim();
+            if (!name) fail("أدخل اسم الحجم");
+            const width = Number(values["size-width"]);
+            const length = Number(values["size-length"]);
+            if (!(width > 0) || width > 100000)
+              fail("أدخل عرض الحجم بشكل صحيح");
+            if (!(length > 0) || length > 100000)
+              fail("أدخل طول الحجم بشكل صحيح");
+            return { name, width, length };
           });
         }
         function catalogRecipeTable(recipe) {
@@ -6200,19 +6254,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
                         (sum, roll) => sum + (balances.get(roll.id) || 0),
                         0,
                       );
-                      return `<tr><td><strong>${esc(group.name)}</strong>${categoryName(catalog, group.categoryId) ? `<small class="category-tag">${esc(categoryName(catalog, group.categoryId))}</small>` : ""}<small>${rolls.length ? `${rolls.length} عرض: ${rolls.map((roll) => rollWidthLabel(roll)).join(" · ")}` : "لا توجد عروض مضافة"}</small><small>${esc(group.notes)}</small></td><td>متر طولي<small>رولات قابلة للاستبدال</small></td><td class="amount">${stockNumber(total)}${rolls.some((roll) => low.some((raw) => raw.id === roll.id)) ? '<small class="stock-low">وصل حد التنبيه</small>' : ""}</td><td>${rolls.some((roll) => inventory.limits.find((limit) => limit.materialId === roll.id)) ? "محدد بالعروض" : "غير محدد"}</td><td>${badge(group.active ? "فعالة" : "معطلة", group.active ? "teal" : "muted")}</td><td><div class="table-actions"><button type="button" class="small-button" data-action="stock-roll-group-edit" data-id="${group.id}">إدارة الرولات</button><button type="button" class="small-button" data-action="stock-roll-group-toggle" data-id="${group.id}">${group.active ? "تعطيل" : "تفعيل"}</button></div></td></tr>${
-                        rolls.length
-                          ? `<tr class="roll-children"><td colspan="6"><div class="table-scroll"><table class="reception-table roll-child-table"><thead><tr><th>العرض</th><th>العرض / الأبعاد</th><th>الرصيد</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody>${rolls
-                              .map((roll) => {
-                                const balance = balances.get(roll.id) || 0,
-                                  limit = inventory.limits.find(
-                                    (item) => item.materialId === roll.id,
-                                  );
-                                return `<tr><td><span class="doc-number">${esc(roll.code)}</span><strong>${esc(roll.name)}</strong></td><td>${rollWidthLabel(roll)}<small>${esc(dimensionLabel(roll.dimensions))}</small></td><td class="amount">${stockNumber(balance)}${low.some((raw) => raw.id === roll.id) ? '<small class="stock-low">وصل حد التنبيه</small>' : ""}</td><td>${badge(roll.active ? "فعال" : "معطل", roll.active ? "teal" : "muted")}</td><td><div class="table-actions"><button type="button" class="small-button" data-action="stock-roll-edit" data-id="${roll.id}">تعديل العرض</button><button type="button" class="small-button" data-action="stock-limit" data-id="${roll.id}">حد التنبيه</button>${roll.active ? `<button type="button" class="small-button" data-action="stock-movement" data-id="${roll.id}">حركة</button>` : ""}<button type="button" class="small-button" data-action="stock-roll-toggle" data-id="${roll.id}">${roll.active ? "تعطيل" : "تفعيل"}</button></div></td></tr>`;
-                              })
-                              .join("")}</tbody></table></div></td></tr>`
-                          : ""
-                      }`;
+                      return `<tr><td><strong>${esc(group.name)}</strong>${categoryName(catalog, group.categoryId) ? `<small class="category-tag">${esc(categoryName(catalog, group.categoryId))}</small>` : ""}<small>${rolls.length ? `${rolls.length} حجم` : "لا توجد أحجام مسجلة"}</small><small>${esc(group.notes)}</small></td><td>متر طولي<small>أحجام (رولات) قابلة للاستبدال</small></td><td class="amount">${stockNumber(total)}${rolls.some((roll) => low.some((raw) => raw.id === roll.id)) ? '<small class="stock-low">وصل حد التنبيه</small>' : ""}</td><td>${rolls.some((roll) => inventory.limits.find((limit) => limit.materialId === roll.id)) ? "محدد بالأحجام" : "غير محدد"}</td><td>${badge(group.active ? "فعالة" : "معطلة", group.active ? "teal" : "muted")}</td><td><div class="table-actions"><button type="button" class="small-button" data-action="stock-roll-group-edit" data-id="${group.id}">إدارة الرولات</button><button type="button" class="small-button" data-action="stock-roll-group-toggle" data-id="${group.id}">${group.active ? "تعطيل" : "تفعيل"}</button></div></td></tr>`;
                     }
                     const balance = balances.get(material.id) || 0,
                       limit = inventory.limits.find(
@@ -8563,7 +8605,11 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
                     (next) =>
                       saveCatalogMaterial(
                         next,
-                        { ...body, dimensions: dimensionsFrom(body) },
+                        {
+                          ...body,
+                          dimensions: dimensionsFrom(body),
+                          sizes: sizesFromForm(),
+                        },
                         id || null,
                         now,
                       ),
@@ -8908,6 +8954,16 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
                 break;
               case "catalog-remove-recipe":
                 button.closest("[data-recipe]").remove();
+                dirty = true;
+                break;
+              case "stock-size-add":
+                if (modal.querySelectorAll("[data-size]").length >= 50)
+                  fail("الحد الأقصى 50 حجمًا للخامة");
+                $("#size-lines").insertAdjacentHTML("beforeend", sizeRow());
+                dirty = true;
+                break;
+              case "stock-size-remove":
+                button.closest("[data-size]").remove();
                 dirty = true;
                 break;
               case "catalog-toggle":

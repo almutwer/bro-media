@@ -333,9 +333,10 @@ test("a material is defined once and its roll variants are managed and persisted
   expect(c.materials[0].rollGroupId).toBe(c.rollGroups[0].id);
   expect(c.materials[0].rollFamily).toBe("فليكس");
   expect(c.materials[0].dimensions.widthMilli).toBe(3000);
-  // The roll appears under the single definition after reload.
+  // The roll is managed inside the definition; its size is not listed in the screen.
   await page.reload();
-  await expect(page.locator("#inventory-panel")).toContainText("1 عرض: 3 م");
+  await expect(page.locator("#inventory-panel")).toContainText("1 حجم");
+  await expect(page.locator("#inventory-panel")).not.toContainText("3 م");
   await page
     .getByRole("button", { name: "إدارة الرولات", exact: true })
     .first()
