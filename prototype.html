@@ -8800,6 +8800,17 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           );
         }
         /* System sections runtime start */
+        const isoDate = (date = new Date()) =>
+          `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(
+            date.getDate(),
+          ).padStart(2, "0")}`;
+        function safeRender(label, render) {
+          try {
+            render();
+          } catch (error) {
+            toast(`تعذّر تحديث ${label}: ${error.message}`);
+          }
+        }
         let employees = newEmployees(),
           customers = newCustomers(),
           purchases = newPurchases(),
@@ -9130,8 +9141,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
         }
         function renderAttendance() {
           const dateInput = $("#attendance-date");
-          if (dateInput && !dateInput.value)
-            dateInput.value = new Date().toLocaleDateString("sv-SE");
+          if (dateInput && !dateInput.value) dateInput.value = isoDate();
           const rows = [...attendance.logs].reverse().slice(0, 10);
           $("#attendance-log").innerHTML = rows.length
             ? `<div class="table-scroll"><table class="reception-table"><thead><tr><th>الموظف</th><th>التاريخ</th><th>الحالة</th><th>التوقيت</th></tr></thead><tbody>${rows
@@ -9311,7 +9321,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
             )
             .join("");
           const content = `<div class="form-grid">
-            ${dialogField("تاريخ الشراء", "purchaseDate", `<input type="date" data-field="purchaseDate" value="${new Date().toLocaleDateString("sv-SE")}" required />`)}
+            ${dialogField("تاريخ الشراء", "purchaseDate", `<input type="date" data-field="purchaseDate" value="${isoDate()}" required />`)}
             ${dialogField("المورد", "supplier", `<input type="text" data-field="supplier" required />`)}
             ${dialogField("مسجل الشراء", "employeeId", `<select data-field="employeeId"><option value="">—</option>${employeeOptions}</select>`)}
             ${dialogField("ملاحظات", "notes", `<input type="text" data-field="notes" />`)}
@@ -9666,6 +9676,7 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
         });
         /* System sections runtime end */
         function renderDashboard() {
+          renderSectionSummaries();
           $("#dashboard-reception-summary").innerHTML =
             `<div class="dashboard-metrics">${summaryCards()}</div>`;
           const recent = $("#dashboard-recent-orders");
@@ -9807,18 +9818,18 @@ Embedded Noto Sans Arabic font license is included at the end of this file. -->
           $("#results-count").textContent = `${number(rows.length)} سجل`;
         }
         function renderAll() {
-          renderDashboard();
-          renderReception();
-          renderCatalog();
-          renderInventory();
-          renderMachine();
-          renderPrinting();
-          renderEmployees();
-          renderCustomers();
-          renderPurchases();
-          renderPricing();
-          renderAttendance();
-          renderSettings();
+          safeRender("لوحة المعلومات", renderDashboard);
+          safeRender("الاستقبال", renderReception);
+          safeRender("الخدمات والمنتجات", renderCatalog);
+          safeRender("المخزون", renderInventory);
+          safeRender("المكينة", renderMachine);
+          safeRender("الطباعة", renderPrinting);
+          safeRender("الموظفين", renderEmployees);
+          safeRender("العملاء", renderCustomers);
+          safeRender("المشتريات", renderPurchases);
+          safeRender("التسعير", renderPricing);
+          safeRender("الحضور والانصراف", renderAttendance);
+          safeRender("الاعدادات", renderSettings);
         }
         function pageFromHash(hash = location.hash) {
           return [
