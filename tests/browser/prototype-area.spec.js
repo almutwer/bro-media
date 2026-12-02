@@ -262,18 +262,19 @@ test("square-metre billing never becomes linear roll consumption; the operator e
   await service(page, false);
   await page.evaluate(() => (location.hash = "inventory"));
   await page
-    .getByRole("button", { name: "تعريف خامة", exact: true })
+    .getByRole("button", { name: "تعريف خامة رول", exact: true })
+    .first()
+    .click();
+  await d(page).getByLabel("اسم الخامة", { exact: true }).fill("فليكس");
+  await d(page).getByRole("button", { name: "حفظ", exact: true }).click();
+  await page
+    .getByRole("button", { name: "إدارة الرولات", exact: true })
     .first()
     .click();
   await d(page)
-    .getByLabel("اسم الخامة", { exact: true })
-    .fill("رول فليكس عرض 3.2 م");
-  await d(page)
-    .getByLabel("وحدة استهلاك الخامة", { exact: true })
-    .fill("متر طولي");
-  await d(page).getByLabel("نوع خامة الرول", { exact: true }).fill("فليكس");
-  await d(page).getByLabel("العرض", { exact: true }).fill("3.2");
-  await d(page).getByLabel("وحدة الأبعاد", { exact: true }).selectOption("m");
+    .getByRole("button", { name: "+ إضافة عرض", exact: true })
+    .click();
+  await d(page).getByLabel("عرض الرول بالمتر", { exact: true }).fill("3.2");
   await d(page).getByRole("button", { name: "حفظ", exact: true }).click();
   await page.getByRole("button", { name: "تسجيل حركة", exact: true }).click();
   await d(page).getByLabel("الخامة", { exact: true }).selectOption("1");

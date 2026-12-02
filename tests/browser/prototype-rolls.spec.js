@@ -282,6 +282,7 @@ test("the live geometric preview and roll selection fit narrow screens and escap
   await setup(page);
   await page.evaluate((k) => {
     const c = JSON.parse(localStorage.getItem(k));
+    c.rollGroups[0].name = '<img src=x onerror="window.badRoll=true">';
     c.materials[0].rollFamily = '<img src=x onerror="window.badRoll=true">';
     localStorage.setItem(k, JSON.stringify(c));
   }, ck);
@@ -300,37 +301,47 @@ test("the live geometric preview and roll selection fit narrow screens and escap
   expect(await page.evaluate(() => window.badRoll)).toBeUndefined();
 });
 
-test("inventory roll families are explicitly defined with valid widths and persist without reserving material codes on validation failure", async ({
+test("a material is defined once and its roll variants are managed and persisted from inside it", async ({
   page,
 }) => {
   await page.goto(file + "#inventory");
   await page
-    .getByRole("button", { name: "تعريف خامة", exact: true })
+    .getByRole("button", { name: "تعريف خامة رول", exact: true })
+    .first()
+    .click();
+  await d(page).getByLabel("اسم الخامة", { exact: true }).fill("فليكس");
+  await d(page).getByRole("button", { name: "حفظ", exact: true }).click();
+  await expect(d(page)).not.toBeVisible();
+  await expect(page.locator("#inventory-panel")).toContainText("فليكس");
+  let c = await saved(page, ck);
+  expect(c.rollGroups).toHaveLength(1);
+  expect(c.rollGroups[0].name).toBe("فليكس");
+  expect(c.materials).toHaveLength(0);
+  // Open the definition and add a roll from inside it.
+  await page
+    .getByRole("button", { name: "إدارة الرولات", exact: true })
     .first()
     .click();
   await d(page)
-    .getByLabel("اسم الخامة", { exact: true })
-    .fill("فليكس عرض ثلاثة أمتار");
-  await d(page)
-    .getByLabel("وحدة استهلاك الخامة", { exact: true })
-    .fill("متر طولي");
-  await d(page).getByLabel("نوع خامة الرول", { exact: true }).fill("فليكس");
-  await d(page).getByRole("button", { name: "حفظ", exact: true }).click();
-  await expect(d(page).getByRole("alert")).toContainText("عرضًا محددًا");
-  expect(await saved(page, ck)).toBeNull();
-  await d(page).getByLabel("العرض", { exact: true }).fill("300");
-  await d(page).getByLabel("وحدة الأبعاد", { exact: true }).selectOption("cm");
+    .getByRole("button", { name: "+ إضافة عرض", exact: true })
+    .click();
+  await d(page).getByLabel("عرض الرول بالمتر", { exact: true }).fill("3");
   await d(page).getByRole("button", { name: "حفظ", exact: true }).click();
   await expect(d(page)).not.toBeVisible();
-  await expect(page.locator("#inventory-panel")).toContainText(
-    "نوع الرول: فليكس",
-  );
-  const c = await saved(page, ck);
-  expect(c.materials[0].code).toBe("0001");
+  c = await saved(page, ck);
+  expect(c.materials).toHaveLength(1);
+  expect(c.materials[0].rollGroupId).toBe(c.rollGroups[0].id);
   expect(c.materials[0].rollFamily).toBe("فليكس");
+  expect(c.materials[0].dimensions.widthMilli).toBe(3000);
+  // The roll appears under the single definition after reload.
   await page.reload();
-  await page.getByRole("button", { name: "تعديل", exact: true }).click();
-  await expect(
-    d(page).getByLabel("نوع خامة الرول", { exact: true }),
-  ).toHaveValue("فليكس");
+  await expect(page.locator("#inventory-panel")).toContainText("1 عرض: 3 م");
+  await page
+    .getByRole("button", { name: "إدارة الرولات", exact: true })
+    .first()
+    .click();
+  await expect(d(page)).toContainText("عرض 3 م");
+  await d(page)
+    .getByRole("button", { name: "إغلاق النافذة", exact: true })
+    .click();
 });

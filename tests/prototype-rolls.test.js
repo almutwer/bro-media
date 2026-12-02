@@ -11,7 +11,7 @@ const extract = (n) =>
   )[1];
 const m = vm.runInNewContext(
   ["Reception", "Catalog", "Inventory"].map(extract).join("\n") +
-    "\n({chooseRoll,rollWidthMicro,rollWaste,checkedRollPlan,normalizeItems,stockEstimate,newCatalog,saveCatalogMaterial,assertCatalog,newInventory,recordStockMovement,recordProductionIssue,stockBalances})",
+    "\n({chooseRoll,rollWidthMicro,rollWaste,checkedRollPlan,normalizeItems,stockEstimate,newCatalog,saveCatalogMaterial,saveRollGroup,saveRollGroupRoll,removeCatalogMaterial,migrateCatalog,rollGroupsOf,rollsOfGroup,assertCatalog,newInventory,recordStockMovement,recordProductionIssue,stockBalances})",
 );
 const area = (a = 1.5, b = 2, copies = 2) => ({
   widthMilli: Math.round(a * 1000),
@@ -209,4 +209,139 @@ test("immutable order roll snapshots feed the existing stock estimate and actual
     { rollWidthMicro: 1 },
   ])
     assert.throws(() => m.checkedRollPlan({ ...plan, ...patch }, a));
+});
+test("one material definition with roll variants: group save, duplicate guard, cascade rename and roll link validation", () => {
+  const c = m.newCatalog(),
+    now = "2026-11-27T10:00:00.000Z";
+  const group = m.saveRollGroup(
+    c,
+    { name: "فليكس", notes: "نوع واحد" },
+    null,
+    now,
+  );
+  assert.equal(c.rollGroups.length, 1);
+  assert.equal(group.id, 1);
+  assert.equal(group.name, "فليكس");
+  assert.throws(() => m.saveRollGroup(c, { name: "فليكس" }, null, now));
+  const roll = m.saveRollGroupRoll(
+    c,
+    group,
+    { name: "رول 1.6", width: "1.6", notes: "" },
+    null,
+    now,
+  );
+  assert.equal(roll.unit, "متر طولي");
+  assert.equal(roll.rollGroupId, group.id);
+  assert.equal(roll.rollFamily, "فليكس");
+  assert.equal(roll.dimensions.widthMilli, 1600);
+  assert.equal(m.rollsOfGroup(c, group).length, 1);
+  m.assertCatalog(c);
+  m.saveRollGroup(c, { name: "فليكس جديد" }, group.id, now);
+  assert.equal(c.rollGroups[0].name, "فليكس جديد");
+  assert.equal(roll.rollFamily, "فليكس جديد");
+  assert.throws(() => {
+    const bad = m.newCatalog();
+    bad.rollGroups = [
+      {
+        id: 1,
+        name: "فليكس",
+        notes: "",
+        active: true,
+        revision: 1,
+        createdAt: now,
+        updatedAt: now,
+      },
+    ];
+    bad.materials = [
+      {
+        id: 1,
+        code: "0001",
+        name: "رول",
+        unit: "متر طولي",
+        active: true,
+        revision: 1,
+        createdAt: now,
+        updatedAt: now,
+        dimensions: {
+          widthMilli: 1600,
+          lengthMilli: 0,
+          thicknessMilli: 0,
+          unit: "m",
+        },
+        rollGroupId: 99,
+        rollFamily: "فليكس",
+      },
+    ];
+    m.assertCatalog(bad);
+  });
+});
+test("legacy per-roll materials are migrated into one definition and rolls keep their stock records", () => {
+  const c = m.newCatalog(),
+    now = "2026-11-27T10:00:00.000Z";
+  for (const width of [1.6, 3, 2])
+    m.saveCatalogMaterial(
+      c,
+      {
+        name: `رول ${width}`,
+        unit: "متر طولي",
+        rollFamily: "فليكس",
+        dimensions: { width: String(width), unit: "m" },
+        notes: "",
+      },
+      null,
+      now,
+    );
+  assert.equal(c.rollGroups.length, 1);
+  assert.equal(c.rollGroups[0].name, "فليكس");
+  assert.equal(c.materials.length, 3);
+  assert.ok(c.materials.every((material) => material.rollGroupId === 1));
+  m.assertCatalog(c);
+  const i = m.newInventory();
+  m.recordStockMovement(
+    i,
+    c,
+    { materialId: 1, type: "opening", quantity: "20", reason: "رصيد" },
+    now,
+    "أحمد",
+  );
+  const renamed = JSON.parse(JSON.stringify(c));
+  renamed.rollGroups[0].name = "فليكس محسن";
+  m.migrateCatalog(renamed);
+  assert.equal(renamed.materials.length, 3);
+  assert.equal(renamed.materials[0].rollGroupId, 1);
+  assert.equal(m.stockBalances(i).get(1), 20000000);
+});
+test("removing a roll definition keeps the group and rejects materials referenced by recipes", () => {
+  const c = m.newCatalog(),
+    now = "2026-11-27T10:00:00.000Z";
+  const group = m.saveRollGroup(c, { name: "بنر" }, null, now);
+  const roll = m.saveRollGroupRoll(
+    c,
+    group,
+    { name: "رول 3", width: "3", notes: "" },
+    null,
+    now,
+  );
+  c.entries.push({
+    id: 1,
+    code: "0001",
+    name: "خدمة",
+    description: "",
+    kind: "service",
+    unit: "خدمة",
+    priceMinor: 1000,
+    active: true,
+    revision: 1,
+    createdAt: now,
+    updatedAt: now,
+    recipe: [{ materialId: roll.id, qtyMilli: 1000, dimensions: {} }],
+  });
+  c.nextEntry = 2;
+  assert.throws(() => m.removeCatalogMaterial(c, roll.id, now));
+  c.entries[0].recipe = [];
+  const removed = m.removeCatalogMaterial(c, roll.id, now);
+  assert.equal(removed.id, roll.id);
+  assert.equal(c.materials.length, 0);
+  assert.equal(c.rollGroups.length, 1);
+  m.assertCatalog(c);
 });
